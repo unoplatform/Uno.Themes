@@ -145,6 +145,13 @@ No bump needed: master's Uno already ships unoplatform/uno#24838. The framework'
 - [x] RP5 — a vertically stretched AutoSuggestBox drew the ring over the whole row while the field stayed centered.
       Fixed by RP1 (the ring is in the field's own row); `When_SizedAutoSuggestBoxInCompactError_...`
       (`StretchedVertically`) fails on the pre-RP1 template (ring top 0, field top 59) and passes now
+- [x] RP6 — the doc said `SimpleInputValidationErrorTemplate` can be overridden in app resources. It can't: the
+      styles take it from the theme dictionary (a temporary probe confirmed an `Application.Resources` entry doesn't
+      reach the setter). The doc now points to `input:Validation.ErrorTemplate` on the control or a based-on style,
+      guarded by `When_ControlSetsItsOwnErrorTemplate_Then_InlineErrorsUseIt`
+- [x] RP7 — doc: `DefaultCompactErrorIconTemplate` is looked up in `Application.Resources` only
+      (`ResourceResolver.ResolveTopLevelResource`), so it applies app-wide when the theme is merged there, is ignored
+      when merged lower, and has at most 28px beside the field
 - [x] RP9 — stale `not_win` comment in `Given_InputValidation`
 
 ## Known limitations
