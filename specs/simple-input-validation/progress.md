@@ -44,10 +44,12 @@ Per-control shape:
 - AutoSuggestBox: the field is drawn by the inner TextBox's template, a separate namescope. The
   outer error states set the inner `TextBox.Tag`. The inner style
   (`SimpleAutoSuggestBoxTextBoxStyle`, changed in place) swaps its stroke for the ring and tint
-  while `Tag` is set, so they always cover exactly the field. The outer template only centers the
-  compact icon on the field, with row 0 sized by an invisible `HeaderSpacer` `TextBlock` bound to
-  the header's text. (It was a `ContentPresenter` presenting `Header` itself until review item
-  RP1: on WinUI it took an element header from the inner TextBox, which then disappeared.)
+  while `Tag` is set, so they always cover exactly the field. The inner TextBox fills the first
+  column, with no `Width` of its own, so a fixed-width box makes room for the icon (RP4). The
+  outer template only centers the compact icon on the field, with row 0 sized by an invisible
+  `HeaderSpacer` `TextBlock` bound to the header's text. (It was a `ContentPresenter` presenting
+  `Header` itself until review item RP1: on WinUI it took an element header from the inner
+  TextBox, which then disappeared.)
 
 On `net10.0-windows` the `Validation` properties exist (`Uno.UI.Extras.dll` registers the same attached properties)
 but have no effect, so the ErrorTemplate setters and the two DataTemplates load there unused, and every key exists
@@ -131,6 +133,12 @@ No bump needed: master's Uno already ships unoplatform/uno#24838. The framework'
       ring moved into `SimpleAutoSuggestBoxTextBoxStyle` next to the tint (same `Tag` signal), so it always covers
       exactly the field. Guarded by `Given_AutoSuggestBox.When_HeaderIsAnElement_Then_InnerTextBoxPresentsIt` (all
       targets) and `Given_InputValidation.When_AutoSuggestBoxWithHeaderInError_Then_ErrorRingFitsTheField` (Uno)
+- [x] RP4 — a fixed-`Width` AutoSuggestBox kept its inner TextBox at that width when the compact icon column opened,
+      so the field ran under the icon. The inner TextBox no longer takes the `Width`. Guarded by
+      `When_SizedAutoSuggestBoxInCompactError_Then_FieldFitsBesideTheIcon` (`FixedWidth`, red before)
+- [x] RP5 — a vertically stretched AutoSuggestBox drew the ring over the whole row while the field stayed centered.
+      Fixed by RP1 (the ring is in the field's own row); `When_SizedAutoSuggestBoxInCompactError_...`
+      (`StretchedVertically`) fails on the pre-RP1 template (ring top 0, field top 59) and passes now
 - [x] RP9 — stale `not_win` comment in `Given_InputValidation`
 
 ## Known limitations
