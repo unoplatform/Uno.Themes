@@ -131,6 +131,7 @@ No bump needed: master's Uno already ships unoplatform/uno#24838. The framework'
       ring moved into `SimpleAutoSuggestBoxTextBoxStyle` next to the tint (same `Tag` signal), so it always covers
       exactly the field. Guarded by `Given_AutoSuggestBox.When_HeaderIsAnElement_Then_InnerTextBoxPresentsIt` (all
       targets) and `Given_InputValidation.When_AutoSuggestBoxWithHeaderInError_Then_ErrorRingFitsTheField` (Uno)
+- [x] RP9 — stale `not_win` comment in `Given_InputValidation`
 
 ## Known limitations
 
