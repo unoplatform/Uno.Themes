@@ -211,5 +211,12 @@ rebasing onto master `45b8e2ab` (#1787, no conflicts):
   head (Debug) before the fix ("The header element should be shown by the inner TextBox") and passes after it, with
   `Given_AllSamplePages`. On desktop both new tests already passed before the fix: Uno lets the inner TextBox keep
   the element.
+- RP2 (no change): the Release XamlMerge output orders files alphabetically, so the AutoSuggestBox and ComboBox
+  setters reference `SimpleInputValidationErrorTemplate` before its definition. WinUI resolves this: a temporary
+  probe (an AutoSuggestBox setter referencing a `DataTemplate` defined at the end of the same file) resolved to the
+  probe template on the packaged WinAppSDK head, and `Given_AllSamplePages` passed with it. Master already ships the
+  same pattern (`CalendarDatePicker.xaml` → `SimpleCalendarViewStyle`; Material v2 controls → `Styles/Application`
+  keys). The Release WinAppSDK package itself could not be checked: it fails at startup on `System.Runtime`
+  (`FileNotFoundException`), before any XAML loads.
 - Full SimpleSampleApp suite, desktop Debug: 446 pass, 1 skipped (pre-existing `[Ignore]`). XAML Styler,
   `dotnet format whitespace`, `GenerateStyleDocs.cs --check` and `check-xaml-resource-keys.ps1` are clean.
