@@ -152,6 +152,10 @@ No bump needed: master's Uno already ships unoplatform/uno#24838. The framework'
 - [x] RP7 — doc: `DefaultCompactErrorIconTemplate` is looked up in `Application.Resources` only
       (`ResourceResolver.ResolveTopLevelResource`), so it applies app-wide when the theme is merged there, is ignored
       when merged lower, and has at most 28px beside the field
+- [x] RP8 — tests now check the visuals rather than states only: the field reaches the control's edges when clean
+      (with a header, Compact and Inline), the tint and the field's own stroke in and out of error, the Simple
+      compact icon, and the ring and tint through focus, disabled and a Light → Dark switch. The pixel comparison
+      against master was rerun (below)
 - [x] RP9 — stale `not_win` comment in `Given_InputValidation`
 
 ## Known limitations
@@ -242,3 +246,16 @@ rebasing onto master `45b8e2ab` (#1787, no conflicts):
   (`FileNotFoundException`), before any XAML loads.
 - Full SimpleSampleApp suite, desktop Debug: 446 pass, 1 skipped (pre-existing `[Ignore]`). XAML Styler,
   `dotnet format whitespace`, `GenerateStyleDocs.cs --check` and `check-xaml-resource-keys.ps1` are clean.
+
+After the P1 items (RP3–RP9):
+
+- Full SimpleSampleApp suite, desktop Debug: 463 pass, 1 skipped (pre-existing `[Ignore]`).
+- Packaged Simple WinAppSDK head (Debug): `Given_AutoSuggestBox` (3 tests, including `IsInError` set/clear) and
+  `Given_AllSamplePages` pass.
+- Pixel parity with master `45b8e2ab`, rerun after the framework migration and these fixes: a temporary in-process test
+  loaded master's TextBox / PasswordBox / AutoSuggestBox / ComboBox dictionaries with `XamlReader` (their identical
+  `<StaticResource/>` aliases stripped, as `XamlReader` can't load them) and rendered each of the six styles next to
+  the branch's with `RenderTargetBitmap`, in Light and Dark, with and without a header, not in error: 0 differing bytes
+  in all 24 cases (about 16,000 drawn pixels each). Resting state only; focus was not compared this time.
+- XAML Styler, `dotnet format whitespace`, `GenerateStyleDocs.cs --check`, `check-xaml-resource-keys.ps1`, and cSpell +
+  markdownlint on the two changed docs are clean.
