@@ -97,6 +97,9 @@ public class Given_InputValidation
 		Assert.IsNotNull(errorTemplate, "SimpleInputValidationErrorTemplate should resolve");
 		Assert.IsNotNull(iconTemplate, "DefaultCompactErrorIconTemplate should resolve");
 		Assert.IsInstanceOfType(errorTemplate.LoadContent(), typeof(ItemsControl));
+		Assert.AreEqual(28d, container.Resources["SimpleInputValidationErrorIconColumnWidth"], "SimpleInputValidationErrorIconColumnWidth should resolve");
+		Assert.AreEqual(20d, container.Resources["SimpleInputValidationInlineErrorsMinHeight"], "SimpleInputValidationInlineErrorsMinHeight should resolve");
+		Assert.AreEqual(0.12, container.Resources["SimpleInputValidationErrorBackgroundOpacity"], "SimpleInputValidationErrorBackgroundOpacity should resolve");
 
 		var icon = iconTemplate.LoadContent() as FontIcon;
 		Assert.IsNotNull(icon, "The compact error icon should be a FontIcon");
@@ -326,6 +329,54 @@ public class Given_InputValidation
 		Assert.AreEqual("custom", (presenter.Content as TextBlock)?.Text, "The inline errors should use the control's own ErrorTemplate");
 	}
 
+	[TestMethod]
+	[RunsOnUIThread]
+	[DataRow("SimpleOutlinedTextBoxStyle")]
+	[DataRow("SimpleOutlinedPasswordBoxStyle")]
+	[DataRow("SimpleAutoSuggestBoxStyle")]
+	[DataRow("SimpleComboBoxStyle")]
+	public async Task When_ValidationResourcesOverridden_Then_TemplatesUseThem(string styleKey)
+	{
+		// Arrange: lightweight overrides above the theme, as an app or page would declare them
+		var container = CreateThemedContainer();
+		container.Resources["SimpleInputValidationErrorIconColumnWidth"] = 40d;
+		container.Resources["SimpleInputValidationErrorBackgroundOpacity"] = 0.3;
+		var compact = CreateControl(styleKey, container.Resources);
+		Validation.SetMode(compact, InputValidationMode.Auto);
+		BindValidatedProperty(compact, new ErrorSource(ErrorMessage));
+
+		var inlineContainer = CreateThemedContainer();
+		inlineContainer.Resources["SimpleInputValidationInlineErrorsMinHeight"] = 32d;
+		var inline = CreateControl(styleKey, inlineContainer.Resources);
+		Validation.SetMode(inline, InputValidationMode.Auto);
+		Validation.SetKind(inline, InputValidationKind.Inline);
+		BindValidatedProperty(inline, new ErrorSource());
+		var plain = CreateControl(styleKey, inlineContainer.Resources);
+
+		container.Children.Add(compact);
+		var inlinePanel = new StackPanel();
+		inlinePanel.Children.Add(inline);
+		inlinePanel.Children.Add(plain);
+		inlineContainer.Children.Add(inlinePanel);
+		var root = new StackPanel();
+		root.Children.Add(container);
+		root.Children.Add(inlineContainer);
+
+		UnitTestsUIContentHelper.Content = root;
+		await UnitTestsUIContentHelper.WaitForLoaded(compact);
+		await UnitTestsUIContentHelper.WaitForLoaded(inline);
+		await UnitTestsUIContentHelper.WaitForLoaded(plain);
+		await UnitTestsUIContentHelper.WaitForIdle();
+
+		// Assert
+		var presenter = FindPart(compact, "ErrorPresenter");
+		Assert.IsNotNull(presenter);
+		var iconColumn = ((Grid)VisualTreeHelper.GetParent(presenter)).ColumnDefinitions[1].ActualWidth;
+		Assert.AreEqual(40, iconColumn, 0.5, "The compact icon column should open to the overridden width");
+		Assert.AreEqual(0.3, FindPart(compact, "ErrorBackgroundElement")?.Opacity ?? 0, 0.001, "The error tint should use the overridden opacity");
+		Assert.AreEqual(plain.ActualHeight + 32, inline.ActualHeight, 0.5, "The inline error row should reserve the overridden height");
+	}
+
 	private static Rect GetBounds(FrameworkElement element, UIElement relativeTo) =>
 		element.TransformToVisual(relativeTo).TransformBounds(new Rect(0, 0, element.ActualWidth, element.ActualHeight));
 
@@ -399,7 +450,7 @@ public class Given_InputValidation
 
 		// Assert: the icon column stays closed, and only Inline reserves its error row, by design
 		Assert.IsFalse(Validation.GetHasErrors(validated));
-		var reservedRow = kind == InputValidationKind.Inline ? 20 : 0;
+		var reservedRow = kind == InputValidationKind.Inline ? (double)container.Resources["SimpleInputValidationInlineErrorsMinHeight"] : 0;
 		Assert.AreEqual(plain.ActualWidth, validated.ActualWidth, 0.5, "A clean validated control should be as wide as an unvalidated one");
 		Assert.AreEqual(plain.ActualHeight + reservedRow, validated.ActualHeight, 0.5, "A clean validated control should be as tall as an unvalidated one, plus the Inline error row");
 

@@ -19,6 +19,17 @@
 	-->
 
 	<!--
+		Lightweight resources shared by the input templates' validation parts, read with {ThemeResource}
+		so an app or page can override them. The error ring takes each control's focused-border key.
+	-->
+	<!-- Most the compact icon column opens to: fits DefaultCompactErrorIconTemplate's 24px icon and 3px left margin. -->
+	<x:Double x:Key="SimpleInputValidationErrorIconColumnWidth">28</x:Double>
+	<!-- Inline: the error row reserved even with no errors, so the form doesn't jump on the first one. -->
+	<x:Double x:Key="SimpleInputValidationInlineErrorsMinHeight">20</x:Double>
+	<!-- ErrorBrush tint behind a field in error. The same 12% as FocusedOpacity, but not a state overlay. -->
+	<x:Double x:Key="SimpleInputValidationErrorBackgroundOpacity">0.12</x:Double>
+
+	<!--
 		The error list: inline under the field, or in the compact icon's tooltip.
 		Its DataContext is the validated control.
 	-->
@@ -38,7 +49,8 @@
 	<!--
 		Replaces the framework's copy, which hardcodes a Fluent brush. InfoSolid at 20/24 rather than
 		the outline glyph, so the icon carries the weight of the 2px error ring beside it; the
-		templates' 28px ErrorIconColumn is sized to fit it. The framework fills the empty ToolTip.
+		templates' ErrorIconColumn (SimpleInputValidationErrorIconColumnWidth) is sized to fit it.
+		The framework fills the empty ToolTip.
 	-->
 	<DataTemplate x:Key="DefaultCompactErrorIconTemplate">
 		<FontIcon Foreground="{ThemeResource ErrorBrush}"

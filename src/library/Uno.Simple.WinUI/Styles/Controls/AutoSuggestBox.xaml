@@ -269,7 +269,7 @@
 								Grid.Row="1"
 								Grid.ColumnSpan="4"
 								Background="{ThemeResource ErrorBrush}"
-								Opacity="0.12"
+								Opacity="{ThemeResource SimpleInputValidationErrorBackgroundOpacity}"
 								CornerRadius="{TemplateBinding CornerRadius}"
 								IsHitTestVisible="False"
 								Visibility="{Binding Path=(ut:ControlExtensions.IsInError), RelativeSource={RelativeSource TemplatedParent}, Converter={StaticResource TrueToVisibleConverter}, FallbackValue=Collapsed}" />
@@ -411,7 +411,7 @@
 								<VisualState x:Name="InlineValidationEnabled">
 									<VisualState.Setters>
 										<!-- Reserves the inline row up front, so the form does not jump on the first error. -->
-										<Setter Target="ErrorPresenterRow.MinHeight" Value="20" />
+										<Setter Target="ErrorPresenterRow.MinHeight" Value="{ThemeResource SimpleInputValidationInlineErrorsMinHeight}" />
 									</VisualState.Setters>
 								</VisualState>
 
@@ -421,8 +421,8 @@
 							<VisualStateGroup x:Name="InputValidationErrorStates">
 								<VisualState x:Name="CompactErrors">
 									<VisualState.Setters>
-										<!-- Fits DefaultCompactErrorIconTemplate: a 24px icon with a 3px margin. -->
-										<Setter Target="ErrorIconColumn.MaxWidth" Value="28" />
+										<!-- Sized to DefaultCompactErrorIconTemplate (see InputValidation.xaml). -->
+										<Setter Target="ErrorIconColumn.MaxWidth" Value="{ThemeResource SimpleInputValidationErrorIconColumnWidth}" />
 										<Setter Target="ErrorPresenter.Visibility" Value="Visible" />
 										<Setter Target="TextBox.(ut:ControlExtensions.IsInError)" Value="True" />
 									</VisualState.Setters>
