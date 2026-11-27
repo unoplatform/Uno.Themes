@@ -300,10 +300,14 @@
 									BorderThickness="{TemplateBinding BorderThickness}"
 									CornerRadius="{TemplateBinding CornerRadius}" />
 
-							<!-- Error ring: drawn instead of BorderElement, which the error states collapse. -->
+							<!--
+								Error ring: drawn instead of BorderElement, which the error states collapse. The filled
+								style has no focus stroke (FilledTextBoxBorderThicknessFocused is 0), so the ring takes
+								the TextBox focus ring thickness.
+							-->
 							<Border x:Name="ErrorBorderElement"
 									BorderBrush="{ThemeResource ErrorBrush}"
-									BorderThickness="{ThemeResource SimpleStrokeFocusRingThickness}"
+									BorderThickness="{ThemeResource SimpleTextBoxFocusedBorderThickness}"
 									CornerRadius="{TemplateBinding CornerRadius}"
 									IsHitTestVisible="False"
 									Visibility="Collapsed" />
