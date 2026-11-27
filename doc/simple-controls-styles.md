@@ -274,7 +274,17 @@ To list the errors your own way, set `input:Validation.ErrorTemplate` on the con
 
 - It replaces the framework's icon only when `SimpleTheme` is merged into `Application.Resources`. Merged lower, for example in a page's resources, it is ignored and the framework's icon shows.
 - Merged there, it is the Compact icon of every validated control in the app, whichever design system styles it.
-- To use your own icon, define the key in `Application.Resources` itself, which takes precedence over the merged theme. The Simple styles keep at most 28px beside the field for it: the Simple icon is 24px wide with a 3px left margin.
+- To use your own icon, define the key in `Application.Resources` itself, which takes precedence over the merged theme. The Simple styles keep `SimpleInputValidationErrorIconColumnWidth` (28px) beside the field for it, which fits the Simple icon: 24px wide with a 3px left margin. Override that key too for a larger icon.
+
+The error visuals' sizes are [lightweight styling](lightweight-styling.md) keys, which an app or a page can override:
+
+| Resource Key                                  | Default | Description                                                                         |
+|-----------------------------------------------|---------|-------------------------------------------------------------------------------------|
+| `SimpleInputValidationErrorIconColumnWidth`   | `28`    | Width of the column beside the field that holds the Compact error icon.             |
+| `SimpleInputValidationInlineErrorsMinHeight`  | `20`    | Height of the Inline error row, reserved even when the field has no errors.         |
+| `SimpleInputValidationErrorBackgroundOpacity` | `0.12`  | Opacity of the `ErrorBrush` tint behind a field in error.                           |
+
+The error outline takes its thickness from each control's focused-border key, such as `OutlinedTextBoxBorderThicknessFocused` or `SimpleComboBoxFocusedBorderThickness`, so it matches the control's focus ring.
 
 > [!NOTE]
 > Input validation is an Uno Platform feature. On WinAppSDK the `Validation` properties have no effect, and these styles render as they do without validation.

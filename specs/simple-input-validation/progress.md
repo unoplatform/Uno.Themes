@@ -157,6 +157,13 @@ No bump needed: master's Uno already ships unoplatform/uno#24838. The framework'
       compact icon, and the ring and tint through focus, disabled and a Light → Dark switch. The pixel comparison
       against master was rerun (below)
 - [x] RP9 — stale `not_win` comment in `Given_InputValidation`
+- [x] RP10 — the 28 / 20 / 0.12 literals repeated in the six templates are now lightweight keys in
+      `InputValidation.xaml` (`SimpleInputValidationErrorIconColumnWidth`, `SimpleInputValidationInlineErrorsMinHeight`,
+      `SimpleInputValidationErrorBackgroundOpacity`), read with `{ThemeResource}` and documented. Ring thickness keeps
+      each control's focused-border key, the repo's convention (per-control keys aliasing `SimpleStroke*`); the filled
+      TextBox ring moved from the raw token to `SimpleTextBoxFocusedBorderThickness`. ComboBox keeps
+      `{StaticResource SimpleComboBoxFocusedBorderThickness}`, matching its own focused states, which the ring must cover.
+      Guarded by `When_ValidationResourcesOverridden_Then_TemplatesUseThem` and the resolution test
 
 ## Known limitations
 
@@ -259,3 +266,13 @@ After the P1 items (RP3–RP9):
   in all 24 cases (about 16,000 drawn pixels each). Resting state only; focus was not compared this time.
 - XAML Styler, `dotnet format whitespace`, `GenerateStyleDocs.cs --check`, `check-xaml-resource-keys.ps1`, and cSpell +
   markdownlint on the two changed docs are clean.
+
+After RP10:
+
+- In-error renders (6 styles × Light/Dark × Compact/Inline, with a header) are byte-identical before and after the
+  change (a temporary test saved a baseline first; a rerun with no change also gave 0 differences). Not in error, all
+  24 renders still match master `45b8e2ab`.
+- Packaged Simple WinAppSDK head (Debug): `Given_AutoSuggestBox` and `Given_AllSamplePages` pass.
+- Full SimpleSampleApp suite, desktop Debug: 467 pass, 1 skipped (pre-existing `[Ignore]`). XAML Styler,
+  `dotnet format whitespace`, `GenerateStyleDocs.cs --check`, `check-xaml-resource-keys.ps1`, cSpell and markdownlint
+  are clean.
