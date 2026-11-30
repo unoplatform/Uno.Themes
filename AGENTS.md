@@ -9,7 +9,7 @@ This document defines strict guardrails for any AI-assisted or automated agent c
 Uno.Themes ships the design-system theme libraries used by Uno Platform / WinUI apps (Material Design, Cupertino / iOS-style, and the Simple density-driven theme), plus the shared Uno Themes core (semantic palette, seed-color generation, design tokens) and C# Markup helpers. The repo produces seven NuGet packages:
 
 - `Uno.Themes.WinUI` — base theme infrastructure (semantic palette, seed-color generation, design tokens, shared converters/extensions). Built from `src/library/Uno.Themes/Uno.Themes.WinUI.csproj`. All other theme libraries reference it.
-- `Uno.Material.WinUI` — Material Design 3 styles and resources. Built from `src/library/Uno.Material/Uno.Material.WinUI.csproj`. Has a v1/v2 style split (see `Styles/Application/v1`, `Styles/Application/v2`, etc.).
+- `Uno.Material.WinUI` — Material Design 3 styles and resources. Built from `src/library/Uno.Material/Uno.Material.WinUI.csproj`. Has a v1/v2/v3 style split (see `Styles/Application/v1`, `Styles/Application/v2`, etc.); v2 is the default (`MaterialTheme`), v3 is the opt-in style set tracking the latest Material 3 (`MaterialExpressiveTheme`, see `specs/15-material-v3/`).
 - `Uno.Cupertino.WinUI` — Cupertino / iOS-style theme. Built from `src/library/Uno.Cupertino/Uno.Cupertino.WinUI.csproj`.
 - `Uno.Simple.WinUI` — minimal density-driven theme (see `Density.cs`, `SimpleTheme.cs`). Built from `src/library/Uno.Simple.WinUI/Uno.Simple.WinUI.csproj`.
 - `Uno.Themes.WinUI.Markup`, `Uno.Material.WinUI.Markup`, `Uno.Simple.WinUI.Markup` — C# Markup helpers (extension methods, brush/color/style accessors) layered on top of the corresponding theme library.
@@ -20,8 +20,8 @@ Despite the legacy folder name `src/library/Uno.Themes`, the assembly is `Uno.Th
 
 - `Uno.Themes.sln` (repo root) — main solution. Includes all libraries, samples, and the runtime tests that live inside the sample apps. Open this for full development.
 - `Uno.Themes-packages.slnf` (repo root) — solution filter limited to the packable libraries; useful for fast restore/build without the sample apps.
-- `src/library/` — all packable libraries. Subdirectories match the project list above. Theme XAML lives under each library's `Styles/` folder (e.g. `src/library/Uno.Material/Styles/{Application,Controls}/{v1,v2,Common}/`, `src/library/Uno.Cupertino/Styles/{Application,Controls}/`, `src/library/Uno.Simple.WinUI/Styles/`). The base `src/library/Uno.Themes/Styles/Applications/Common/` holds shared color/typography palettes (`SharedColorPalette.xaml`, `SharedColors.xaml`, `SharedTypography.xaml`, `Converters.xaml`).
-- `src/library/xamlmerge.targets` — pulls in `Uno.XamlMerge.Task`. Each library's `*-common.props` declares `XamlMergeInput` items; the task merges them into `mergedpages.xaml` (Material splits into `mergedpages.v1.xaml` / `mergedpages.v2.xaml`). **Do not hand-edit anything generated under `obj/` or referenced via the merged dictionary.**
+- `src/library/` — all packable libraries. Subdirectories match the project list above. Theme XAML lives under each library's `Styles/` folder (e.g. `src/library/Uno.Material/Styles/{Application,Controls}/{v1,v2,v3,Common}/`, `src/library/Uno.Cupertino/Styles/{Application,Controls}/`, `src/library/Uno.Simple.WinUI/Styles/`). The base `src/library/Uno.Themes/Styles/Applications/Common/` holds shared color/typography palettes (`SharedColorPalette.xaml`, `SharedColors.xaml`, `SharedTypography.xaml`, `Converters.xaml`).
+- `src/library/xamlmerge.targets` — pulls in `Uno.XamlMerge.Task`. Each library's `*-common.props` declares `XamlMergeInput` items; the task merges them into `mergedpages.xaml` (Material splits into `mergedpages.v1.xaml` / `mergedpages.v2.xaml` / `mergedpages.v3.xaml`). **Do not hand-edit anything generated under `obj/` or referenced via the merged dictionary.**
 - `src/samples/` — runnable sample apps and the shared sample project:
   - `src/samples/SamplesApp.Shared/` — shared project (`.shproj` / `.projitems`) holding the sample UI, `Shell.xaml`, content pages, view models, helpers.
   - `src/samples/MaterialSampleApp/` — Material sample head.
@@ -279,7 +279,7 @@ TargetFrameworkOverride=desktop dotnet format whitespace Uno.Themes.sln --verify
 ```
 
 ```bash
-# XAML resource keys: every {StaticResource}/{ThemeResource} a Simple / Material v2 style or sample page uses
+# XAML resource keys: every {StaticResource}/{ThemeResource} a Simple / Material v2 / Material v3 style or sample page uses
 # must resolve. Uno silently ignores an undefined key; WinUI fails, usually as a native fail-fast. Reads
 # WinUI's own keys from its generic.xaml, so restore/build a WinAppSDK head first. CI runs it in the
 # XAML_Resource_Keys job (build/stage-build-winappsdk.yml). Cupertino and Material v1 are out of scope for now.
@@ -387,7 +387,7 @@ If the payload doesn't have a natural args type, declare a small `record` ending
 ✅ Use bindings for state propagation; avoid hand-wired property change handlers when a binding suffices.
 ✅ Avoid manual dispatcher usage unless necessary.
 ✅ WinUI supports implicit `bool` → `Visibility` bindings; do not add redundant BoolToVisibility converters.
-✅ XAML in each library's `Styles/` tree is merged into one or more `mergedpages*.xaml` files at build time by `Uno.XamlMerge.Task` (configured per library in `cupertino-common.props`, `material-common.props`, `simple-common.props`, etc.; the task itself is wired in `src/library/xamlmerge.targets`). Material splits into `mergedpages.v1.xaml` and `mergedpages.v2.xaml`. **Do not edit merged outputs by hand.**
+✅ XAML in each library's `Styles/` tree is merged into one or more `mergedpages*.xaml` files at build time by `Uno.XamlMerge.Task` (configured per library in `cupertino-common.props`, `material-common.props`, `simple-common.props`, etc.; the task itself is wired in `src/library/xamlmerge.targets`). Material splits into `mergedpages.v1.xaml`, `mergedpages.v2.xaml` and `mergedpages.v3.xaml`. **Do not edit merged outputs by hand.**
 ✅ Adding or moving a XAML file under a library's `Styles/` tree is picked up automatically by the `XamlMergeInput` glob — do not add an explicit `<Page>` reference. If a file must be excluded from the merge, declare an `XamlMergeInput Remove="..."` entry in the library's `*-common.props` (see how `Cupertino`/`Material` already exclude color-palette and font dictionaries that are exposed as standalone resources).
 ✅ XAML namespaces `mobile` / `not_mobile` are toggled via `IncludeXamlNamespaces` / `ExcludeXamlNamespaces` in `themes-common.props` for mobile vs non-mobile targets — use them rather than `#if` for XAML-side platform divergence.
 
@@ -395,7 +395,7 @@ If the payload doesn't have a natural args type, declare a small `record` ending
 
 1. Decide the layer:
    - Cross-design-system shared resources → `src/library/Uno.Themes/Styles/Applications/Common/`.
-   - Material → `src/library/Uno.Material/Styles/{Application,Controls}/{v1,v2,Common}/` (pick the correct version slot; if both, also extend the `XamlMergeInput` mapping in `material-common.props`).
+   - Material → `src/library/Uno.Material/Styles/{Application,Controls}/{v1,v2,v3,Common}/` (pick the correct version slot; if several, also extend the `XamlMergeInput` mapping in `material-common.props`).
    - Cupertino → `src/library/Uno.Cupertino/Styles/{Application,Controls}/`.
    - Simple → `src/library/Uno.Simple.WinUI/Styles/`.
 2. Companion XAML files are picked up automatically by the `XamlMergeInput` glob — do not add an explicit `<Page>` reference.
@@ -477,7 +477,7 @@ Beyond the items in `.github/pull_request_template.md`:
 
 Provide explicit constraints to reduce refactor churn:
 
-1. Specify the target layer (e.g. `Uno.Themes` core, `Uno.Material` v1/v2 styles, `Uno.Cupertino`, `Uno.Simple.WinUI`, a `*.Markup` helper, sample UI, runtime tests).
+1. Specify the target layer (e.g. `Uno.Themes` core, `Uno.Material` v1/v2/v3 styles, `Uno.Cupertino`, `Uno.Simple.WinUI`, a `*.Markup` helper, sample UI, runtime tests).
 2. Define the contract (DPs/attached properties, events, methods, resource keys — inputs, outputs, errors).
 3. Request tests inline with implementation.
 4. State performance expectations (no extra allocations on theme switch / color override / palette regen).

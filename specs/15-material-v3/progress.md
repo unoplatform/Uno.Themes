@@ -1,0 +1,85 @@
+# Material v3 — progress
+
+Plan: [plan.md](plan.md). Research: [research.md](research.md).
+
+Branch: `dev/doti/temp-material-v3` (temporary; it carries working notes like this file).
+
+## Phase 0 — v3 scaffolding
+
+### Uno.Themes
+
+- [x] `MaterialConstants.ResourcePaths.Version3` (`MergedPages`, `SemanticStyles`)
+- [x] `material-common.props`: `mergedpages.v3.xaml` output and inputs (`Styles/Controls/v3`, `Styles/Application/v3`, `Styles/Application/Common`); `v3/SemanticStyles.xaml` kept out of the merge; `v3/_Resources.xaml` removed from `None`
+- [x] `Styles/Controls/v3/` and `Styles/Application/v3/`: copies of v2 (only comments differ)
+- [x] `MaterialExpressiveTheme : MaterialTheme` (D1): overrides `DefaultStylesSource` and `SemanticStylesSource`; inherits `CappedRadii` and `FontFamilyAliasKeys` while the v3 keys match v2
+- [x] Colour hooks (plan step 7): no new `BaseTheme` virtual — see Deviations
+- [x] Sample head: `MaterialThemeVersion` selects v2/v3 from `UNO_THEMES_MATERIAL_VERSION` (`3` = v3) at startup; the shell shows a "Material v3" toggle (via `SampleThemeHelper.VariantSwitch`, shared, hidden in the other heads) that swaps the app theme and rebuilds the shell, keeping the open sample, light/dark choice and `ThemeColors`
+- [x] Runtime tests: every Material test builds its scoped theme with `MaterialThemeVersion.Create()`, so the whole suite runs on either version; new `Given_MaterialExpressiveTheme` (version wiring, and a guard that the app theme matches the selected version)
+- [x] CI: `MaterialV3` leg in `build/stage-runtimetests-desktop.yml` (same head, `UNO_THEMES_MATERIAL_VERSION=3`)
+- [x] `check-xaml-resource-keys.ps1`: separate `Material v2` / `Material v3` scopes; the Material head's pages are checked against both
+- [x] Docs: preview section in `doc/material-getting-started.md`; `AGENTS.md` and the runtime-tests skill mention v3
+- [ ] `GenerateStyleDocs.cs`: deferred to Phase 6 — it reads `Styles/Controls/v2` explicitly, so the v3 copies do not affect it, and v3 pages would duplicate v2's until v3 diverges
+- [ ] C# Markup (`Uno.Material.WinUI.Markup`): no v3 entry point yet (follow-up)
+
+### Uno.Toolkit.UI
+
+- [ ] Needs a Uno.Themes package that contains `MaterialExpressiveTheme` (plan step 9). Next: `Styles/Controls/v3`, `mergedpages.v3.xaml`, `Themes/MaterialExpressiveToolkitStyles.xaml`, `MaterialExpressiveToolkitTheme : MaterialExpressiveTheme`, sample switch, runtime tests on both versions
+
+## v3 resource graph (plan step 8)
+
+`MaterialExpressiveTheme` is built by `BaseTheme` exactly like `MaterialTheme`; only the two URIs differ. Lookup order, highest precedence first:
+
+| Layer | Owner (file / code) | Rebuilt |
+|---|---|---|
+| Consumer font override | `FontOverrideSource` / `FontOverrideDictionary` | on change |
+| Theme-specific additions | `AddThemeSpecificResources` (none for Material) | every pass |
+| Typeface aliases, typefaces | `BaseTheme.GenerateFontFamilyAliases` / `GenerateFontFamilyScale` (only when `DefaultFontFamily` is set) | on change |
+| Colours: consumer override → semantic brushes → seed palette → base palette (`colorOverride` ctor arg) → `SharedColorPalette.xaml` | `BaseTheme.BuildColorLayer` | every pass |
+| Density, capped radii, shape, spacing | `BaseTheme.ScaleGeneration` | on change |
+| Semantic aliases and portable lightweight resources | `Styles/Controls/v3/SemanticStyles.xaml` (`SemanticResources`, merged once) | never |
+| Static styles (own keys) | `Generated/mergedpages.v3.xaml` ← `Styles/Controls/v3/**`, `Styles/Application/v3/**`, `Styles/Application/Common/**` | never |
+| Converters, fonts | merged by `Styles/Application/Common/BaseDictionaries.xaml` | never |
+| Shared typography | `Uno.Themes/.../SharedTypography.xaml` (`SemanticResources`, inserted first) | never |
+
+One owner per key: in Phase 0 every key has the same owner as in v2. When the generator lands (Phase 1 / S), each generated key is emitted into exactly one file, the copied declaration is removed from the v3 files, and `SemanticStyles.xaml` stops declaring values the generator owns (it currently also declares sizes, padding, corners and colours, lines 136-144 and 209-226).
+
+## Deviations from the plan
+
+- **D1:** `MaterialExpressiveTheme` derives from `MaterialTheme` rather than `BaseTheme` (or a new `MaterialThemeBase`). It is a Material theme, so `GetTheme() is MaterialTheme` keeps working, and nothing in `MaterialTheme` had to move.
+- **Step 7 (colour hooks):** no new virtual. The constructor's `colorOverride` already becomes `_baseColorOverride`, a layer `BuildColorLayer` passes to `SemanticBrushUpdater`, below the seed palette and the consumer override. That is how `SimpleTheme` injects its palette. v3 will pass its palette (state opacities, default colours) the same way, merging the consumer's `colorOverride` into it, in Phase S with the first v3 value. The generator hook comes with the `DynamicScheme` port in Phase 2.
+- **Step 1:** no `Version3.Typography` constant. `Version2.Typography` points at a file that does not exist and nothing reads it.
+
+## Validation
+
+Machine: Windows 11, .NET SDK 10.0.401, Skia desktop head (Win32). Baseline: `master` `3d3bcb43`.
+
+- **Compile:**
+  - `dotnet build Uno.Themes.sln -c Debug -p:TargetFrameworkOverride=desktop`: succeeded.
+  - `MaterialSampleApp` and `SimpleSampleApp`, `net10.0-desktop`, Debug and Release: succeeded. The new files add no warnings (an obsolete-API warning from the first draft of `MaterialThemeVersion` was fixed).
+- **Runtime (desktop, `--runtime-tests`):**
+
+  | Head | Build | Version | Result |
+  |---|---|---|---|
+  | Material | Debug | baseline `master` | 143 / 143 passed |
+  | Material | Debug | v2 | 145 / 145 passed |
+  | Material | Debug | v3 | 145 / 145 passed |
+  | Material | Release (real merge) | v2 | 146 / 146 passed |
+  | Material | Release (real merge) | v3 | 146 / 146 passed |
+  | Simple | Release | — | 423 passed, 0 failed, 1 skipped (`When_BaseThemeIsCollected_…`, pre-existing `[Ignore]`) |
+
+  The Debug counts include an earlier draft of the new tests; the Release counts are the final code.
+  The window must not be minimized: a minimized window never lays out and every `WaitForLoaded` times out.
+- **Runtime (rendering):** every Material sample page (33) rendered to a bitmap in Light and Dark, on v2, on v3, and on v2 again for run-to-run noise. 55 of 66 v2/v3 pairs are pixel-identical. Of the 11 others:
+  - 9 also differ between the two v2 runs: progress animations, flyouts, button and FAB hover and shadow anti-aliasing.
+  - `DesignTokensSamplePage` (Light and Dark, 544 px): the page prints the active theme type, `MaterialTheme` vs `MaterialExpressiveTheme`.
+  - `ToggleButtonSamplePage` Dark (1573 px): the sample chrome's own "See Xaml" button in a hover state.
+
+  Conclusion: v3 renders identically to v2 on desktop. The capture harness is a temporary runtime test and is not committed.
+- **Runtime (toggle):** with a temporary hook, the Material head started on v2 and on v3 (environment variable), then flipped the toggle twice. Each pass logged the app theme type, a rebuilt `Shell`, the open sample kept (`DesignTokensSamplePage`) and the toggle state, all as expected; the pane shows "Material v3" next to the switch.
+- **Checks:** `check-xaml-resource-keys.ps1` passes. A bogus key injected into a v3 file was reported under `[Material v3]`, then removed. `dotnet xstyler --passive` (34 touched XAML files), `dotnet format whitespace --verify-no-changes` and `GenerateStyleDocs.cs --check` pass.
+- **Not run:** WASM, WinAppSDK, Android, iOS.
+
+## Review
+
+- v3 doubles the shipped Material XAML (Release `mergedpages.v2.xaml` and `mergedpages.v3.xaml` are both ~700 KB). An app only loads the one it merges; `UnoXamlResourcesTrimming` applies to both. Removing v1 (Phase 9) gives back ~435 KB.
+- Toolkit Phase 0 is blocked on a Uno.Themes package containing `MaterialExpressiveTheme`; see the Toolkit checklist.
