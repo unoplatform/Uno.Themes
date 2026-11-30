@@ -115,8 +115,8 @@ With `MaterialExpressiveTheme`, the filled and outlined TextBox styles show Mate
 
 ```xml
 <TextBox Style="{StaticResource FilledTextBoxStyle}"
-       Header="Email"
-       Description="We never share your email" />
+         Header="Email"
+         Description="We never share your email" />
 ```
 
 The supporting text uses Body Small (`TextBoxDescriptionFontFamily`, `…FontWeight`, `…FontSize`, `…CharacterSpacing`), `FilledTextBoxDescriptionForeground` / `OutlinedTextBoxDescriptionForeground` (and their `Disabled` variants), and `TextBoxDescriptionMargin` (`16,4,16,0`). The field keeps its minimum height; the supporting text adds below it.

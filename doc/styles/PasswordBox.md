@@ -105,8 +105,8 @@ With `MaterialExpressiveTheme`, the filled and outlined PasswordBox styles show 
 
 ```xml
 <PasswordBox Style="{StaticResource FilledPasswordBoxStyle}"
-       Header="Password"
-       Description="At least 8 characters" />
+             Header="Password"
+             Description="At least 8 characters" />
 ```
 
 The supporting text uses Body Small (`TextBoxDescriptionFontFamily`, `…FontWeight`, `…FontSize`, `…CharacterSpacing`), `FilledPasswordBoxDescriptionForeground` / `OutlinedPasswordBoxDescriptionForeground` (and their `Disabled` variants), and `TextBoxDescriptionMargin` (`16,4,16,0`). The field keeps its minimum height; the supporting text adds below it.
