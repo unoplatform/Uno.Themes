@@ -481,7 +481,7 @@
 								   TextWrapping="Wrap"
 								   Opacity="0"
 								   IsHitTestVisible="False"
-								   Visibility="{Binding Header, RelativeSource={RelativeSource TemplatedParent}, Converter={StaticResource NullToCollapsedConverter}}"
+								   Visibility="{Binding Header, RelativeSource={RelativeSource TemplatedParent}, Converter={StaticResource NullToCollapsedConverter}, FallbackValue=Collapsed, TargetNullValue=Collapsed}"
 								   AutomationProperties.AccessibilityView="Raw" />
 
 						<TextBox x:Name="TextBox"

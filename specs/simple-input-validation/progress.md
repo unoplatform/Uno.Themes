@@ -194,6 +194,10 @@ No bump needed: master's Uno already ships unoplatform/uno#24838. The framework'
       scope it themselves (`EnableInputValidation()` / `PreserveInputValidationFlag()`, `IDisposable`), and
       `When_FeatureDisabled_Then_StylesRenderAsWithoutValidation` covers the default, switched-off path: no errors,
       no validation state, no error parts, the size of a control without validation
+- [x] RP17 — `HeaderSpacer`'s `Header` → `Visibility` binding gets `FallbackValue=Collapsed, TargetNullValue=Collapsed`,
+      like every other `NullToCollapsedConverter` binding in Simple; an unresolved binding no longer leaves the
+      invisible spacer `Visible`. The `Tag` bindings it also named were removed by RP3, and the `IsInError` ones
+      already had fallbacks. Input validation, AutoSuggestBox and sample page tests: 62 pass
 
 ## Known limitations
 
