@@ -307,3 +307,13 @@ The spike controls are done (toolkit runtime validation pending, see the toolkit
 - Validation: `When_FabSizeApplied_Then_ItRendersTheM3Size` (small, default, medium, large: realized container, icon and corner). The first run caught the 2 px border.
 
 Validation (this section): Material head, Release, desktop, 208/208 on v2 and on v3.
+
+### Slider
+
+- [x] New v3 template (`md.comp.slider`): the active track (`HorizontalActiveTrack`) is a `Border` around the control-sized `HorizontalDecreaseRect`; the inactive track (`HorizontalInactiveTrack`) fills the space after the thumb, with the stop indicator (`HorizontalStopIndicator`) at its end; the same for vertical. The thumb is the 4 × 44 handle with 6 px transparent margins, so the gaps fall out of the thumb's 16 px width; pressed narrows the handle to 2 px. A separate vertical thumb style lays the handle horizontally.
+- [x] Keys: `SliderTrackThickness` and `SliderFillThickness` 16; `SliderThumbWidth` 16 and `SliderThumbHeight` 44 (the slider is 44 px tall, `SliderHorizontalHeight`); new `SliderHandleThickness`, `SliderHandleThicknessPressed`, `SliderHandleCornerRadius`, `SliderStopIndicator*`, `Slider{Horizontal,Vertical}InactiveTrackCornerRadius`. Disabled: tracks on the Disabled (0.12) and Low (0.38) brushes, handle on the Low brush; v2's hand-picked `MaterialSliderThumbDisabledBrush` is gone from v3.
+- [x] Corners: the outer track ends use a new capped radius `MaterialShapeSliderTrack` (2 × base, cap 8 = half the track), so `DefaultCornerRadius="0"` still squares them. The shape scale gained a `{Radius}RightCornerRadius` companion (`0,r,r,0`), the mirror of `LeftCornerRadius`, for the inactive track. Deviation: M3's 2 px inner corners at the gap are square, so every corner follows the scale.
+- [x] Existing tests made version-aware: `When_CornerRadiusChanges_Then_FormerLiteralsFollowTheScale` (v3 slider radius 8), `When_DefaultSpacingChanges_Then_ControlSizeKeysStayFixed` (`SliderFillThickness` 16), `When_LightweightScalarResolves_Then_SliderThumbWidthIsPreserved` (16).
+- New: `When_SliderRendered_Then_ItIsTheExpressiveSlider` (realized track heights, handle size, both gaps, stop indicator, inactive track color).
+- Deferred: the XS–XL slider sizes and inset icons (Flutter-only tokens), the value indicator bubble, the centered slider.
+- Validation: Material 209/209 on v2 and v3; Simple 435 passed, 0 failed (the shape scale change). Comparison sheet: v2 and v3, Light and Dark, with disabled and vertical sliders.
