@@ -8,10 +8,11 @@
 	WinAppSDK app down the moment the control or page is realized. This check resolves every reference
 	statically:
 
-	- Library styles: Simple and Material v2 (and the shared Uno.Themes base) against their own keys, the shared
+	- Library styles: Simple and Material v2 / v3 (and the shared Uno.Themes base) against their own keys, the shared
 	  base styles and the WinUI platform keys.
 	- Sample pages: each page against the keys of every head (design) that lists it, ignoring the
-	  SamplePageLayout templates of the other designs, which that head never renders.
+	  SamplePageLayout templates of the other designs, which that head never renders. The Material head runs
+	  either Material style set, so its pages are checked against both.
 
 	Cupertino and Material v1 are out of scope for now.
 
@@ -101,7 +102,8 @@ $baseFiles = @(Get-XamlFiles (Join-Path $library 'Uno.Themes/Styles'))
 $themes = [ordered]@{
 	'Themes'      = @{ Files = $baseFiles }
 	'Simple'      = @{ Files = @(Get-XamlFiles (Join-Path $library 'Uno.Simple.WinUI/Styles')) }
-	'Material v2' = @{ Files = @(Get-XamlFiles (Join-Path $library 'Uno.Material/Styles') -Exclude '[\\/]v1[\\/]') }
+	'Material v2' = @{ Files = @(Get-XamlFiles (Join-Path $library 'Uno.Material/Styles') -Exclude '[\\/]v[13][\\/]') }
+	'Material v3' = @{ Files = @(Get-XamlFiles (Join-Path $library 'Uno.Material/Styles') -Exclude '[\\/]v[12][\\/]') }
 }
 foreach ($theme in $themes.Values) { $theme.Defined = Get-DefinedKeys ($theme.Files + $baseFiles) }
 
@@ -112,10 +114,11 @@ foreach ($name in $themes.Keys) {
 	}
 }
 
-# Sample heads: which theme they load, which SamplePageLayout templates they never render.
+# Sample heads: their design, which theme they load, which SamplePageLayout templates they never render.
 $heads = [ordered]@{
-	'Material' = @{ Theme = 'Material v2'; Skip = 'MaterialTemplate', 'CupertinoTemplate', 'SimpleTemplate' }
-	'Simple'   = @{ Theme = 'Simple'; Skip = 'MaterialTemplate', 'M3MaterialTemplate', 'CupertinoTemplate' }
+	'Material'    = @{ Design = 'Material'; Theme = 'Material v2'; Skip = 'MaterialTemplate', 'CupertinoTemplate', 'SimpleTemplate' }
+	'Material v3' = @{ Design = 'Material'; Theme = 'Material v3'; Skip = 'MaterialTemplate', 'CupertinoTemplate', 'SimpleTemplate' }
+	'Simple'      = @{ Design = 'Simple'; Theme = 'Simple'; Skip = 'MaterialTemplate', 'M3MaterialTemplate', 'CupertinoTemplate' }
 }
 $sharedFiles = @(Get-XamlFiles (Join-Path $samples 'SamplesApp.Shared'))
 $sharedKeys = Get-DefinedKeys $sharedFiles
@@ -157,8 +160,9 @@ function Get-Designs([System.IO.FileInfo]$File) {
 $fileDesigns = @{}
 foreach ($file in $sharedFiles) { $fileDesigns[$file.FullName] = Get-Designs $file }
 
-foreach ($design in $heads.Keys) {
-	$head = $heads[$design]
+foreach ($name in $heads.Keys) {
+	$head = $heads[$name]
+	$design = $head.Design
 	$headFiles = @(Get-XamlFiles (Join-Path $samples "${design}SampleApp"))
 	$defined = [System.Collections.Generic.HashSet[string]]::new($themes[$head.Theme].Defined)
 	foreach ($key in $sharedKeys) { [void]$defined.Add($key) }
@@ -173,7 +177,7 @@ foreach ($design in $heads.Keys) {
 				[void]$node.ParentNode.RemoveChild($node)
 			}
 		}
-		Test-File "$design head" $file $doc.DocumentElement $defined
+		Test-File "$name head" $file $doc.DocumentElement $defined
 	}
 }
 
