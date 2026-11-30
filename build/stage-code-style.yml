@@ -50,3 +50,17 @@ jobs:
       # GenerateStyleDocs.cs is a file-based app. On Linux, SDKs before 10.0.113 restore those
       # without NuGet signature verification (CVE-2026-96957).
       DOTNET_NUGET_SIGNATURE_VERIFICATION: 'true'
+
+  # Material token pipeline (specs/15-material-v3/token-pipeline.md). Offline: the generated XAML
+  # must match the committed tokens.json and token-map.json. The tool projects are outside
+  # Uno.Themes.sln, so the formatting step above does not cover them.
+  - bash: |
+      dotnet format whitespace build/material-tokens/MaterialTokens/MaterialTokens.csproj --verify-no-changes
+      dotnet format whitespace build/material-tokens/MaterialTokens.Tests/MaterialTokens.Tests.csproj --verify-no-changes
+    displayName: Verify Material token tool formatting
+
+  - bash: dotnet test build/material-tokens/MaterialTokens.Tests
+    displayName: Test the Material token pipeline
+
+  - bash: dotnet run --project build/material-tokens/MaterialTokens -- check
+    displayName: Verify generated Material token XAML

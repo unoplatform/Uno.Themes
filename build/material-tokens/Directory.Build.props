@@ -1,0 +1,12 @@
+<Project>
+	<!-- Isolates the Material token tooling from the repo-root Directory.Build.props/targets, which
+	     carry library packaging settings it must not inherit (same as build/scripts). -->
+	<PropertyGroup>
+		<TargetFramework>net10.0</TargetFramework>
+		<Nullable>enable</Nullable>
+		<ImplicitUsings>enable</ImplicitUsings>
+		<LangVersion>latest</LangVersion>
+		<TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+		<IsPackable>false</IsPackable>
+	</PropertyGroup>
+</Project>

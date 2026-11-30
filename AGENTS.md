@@ -430,6 +430,19 @@ The PR template (`.github/pull_request_template.md`) explicitly calls out `doc/m
 ✅ Cross-link relevant pages (e.g. between `lightweight-styling.md` and a per-design-system controls-styles page).
 ✅ Sample pages: add a page under `src/samples/SamplesApp.Shared/Content/` so all sample heads pick it up.
 
+### Generated Material token resources (`src/library/Uno.Material/Styles/Application/v3/Tokens/**`)
+
+These XAML files are generated from Google's Material token data by the tool in `build/material-tokens` (design, sources and mapping rules: `specs/15-material-v3/token-pipeline.md`).
+
+```bash
+dotnet run --project build/material-tokens/MaterialTokens -- generate   # after editing token-map.json
+dotnet run --project build/material-tokens/MaterialTokens -- check      # what CI runs; exit 1 when stale
+dotnet test build/material-tokens/MaterialTokens.Tests
+```
+
+🚫 **Never hand-edit a generated token file or `tokens.json`** — change `token-map.json` (which key a token feeds) and regenerate, or move a pin with `-- bump <compose|flutter> <commit>`.
+✅ A key belongs to exactly one file: when a generated key replaces a hand-written one, delete the hand-written declaration in the same change.
+
 ### Generated per-control style pages (`doc/styles/**`)
 
 The Styles and Lightweight Styling tables of `doc/styles/*.md` (Material v2) and `doc/styles/simple/*.md` (Simple) are generated from the Styles XAML by `build/scripts/GenerateStyleDocs.cs`, a .NET 10 file-based app. Inclusion rules live in `specs/11-style-docs-generator/progress.md`.
