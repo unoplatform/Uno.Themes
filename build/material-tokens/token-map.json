@@ -261,6 +261,37 @@
 					"as": "Double"
 				}
 			]
+		},
+		{
+			"file": "src/library/Uno.Material/Styles/Application/v3/Tokens/StateLayers.xaml",
+			"description": "Material 3 state-layer and disabled-content opacities. MaterialExpressiveTheme loads this file as its palette layer (not through the v3 merge), so the semantic brushes pick these values up.",
+			"resources": [
+				{
+					"key": "HoverOpacity",
+					"token": "md.sys.state.hover.state-layer-opacity",
+					"as": "Double"
+				},
+				{
+					"key": "FocusedOpacity",
+					"token": "md.sys.state.focus.state-layer-opacity",
+					"as": "Double"
+				},
+				{
+					"key": "PressedOpacity",
+					"token": "md.sys.state.pressed.state-layer-opacity",
+					"as": "Double"
+				},
+				{
+					"key": "DraggedOpacity",
+					"token": "md.sys.state.dragged.state-layer-opacity",
+					"as": "Double"
+				},
+				{
+					"key": "LowOpacity",
+					"token": "md.sys.state.disabled.state-layer-opacity",
+					"as": "Double"
+				}
+			]
 		}
 	]
 }

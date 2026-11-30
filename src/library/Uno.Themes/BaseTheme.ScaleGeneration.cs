@@ -40,6 +40,13 @@ public abstract partial class BaseTheme
 	internal virtual string[] FontFamilyAliasKeys => Array.Empty<string>();
 
 	/// <summary>
+	/// URI of a color/opacity dictionary layered over the shared palette and under the constructor's
+	/// color override, the seed palette and <see cref="ThemeColors.OverrideDictionary"/>; <c>null</c>
+	/// for none. Reloaded on every rebuild, like the shared palette.
+	/// </summary>
+	internal virtual string PaletteSource => null;
+
+	/// <summary>
 	/// Generates a <see cref="SemanticResources"/> dictionary carrying the root typeface token and
 	/// every type-scale family key (<see cref="ThemesConstants.TypefaceScaleKeys"/>), all set to
 	/// <paramref name="family"/> — or <c>null</c> when no family is set.

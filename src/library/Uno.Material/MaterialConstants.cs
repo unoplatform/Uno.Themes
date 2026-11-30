@@ -29,6 +29,7 @@ internal static class MaterialConstants
 		{
 			public static readonly string MergedPages = $"ms-appx:///{PackageName}/Generated/mergedpages.v3.xaml";
 			public static readonly string SemanticStyles = $"ms-appx:///{PackageName}/Styles/Controls/v3/SemanticStyles.xaml";
+			public static readonly string StateLayers = $"ms-appx:///{PackageName}/Styles/Application/v3/Tokens/StateLayers.xaml";
 		}
 
 		public static class Common

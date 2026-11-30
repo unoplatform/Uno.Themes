@@ -799,6 +799,15 @@ public abstract partial class BaseTheme : ResourceDictionary
 		colors.MergedDictionaries.Add(sharedPalette);
 		colorLayers.Add(sharedPalette);
 
+		// The design system's own palette layer (e.g. Material v3's state-layer opacities). Its own
+		// layer rather than merged into the constructor override, so that override still wins.
+		if (PaletteSource is { } paletteSource)
+		{
+			var palette = new SemanticResources { Source = new Uri(paletteSource) };
+			colors.MergedDictionaries.Add(palette);
+			colorLayers.Add(palette);
+		}
+
 		// Theme-specific base colors (e.g. SimpleTheme's grayscale palette) are merged
 		// before the seed so that seed-generated colors take precedence.
 		if (_baseColorOverride is { } baseColorOverride)

@@ -2,7 +2,10 @@
 
 using System;
 using System.Linq;
+using System.Threading.Tasks;
 using Microsoft.UI.Xaml;
+using Microsoft.UI.Xaml.Controls;
+using Microsoft.UI.Xaml.Media;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using Uno.Material;
 using Uno.Themes.Samples.Helpers;
@@ -45,6 +48,64 @@ public class Given_MaterialExpressiveTheme
 		Assert.AreEqual("0.05,0.7,0.1,1", easing);
 		Assert.IsTrue(theme.TryGetValue("MaterialMotionSpringExpressiveFastSpatialDamping", out var damping), "MaterialMotionSpringExpressiveFastSpatialDamping should resolve");
 		Assert.AreEqual(0.6, (double)damping, 1e-9);
+	}
+
+	[TestMethod]
+	[RunsOnUIThread]
+	[DataRow(false, 0.08, 0.12, 0.12, 0.16, 0.32)]
+	[DataRow(true, 0.08, 0.10, 0.10, 0.16, 0.38)]
+	public void When_ThemeCreated_Then_StateOpacitiesFollowItsVersion(
+		bool isExpressive, double hover, double focused, double pressed, double dragged, double low)
+	{
+		// v3 takes M3's state-layer opacities (focus and pressed 0.10) and its disabled-content
+		// opacity (0.38) from Styles/Application/v3/Tokens/StateLayers.xaml; v2 keeps its own.
+		MaterialTheme theme = isExpressive ? new MaterialExpressiveTheme() : new MaterialTheme();
+		var container = new Grid();
+		container.Resources.MergedDictionaries.Add(theme);
+
+		foreach (var (state, expected) in new[] { ("Hover", hover), ("Focused", focused), ("Pressed", pressed), ("Dragged", dragged), ("Low", low) })
+		{
+			Assert.IsTrue(container.Resources.TryGetValue($"{state}Opacity", out var opacity), $"{state}Opacity should resolve");
+			Assert.AreEqual(expected, (double)opacity, 1e-9, $"{state}Opacity");
+
+			// The brushes are written from the color layers, not from the resource above, so both must agree.
+			Assert.IsTrue(container.Resources.TryGetValue($"OnSurface{state}Brush", out var brush), $"OnSurface{state}Brush should resolve");
+			Assert.AreEqual(expected, ((SolidColorBrush)brush).Opacity, 1e-9, $"OnSurface{state}Brush");
+		}
+	}
+
+	[TestMethod]
+	[RunsOnUIThread]
+	public void When_ExpressiveThemeHasColorOverride_Then_ItBeatsTheV3Opacities()
+	{
+		// The v3 opacities are a palette layer under the constructor override, not merged into it.
+		var theme = new MaterialExpressiveTheme(colorOverride: new ResourceDictionary { ["PressedOpacity"] = 0.2 });
+		var container = new Grid();
+		container.Resources.MergedDictionaries.Add(theme);
+
+		Assert.AreEqual(0.2, (double)container.Resources["PressedOpacity"], 1e-9, "PressedOpacity");
+		Assert.AreEqual(0.2, ((SolidColorBrush)container.Resources["PrimaryPressedBrush"]).Opacity, 1e-9, "PrimaryPressedBrush");
+		Assert.AreEqual(0.10, (double)container.Resources["FocusedOpacity"], 1e-9, "An opacity the override leaves alone keeps its v3 value.");
+	}
+
+	[TestMethod]
+	[RunsOnUIThread]
+	public async Task When_CheckBoxIsDisabled_Then_ItsLabelUsesTheVersionDisabledContentOpacity()
+	{
+		// The disabled-foreground key is a StaticResource alias, which resolves against the app's
+		// theme, so this asserts against the version the head runs (both CI legs run it).
+		var checkBox = new CheckBox { Content = "Disabled", IsEnabled = false };
+		UnitTestsUIContentHelper.Content = checkBox;
+		await UnitTestsUIContentHelper.WaitForLoaded(checkBox);
+		await UnitTestsUIContentHelper.WaitForIdle();
+
+		var presenter = checkBox.FindFirstDescendant<ContentPresenter>(p => p.Name == "ContentPresenter");
+		Assert.IsNotNull(presenter, "The CheckBox template should have a ContentPresenter part");
+
+		var foreground = presenter.Foreground as SolidColorBrush;
+		Assert.IsNotNull(foreground, "The disabled label should be painted with a SolidColorBrush");
+		Assert.AreEqual(MaterialThemeVersion.IsExpressive ? 0.38 : 0.32, foreground.Opacity, 1e-9,
+			$"Disabled CheckBox label opacity (v{(MaterialThemeVersion.IsExpressive ? 3 : 2)})");
 	}
 
 	[TestMethod]

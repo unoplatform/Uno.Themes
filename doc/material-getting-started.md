@@ -105,7 +105,7 @@ Uno Platform 7.0 builds applications with the `Uno.Sdk` single project only. If 
 ```
 
 > [!NOTE]
-> The v3 style set is in preview. It currently renders the same as v2 and will change between releases until it is complete. `MaterialTheme` keeps the v2 styles.
+> The v3 style set is in preview and will change between releases until it is complete. So far it differs from v2 in its state-layer and disabled-content opacities (see [Opacities](xref:Uno.Themes.Material.Colors#opacities)). `MaterialTheme` keeps the v2 styles.
 
 ## Customization
 

@@ -69,16 +69,18 @@ The values below are the **defaults**. All of them (except the four `Error*` key
 
 ## Opacities
 
-| Key             | Value |
-|-----------------|-------|
-| HoverOpacity    | 0.08  |
-| FocusedOpacity  | 0.12  |
-| PressedOpacity  | 0.12  |
-| DraggedOpacity  | 0.16  |
-| SelectedOpacity | 0.08  |
-| MediumOpacity   | 0.64  |
-| LowOpacity      | 0.32  |
-| DisabledOpacity | 0.12  |
+| Key             | Value | `MaterialExpressiveTheme` (v3) |
+|-----------------|-------|--------------------------------|
+| HoverOpacity    | 0.08  | 0.08                           |
+| FocusedOpacity  | 0.12  | 0.10                           |
+| PressedOpacity  | 0.12  | 0.10                           |
+| DraggedOpacity  | 0.16  | 0.16                           |
+| SelectedOpacity | 0.08  | 0.08                           |
+| MediumOpacity   | 0.64  | 0.64                           |
+| LowOpacity      | 0.32  | 0.38                           |
+| DisabledOpacity | 0.12  | 0.12                           |
+
+The v3 values are Material 3's state-layer opacities and, for `LowOpacity`, its disabled-content opacity, which the v3 styles use for disabled text and icons. Both can still be overridden like any other opacity.
 
 ## Brushes
 

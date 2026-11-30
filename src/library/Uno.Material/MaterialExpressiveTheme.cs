@@ -44,4 +44,7 @@ public class MaterialExpressiveTheme : MaterialTheme
 
 	/// <inheritdoc />
 	protected override string SemanticStylesSource => MaterialConstants.ResourcePaths.Version3.SemanticStyles;
+
+	/// <summary>Material 3's state-layer and disabled-content opacities, generated from the Material tokens.</summary>
+	internal override string? PaletteSource => MaterialConstants.ResourcePaths.Version3.StateLayers;
 }
