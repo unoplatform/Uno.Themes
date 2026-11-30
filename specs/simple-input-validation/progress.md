@@ -179,6 +179,10 @@ No bump needed: master's Uno already ships unoplatform/uno#24838. The framework'
       control's), so it did nothing; the Simple list and icon set `ErrorBrush` themselves. The doc's custom
       `ErrorTemplate` example now sets its own `Foreground`. Guarded by an inline error text color assertion in
       `When_SourceReportsErrors_Then_ErrorStateShowsAndClears`
+- [x] RP14 — no change, by design: in error, hover and focus don't change the field's look, because the common states
+      restyle the field's own outline and the error ring (at the focused thickness) replaces it; only the Filled
+      TextBox's hover fill shows. Keyboard focus keeps the system focus visual (`UseSystemFocusVisuals`) and the text
+      fields their caret. Noted in the PR's open design points
 
 ## Known limitations
 
