@@ -37,7 +37,7 @@
 		<ItemsControl ItemsSource="{Binding (input:Validation.Errors)}">
 			<ItemsControl.ItemTemplate>
 				<DataTemplate>
-					<!-- Foreground is set here: the ErrorPresenter's does not reach the loaded content. -->
+					<!-- Foreground is set here: the templates' ErrorPresenter does not pass one on to the loaded content. -->
 					<TextBlock Text="{Binding ErrorMessage}"
 							   Foreground="{ThemeResource ErrorBrush}"
 							   TextWrapping="Wrap" />

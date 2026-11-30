@@ -74,6 +74,14 @@ public class Given_InputValidation
 	private static FrameworkElement? FindPart(Control control, string name) =>
 		control.EnumerateDescendants().OfType<FrameworkElement>().FirstOrDefault(x => x.Name == name);
 
+	/// <summary>A 1px Border painted with ErrorBrush: once in the tree, its Background tracks the theme it sits in.</summary>
+	private static Border CreateErrorBrushProbe() => (Border)XamlReader.Load("""
+		<Border xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+				Width="1"
+				Height="1"
+				Background="{ThemeResource ErrorBrush}" />
+		""");
+
 	/// <summary>Gets the name of the current state of a visual state group declared on the control's template root.</summary>
 	private static string? GetCurrentState(Control control, string groupName) =>
 		VisualTreeHelper.GetChild(control, 0) is FrameworkElement root
@@ -106,12 +114,7 @@ public class Given_InputValidation
 		Assert.IsInstanceOfType(ToolTipService.GetToolTip(icon), typeof(ToolTip), "The framework fills the icon's ToolTip with the errors");
 
 		// The icon is painted with the theme's own ErrorBrush, in either theme.
-		var probe = (Border)XamlReader.Load("""
-			<Border xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
-					Width="1"
-					Height="1"
-					Background="{ThemeResource ErrorBrush}" />
-			""");
+		var probe = CreateErrorBrushProbe();
 		container.Children.Add(probe);
 		container.Children.Add(icon);
 		UnitTestsUIContentHelper.Content = container;
@@ -179,6 +182,15 @@ public class Given_InputValidation
 		{
 			Assert.AreEqual(presenterRoot.RowDefinitions.Count - 1, Grid.GetRow(presenter), "Inline: the errors sit in the last row");
 			Assert.AreEqual(0, Grid.GetColumn(presenter), "Inline: the errors span from the first column");
+
+			// The error text is painted by the error template itself: the presenter's Foreground doesn't reach it.
+			var probe = CreateErrorBrushProbe();
+			container.Children.Add(probe);
+			await UnitTestsUIContentHelper.WaitForIdle();
+			var text = presenter.EnumerateDescendants().OfType<TextBlock>().FirstOrDefault(x => x.Text == ErrorMessage);
+			Assert.IsNotNull(text, "Inline: ErrorPresenter should hold the error text");
+			Assert.AreEqual((probe.Background as SolidColorBrush)?.Color, (text.Foreground as SolidColorBrush)?.Color, "Inline: the error text should use the theme's ErrorBrush");
+			container.Children.Remove(probe);
 		}
 
 		var tint = FindPart(control, "ErrorBackgroundElement");
@@ -474,12 +486,7 @@ public class Given_InputValidation
 		var control = CreateControl(styleKey, container.Resources);
 		Validation.SetMode(control, InputValidationMode.Auto);
 		BindValidatedProperty(control, new ErrorSource(ErrorMessage));
-		var probe = (Border)XamlReader.Load("""
-			<Border xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
-					Width="1"
-					Height="1"
-					Background="{ThemeResource ErrorBrush}" />
-			""");
+		var probe = CreateErrorBrushProbe();
 		var panel = new StackPanel();
 		panel.Children.Add(control);
 		panel.Children.Add(probe);
@@ -537,12 +544,7 @@ public class Given_InputValidation
 		var source = new ErrorSource();
 		Validation.SetMode(control, InputValidationMode.Auto);
 		BindValidatedProperty(control, source);
-		var probe = (Border)XamlReader.Load("""
-			<Border xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
-					Width="1"
-					Height="1"
-					Background="{ThemeResource ErrorBrush}" />
-			""");
+		var probe = CreateErrorBrushProbe();
 		var panel = new StackPanel();
 		panel.Children.Add(control);
 		panel.Children.Add(probe);
