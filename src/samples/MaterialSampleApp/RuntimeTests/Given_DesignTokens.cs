@@ -129,8 +129,11 @@ public class Given_DesignTokens
 	[DataRow(4.0, "Radius100", 4.0)]
 	[DataRow(4.0, "Radius200", 8.0)]
 	[DataRow(4.0, "Radius500", 20.0)]
+	[DataRow(4.0, "Radius800", 32.0)]
+	[DataRow(4.0, "Radius1200", 48.0)]
 	[DataRow(6.0, "Radius100", 6.0)]
 	[DataRow(6.0, "Radius300", 18.0)]
+	[DataRow(6.0, "Radius1200", 72.0)]
 	[DataRow(4.0, "RadiusFull", 9999.0)]
 	[DataRow(10.0, "RadiusFull", 9999.0)]
 	public void When_CornerRadiusSet_Then_RadiusTokenHasCorrectValue(
@@ -151,6 +154,8 @@ public class Given_DesignTokens
 		Assert.AreEqual(new CornerRadius(0), GetResource<CornerRadius>(container, "Radius0CornerRadius"));
 		Assert.AreEqual(new CornerRadius(4), GetResource<CornerRadius>(container, "Radius100CornerRadius"));
 		Assert.AreEqual(new CornerRadius(8), GetResource<CornerRadius>(container, "Radius200CornerRadius"));
+		Assert.AreEqual(new CornerRadius(48), GetResource<CornerRadius>(container, "Radius1200CornerRadius"));
+		Assert.AreEqual(new CornerRadius(32, 32, 0, 0), GetResource<CornerRadius>(container, "Radius800TopCornerRadius"));
 		Assert.AreEqual(new CornerRadius(9999), GetResource<CornerRadius>(container, "RadiusFullCornerRadius"));
 	}
 

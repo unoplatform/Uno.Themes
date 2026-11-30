@@ -106,6 +106,10 @@ If you set `DefaultSpacing="4"` to get the default spacing, remove it or set `De
 | `Radius400`  | 16         | `Radius400CornerRadius`  |
 | `Radius500`  | 20         | `Radius500CornerRadius`  |
 | `Radius700`  | 28         | `Radius700CornerRadius`  |
+| `Radius800`  | 32         | `Radius800CornerRadius`  |
+| `Radius1200` | 48         | `Radius1200CornerRadius` |
+
+`Radius800` and `Radius1200` are Material 3 Expressive's *extra-large increased* and *extra-extra-large* corners.
 
 Every step also has directional `CornerRadius` companions, for shapes rounded on one side only:
 

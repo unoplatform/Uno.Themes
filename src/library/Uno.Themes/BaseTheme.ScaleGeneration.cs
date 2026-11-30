@@ -143,6 +143,8 @@ public abstract partial class BaseTheme
 		("400", 4.0),
 		("500", 5.0),
 		("700", 7.0),
+		("800", 8.0),
+		("1200", 12.0),
 	};
 
 	/// <summary>

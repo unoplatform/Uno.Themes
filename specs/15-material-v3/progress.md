@@ -158,3 +158,9 @@ Validation:
 - **Runtime, Simple head** (Release, desktop): 435 passed, 0 failed, out of 436 cases. New: `When_SeedIsSet_Then_SurfaceContainersUseTheM3Tones` (7 rows), `When_SeedIsSet_Then_FixedRolesAreTheLightContainerPairInBothThemes` (3 rows), `When_NoSeedIsSet_Then_SimpleSurfaceContainersAndFixedRolesFollowM3`, and `When_SeedIsSet_Then_PinnedRoleBrushesKeepTheBasePalette` (Error, Scrim). The existing role sweep and brush key-equality tests now cover the 20 roles.
 - **Runtime, Material head** (Release, desktop): 148/148 on both v2 and v3. New: `When_NoSeedConfigured_Then_SurfaceContainersAndFixedRolesFollowM3`.
 - **Checks:** `xstyler --passive` and `check-xaml-resource-keys.ps1` pass; markdownlint and cSpell pass on the docs; the Markup project builds.
+
+### Foundations: Expressive corner radii
+
+- [x] `Radius800` (32, *extra-large increased*) and `Radius1200` (48, *extra-extra-large*) in the shared shape scale, multipliers 8 and 12, with the usual `CornerRadius` and directional companions. Values match `md.sys.shape.corner-value.*` in `tokens.json`. They scale with `DefaultCornerRadius` like every other step; nothing consumes them yet.
+- [x] Docs: `design-tokens.md` shape table.
+- Validation: Material head (Release, desktop, v2), 151/151, with new rows in `When_CornerRadiusSet_Then_RadiusTokenHasCorrectValue` and companion asserts.
