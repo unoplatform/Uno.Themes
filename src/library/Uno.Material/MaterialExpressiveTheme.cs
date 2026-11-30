@@ -58,7 +58,7 @@ public class MaterialExpressiveTheme : MaterialTheme
 	};
 
 	/// <inheritdoc />
-	internal override bool UsesMaterial3BackgroundTones => true;
+	internal override bool UsesMaterial3SurfaceTones => true;
 
 	/// <summary>
 	/// v2's capped radii plus the Expressive button sizes: round (half the height) and square

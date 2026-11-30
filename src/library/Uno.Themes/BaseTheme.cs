@@ -832,7 +832,7 @@ public abstract partial class BaseTheme : ResourceDictionary
 				: UseHighFidelityColors ? SeedColorMode.Fidelity : SeedColorMode.TonalSpot;
 #pragma warning restore CS0618
 
-			var seedPalette = SeedColorPaletteGenerator.Default.Generate(seed, effectiveSecondary, effectiveTertiary, seedColorMode, UsesMaterial3BackgroundTones);
+			var seedPalette = SeedColorPaletteGenerator.Default.Generate(seed, effectiveSecondary, effectiveTertiary, seedColorMode, UsesMaterial3SurfaceTones);
 			colors.SafeMerge(seedPalette);
 			colorLayers.Add(seedPalette);
 		}

@@ -11,15 +11,17 @@
 
 	<ResourceDictionary.ThemeDictionaries>
 		<ResourceDictionary x:Key="Light">
-			<!-- Neutral 98: the surface tone, so SurfaceContainerLowest..Highest step away from the page. -->
+			<!-- Neutral 98: Material 3's surface tone; the page and Surface share it, and SurfaceContainerLowest..Highest step away from it. -->
 			<Color x:Key="BackgroundColor">#FDF8FD</Color>
+			<Color x:Key="SurfaceColor">#FDF8FD</Color>
 			<!-- Neutral variant 30: v2's #8A8494 (tone 56) is below WCAG AA for text on Surface. -->
 			<Color x:Key="OnSurfaceVariantColor">#47464F</Color>
 		</ResourceDictionary>
 
 		<ResourceDictionary x:Key="Default">
-			<!-- Neutral 6: v2's tone 10 equals SurfaceContainerLow. -->
+			<!-- Neutral 6: v2's background (tone 10) equals SurfaceContainerLow, and its surface (tone 19) sits above SurfaceContainerHigh. -->
 			<Color x:Key="BackgroundColor">#141317</Color>
+			<Color x:Key="SurfaceColor">#141317</Color>
 		</ResourceDictionary>
 	</ResourceDictionary.ThemeDictionaries>
 </ResourceDictionary>

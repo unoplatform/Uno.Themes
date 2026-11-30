@@ -166,10 +166,10 @@ public class Given_DefaultPalette
 	[RunsOnUIThread]
 	[DataRow(false)]
 	[DataRow(true)]
-	public void When_ExpressiveTheme_Then_BackgroundSitsBetweenTheLowestAndLowContainers(bool seeded)
+	public void When_ExpressiveTheme_Then_PageAndSurfaceSitBetweenTheLowestAndLowContainers(bool seeded)
 	{
-		// M3 puts the page background at the surface tone (98 / 6), between SurfaceContainerLowest and
-		// SurfaceContainerLow, so every container steps away from the page in both themes.
+		// M3 puts the page background and Surface at one tone (98 / 6), between SurfaceContainerLowest and
+		// SurfaceContainerLow, so every container steps away from them in both themes.
 		var theme = new MaterialExpressiveTheme();
 		if (seeded)
 		{
@@ -184,6 +184,9 @@ public class Given_DefaultPalette
 				var step = direction * (Tone(theme, themeKey, ladder[i]) - Tone(theme, themeKey, ladder[i - 1]));
 				Assert.IsTrue(step > 0, $"{themeKey}{(seeded ? " (seeded)" : "")}: {ladder[i]} should step further from the page than {ladder[i - 1]}.");
 			}
+
+			Assert.AreEqual(GetThemeColor(theme, themeKey, "BackgroundColor"), GetThemeColor(theme, themeKey, "SurfaceColor"),
+				$"{themeKey}{(seeded ? " (seeded)" : "")}: Surface should share the page background's tone.");
 		}
 
 		Assert.AreEqual(30, Tone(theme, "Light", "OnSurfaceVariantColor"), 1.0,
@@ -194,7 +197,7 @@ public class Given_DefaultPalette
 	[RunsOnUIThread]
 	[DataRow(false)]
 	[DataRow(true)]
-	public void When_MaterialTheme_Then_BackgroundKeepsItsV2Tones(bool seeded)
+	public void When_MaterialTheme_Then_BackgroundAndSurfaceKeepTheirV2Tones(bool seeded)
 	{
 		var theme = new MaterialTheme();
 		if (seeded)
@@ -204,6 +207,8 @@ public class Given_DefaultPalette
 
 		Assert.AreEqual(seeded ? 99 : 98.8, Tone(theme, "Light", "BackgroundColor"), 1.0, "v2 light background");
 		Assert.AreEqual(10, Tone(theme, "Default", "BackgroundColor"), 1.0, "v2 dark background");
+		Assert.AreEqual(seeded ? 99 : 100, Tone(theme, "Light", "SurfaceColor"), 1.0, "v2 light surface");
+		Assert.AreEqual(seeded ? 20 : 19, Tone(theme, "Default", "SurfaceColor"), 1.0, "v2 dark surface");
 	}
 
 	private static double Tone(ResourceDictionary theme, string themeKey, string colorKey)

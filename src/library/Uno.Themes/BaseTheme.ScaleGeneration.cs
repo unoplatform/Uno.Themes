@@ -47,10 +47,10 @@ public abstract partial class BaseTheme
 	internal virtual string[] PaletteSources => Array.Empty<string>();
 
 	/// <summary>
-	/// Whether a seed generates Material 3's background tones (98 light, 6 dark) rather than the
-	/// legacy 99 / 10, so the surface containers step away from the page background in both themes.
+	/// Whether a seed generates Material 3's background and surface tones (98 light, 6 dark) rather than
+	/// the legacy 99 / 10 and 99 / 20, so the surface containers step away from both in both themes.
 	/// </summary>
-	internal virtual bool UsesMaterial3BackgroundTones => false;
+	internal virtual bool UsesMaterial3SurfaceTones => false;
 
 	/// <summary>
 	/// Generates a <see cref="SemanticResources"/> dictionary carrying the root typeface token and
