@@ -183,3 +183,16 @@ Validation:
 - **Negative check:** with `PaletteSource` returning `null`, the v3 run of `Given_MaterialExpressiveTheme` failed exactly those 3 tests (8 cases, 5 passed).
 - **Runtime, Simple head:** 435 passed, 0 failed (unchanged).
 - **Checks:** `MaterialTokens check`, `xstyler --passive`, `check-xaml-resource-keys.ps1`, `dotnet format whitespace`, markdownlint and cSpell pass. The merged `mergedpages.v3.xaml` does not contain the opacities.
+
+### Foundations: elevation levels and emphasized type scale
+
+- [x] Generated `v3/Tokens/Elevation.xaml`: `MaterialElevationLevel0`–`5` (0, 1, 3, 6, 8, 12 dp, `md.sys.elevation.level*`), for `ElevatedView.Elevation`. Top-level, like the motion tokens. Unoplatform/Uno.Themes#936 (surface tint) stays superseded: v3 expresses tonal elevation with the surface-container roles.
+- [x] Generated `v3/Tokens/EmphasizedTypography.xaml`: 15 `{Role}EmphasizedFontWeight` keys in the Default/Light/HighContrast theme dictionaries, like `v3/Typography.xaml`. Emphasized differs from the baseline only in weight (400→500; Title Medium/Small and the Labels 500→700); Roboto is a variable font, so both render.
+- [x] `Material{Role}Emphasized` TextBlock styles in v3 `TextBlock.xaml`, `BasedOn` the baseline style.
+- Decision: no `{Role}Emphasized` semantic aliases yet. The semantic keys are shared with Simple and Cupertino, which have no emphasized scale; a Material-only alias would break switching design systems. Revisit with the Phase 2 typography work.
+- [x] Docs: the v3 preview note in `material-getting-started.md`.
+
+Validation:
+
+- **Runtime, Material head** (Release, desktop): 158/158 on v2 and on v3. New: `When_ExpressiveThemeCreated_Then_GeneratedElevationLevelsResolve` and `When_EmphasizedTextStyleApplied_Then_ItKeepsTheRoleSizeAtTheHeavierWeight` (rendered `TextBlock`; Title Medium 16/700, Body Large 16/500). The rendered test uses a container-scoped theme and passes under the v2 app theme too, since the weight is a `ThemeResource` setter in the same theme rather than an app-scope alias.
+- **Checks:** `MaterialTokens generate`/`check`, `xstyler --passive`, `check-xaml-resource-keys.ps1`.
