@@ -265,3 +265,18 @@ Validation:
 
 - **Runtime, Material head:** 188/188 on v2 and on v3. New `Given_MaterialExpressiveSelectionControls` (rendered, version-aware against the app theme): `When_ToggleSwitchIsOff_Then_ItUsesTheVersionTrackAndHandle` (colors and the M3 sizes) and `When_CheckedCheckBoxIsDisabled_Then_ItsGlyphUsesTheVersionColor` (glyph color, 18 px box, radius 2).
 - **Comparison sheet:** switches (off, on, disabled) and check boxes (unchecked, checked, indeterminate, disabled) for v2 and v3, Light and Dark.
+
+### Component: TextBox and PasswordBox (Uno.Themes#1400)
+
+- [x] **Supporting text** from the built-in `TextBox.Description` / `PasswordBox.Description` (the issue's suggestion; no new API). The filled and outlined templates gain a `DescriptionPresenter` part below the field: Uno and WinUI show and hide it by name when `Description` changes. Body Small, `OnSurfaceVariant`, 16 px start and 4 px top (`md.comp.*-text-field.supporting-text`); disabled on the Low brush (0.38).
+- [x] Template change: a new `LayoutRoot` grid (rows `*` and `Auto`, as in WinUI's own TextBox template) carries the visual states; the field container keeps `x:Name="Root"` (or its first grid) with `MinHeight` bound to the control's, so the field stays 56 / 58 px when supporting text appears.
+- [x] Filled container `SurfaceVariant` → `SurfaceContainerHighest`, also on hover: v2's hover brush is a translucent `OnSurfaceVariant` that would read lighter than the v3 container. The M3 hover state layer (on-surface 0.08) is deferred.
+- [x] Outlined focus outline 2 → 3 px (`md.comp.outlined-text-field.focus.outline.width`, both sources agree); TextBox hover outline 2 → 1 px (M3 hover keeps 1 px in `OnSurface`). The filled focus indicator stays 2 px (both sources: height 2; Flutter's extra `thickness 3` is not used).
+- [x] Docs: v3 sections in `doc/styles/TextBox.md` and `doc/styles/PasswordBox.md`.
+- Known: like WinUI's template, the field row is `*`, so a text box stretched taller than its content (for example next to a taller sibling in a horizontal `StackPanel`) grows its field; set `VerticalAlignment="Top"` to prevent it. v2 behaves the same.
+- Deferred: error and counter text (no WinUI property), disabled filled container at 0.04 (v3 keeps `OnSurfaceDisabledBrush`, 0.12).
+
+Validation:
+
+- **Runtime, Material head:** 195/195 on v2 and on v3. New `Given_MaterialExpressiveTextField`: `When_DescriptionIsSet_Then_SupportingTextShowsBelowTheField` (filled and outlined TextBox and PasswordBox: presenter visible, Body Small, 4 px below an unchanged field, collapsed without `Description`), `When_FilledTextBoxRendered_Then_ItsContainerIsSurfaceContainerHighest`, `When_OutlinedTextBoxIsFocused_Then_ItsOutlineIs3pxWide`.
+- **Comparison sheet:** filled and outlined fields with label, placeholder, password and disabled, with supporting text, v2 and v3, Light and Dark.
