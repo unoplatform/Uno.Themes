@@ -183,6 +183,10 @@ No bump needed: master's Uno already ships unoplatform/uno#24838. The framework'
       restyle the field's own outline and the error ring (at the focused thickness) replaces it; only the Filled
       TextBox's hover fill shows. Keyboard focus keeps the system focus visual (`UseSystemFocusVisuals`) and the text
       fields their caret. Noted in the PR's open design points
+- [x] RP15 — docs: the validated-styles table names every key (one convention for all rows), the error visuals are
+      said to use `ErrorBrush` with no per-style color key, and `SimpleTextBoxErrorStyle` / `SimpleComboBoxErrorStyle`
+      are related to validation (a manual error look; a validation error's outline replaces their red one). Per-control
+      error-brush keys were not added
 
 ## Known limitations
 

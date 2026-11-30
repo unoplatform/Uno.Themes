@@ -226,12 +226,14 @@ The Simple input styles present the errors of Uno Platform's [input validation](
 - **Compact** (default): an error icon beside the field, listing the errors in its tooltip.
 - **Inline**: the errors listed in a row under the field.
 
-| Control          | Validated property | Style Keys                                                                          |
-|------------------|--------------------|-------------------------------------------------------------------------------------|
-| `TextBox`        | `Text`             | `SimpleOutlinedTextBoxStyle`, `SimpleFilledTextBoxStyle` (and styles based on them)  |
-| `PasswordBox`    | `Password`         | `SimpleOutlinedPasswordBoxStyle`, `SimpleFilledPasswordBoxStyle`, `SimplePasswordBoxStyle` |
-| `AutoSuggestBox` | `Text`             | `SimpleAutoSuggestBoxStyle`, `SimpleDefaultAutoSuggestBoxStyle`                     |
-| `ComboBox`       | `SelectedItem`     | `SimpleComboBoxStyle`, `SimpleComboBoxErrorStyle`                                   |
+| Control          | Validated property | Style Keys                                                                                                     |
+|------------------|--------------------|----------------------------------------------------------------------------------------------------------------|
+| `TextBox`        | `Text`             | `SimpleOutlinedTextBoxStyle`, `SimpleFilledTextBoxStyle`, `SimpleTextBoxErrorStyle`, `SimpleTextBoxSmallStyle` |
+| `PasswordBox`    | `Password`         | `SimpleOutlinedPasswordBoxStyle`, `SimpleFilledPasswordBoxStyle`, `SimplePasswordBoxStyle`                     |
+| `AutoSuggestBox` | `Text`             | `SimpleAutoSuggestBoxStyle`, `SimpleDefaultAutoSuggestBoxStyle`                                                |
+| `ComboBox`       | `SelectedItem`     | `SimpleComboBoxStyle`, `SimpleComboBoxErrorStyle`                                                              |
+
+Styles of your own based on these keys get the same error presentation.
 
 Validation is opt-in, both app-wide and per control:
 
@@ -294,6 +296,10 @@ The error visuals' sizes are [lightweight styling](lightweight-styling.md) keys,
 | `SimpleInputValidationErrorBackgroundOpacity` | `0.12`  | Opacity of the `ErrorBrush` tint behind a field in error.                           |
 
 The error outline takes its thickness from each control's focused-border key, such as `OutlinedTextBoxBorderThicknessFocused` or `SimpleComboBoxFocusedBorderThickness`, so it matches the control's focus ring.
+
+The error outline, the tint, the Compact icon and the inline error text all use the theme's `ErrorBrush`. No key sets the error color of these styles alone.
+
+`SimpleTextBoxErrorStyle` and `SimpleComboBoxErrorStyle` are a separate, manual error look: a red outline the app turns on by picking the style, with no message. Use input validation to show the errors a view model reports, and the Error styles to flag a field yourself without it. The Error styles also take part in input validation, like the styles they are based on: while a validation error shows, the error outline replaces their red one.
 
 > [!NOTE]
 > Input validation is an Uno Platform feature. On WinAppSDK the `Validation` properties have no effect, and these styles render as they do without validation.
