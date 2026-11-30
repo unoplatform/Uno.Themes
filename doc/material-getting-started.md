@@ -96,6 +96,17 @@ Uno Platform 7.0 builds applications with the `Uno.Sdk` single project only. If 
     </Application.Resources>
     ```
 
+### Opting into Material v3 (preview)
+
+`MaterialExpressiveTheme` loads the Material v3 style set, which tracks the latest Material 3 design, including its Expressive update. It derives from `MaterialTheme`, has the same constructors and properties, and keeps every style, semantic and lightweight-styling key, so opting in is a one-line change:
+
+```xml
+<MaterialExpressiveTheme xmlns="using:Uno.Material" />
+```
+
+> [!NOTE]
+> The v3 style set is in preview. It currently renders the same as v2 and will change between releases until it is complete. `MaterialTheme` keeps the v2 styles.
+
 ## Customization
 
 ### Seed Color Palette

@@ -1,0 +1,624 @@
+﻿<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+					xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+					xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+					xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+					xmlns:uno="using:Uno.UI.Xaml.Controls"
+					xmlns:um="using:Uno.Material"
+					xmlns:ut="using:Uno.Themes"
+					mc:Ignorable="d">
+
+	<ResourceDictionary.ThemeDictionaries>
+		<ResourceDictionary x:Key="Default">
+			<!--#region Default FAB Brushes-->
+			<!--#endregion-->
+
+			<!--#region Surface FAB Brushes-->
+			<!--#endregion-->
+
+			<!--#region Secondary FAB Brushes-->
+			<!--#endregion-->
+
+			<!--#region Tertiary FAB Brushes-->
+			<!--#endregion-->
+
+			<!--#region Default FAB Resources-->
+			<Thickness x:Key="MaterialFabPadding">20</Thickness>
+			<StaticResource x:Key="MaterialFabContentWidthOrHeight" ResourceKey="IconSizeSmall" />
+			<StaticResource x:Key="MaterialFabCornerRadius" ResourceKey="MaterialShapeFabCornerRadius" />
+			<!--#endregion-->
+
+			<!--#region Small FAB Resources-->
+			<Thickness x:Key="MaterialSmallFabPadding">12</Thickness>
+			<StaticResource x:Key="MaterialSmallFabContentWidthOrHeight" ResourceKey="IconSizeSmall" />
+			<StaticResource x:Key="MaterialSmallFabCornerRadius" ResourceKey="MaterialShapeFabSmallCornerRadius" />
+			<!--#endregion-->
+
+			<!--#region Large FAB Resources-->
+			<Thickness x:Key="MaterialLargeFabPadding">36</Thickness>
+			<StaticResource x:Key="MaterialLargeFabContentWidthOrHeight" ResourceKey="IconSizeMedium" />
+			<StaticResource x:Key="MaterialLargeFabCornerRadius" ResourceKey="MaterialShapeFabLargeCornerRadius" />
+			<!--#endregion-->
+
+			<StaticResource x:Key="MaterialFabIconTextPadding" ResourceKey="Space150" />
+		</ResourceDictionary>
+
+		<ResourceDictionary x:Key="Light">
+			<!--#region Default FAB Brushes-->
+			<!--#endregion-->
+
+			<!--#region Surface FAB Brushes-->
+			<!--#endregion-->
+
+			<!--#region Secondary FAB Brushes-->
+			<!--#endregion-->
+
+			<!--#region Tertiary FAB Brushes-->
+			<!--#endregion-->
+
+			<!--#region Default FAB Resources-->
+			<Thickness x:Key="MaterialFabPadding">20</Thickness>
+			<StaticResource x:Key="MaterialFabContentWidthOrHeight" ResourceKey="IconSizeSmall" />
+			<StaticResource x:Key="MaterialFabCornerRadius" ResourceKey="MaterialShapeFabCornerRadius" />
+			<!--#endregion-->
+
+			<!--#region Small FAB Resources-->
+			<Thickness x:Key="MaterialSmallFabPadding">12</Thickness>
+			<StaticResource x:Key="MaterialSmallFabContentWidthOrHeight" ResourceKey="IconSizeSmall" />
+			<StaticResource x:Key="MaterialSmallFabCornerRadius" ResourceKey="MaterialShapeFabSmallCornerRadius" />
+			<!--#endregion-->
+
+			<!--#region Large FAB Resources-->
+			<Thickness x:Key="MaterialLargeFabPadding">36</Thickness>
+			<StaticResource x:Key="MaterialLargeFabContentWidthOrHeight" ResourceKey="IconSizeMedium" />
+			<StaticResource x:Key="MaterialLargeFabCornerRadius" ResourceKey="MaterialShapeFabLargeCornerRadius" />
+			<!--#endregion-->
+
+			<StaticResource x:Key="MaterialFabIconTextPadding" ResourceKey="Space150" />
+		</ResourceDictionary>
+	</ResourceDictionary.ThemeDictionaries>
+
+
+
+	<!--#region Default Color Variants-->
+	<Style x:Key="MaterialFabStyle"
+		   TargetType="Button">
+		<Setter Property="Background" Value="{ThemeResource FabBackground}" />
+		<Setter Property="Foreground" Value="{ThemeResource FabForeground}" />
+		<Setter Property="FontFamily" Value="{ThemeResource LabelLargeFontFamily}" />
+		<Setter Property="FontSize" Value="{ThemeResource LabelLargeFontSize}" />
+		<Setter Property="FontWeight" Value="{ThemeResource LabelLargeFontWeight}" />
+		<Setter Property="HorizontalContentAlignment" Value="Center" />
+		<Setter Property="VerticalContentAlignment" Value="Center" />
+		<Setter Property="CornerRadius" Value="{ThemeResource MaterialFabCornerRadius}" />
+		<Setter Property="Padding" Value="{ThemeResource MaterialFabPadding}" />
+
+		<!-- Workaround for WinUI issue: https://github.com/microsoft/microsoft-ui-xaml/issues/6388 -->
+		<Setter Property="ut:ControlExtensions.Icon" Value="{x:Null}" />
+		<Setter Property="ut:ControlExtensions.IconHeight" Value="{ThemeResource MaterialFabContentWidthOrHeight}" />
+		<Setter Property="ut:ControlExtensions.IconWidth" Value="{ThemeResource MaterialFabContentWidthOrHeight}" />
+
+		<Setter Property="Template">
+			<Setter.Value>
+				<ControlTemplate TargetType="Button">
+					<Grid>
+						<uno:ElevatedView x:Name="ElevatedView"
+										  Margin="0,0,6,6"
+										  Background="Transparent"
+										  CornerRadius="{TemplateBinding CornerRadius}"
+										  Elevation="6">
+							<um:Ripple x:Name="Ripple"
+									   CornerRadius="{TemplateBinding CornerRadius}"
+									   Feedback="{TemplateBinding Foreground}"
+									   FeedbackOpacity="{StaticResource PressedOpacity}">
+
+								<Grid x:Name="Root"
+									  BorderBrush="{TemplateBinding BorderBrush}"
+									  BorderThickness="{TemplateBinding BorderThickness}"
+									  CornerRadius="{TemplateBinding CornerRadius}"
+									  Background="{TemplateBinding Background}">
+									<StackPanel x:Name="ContentPanel"
+												Padding="{TemplateBinding Padding}"
+												Orientation="Horizontal">
+
+										<!-- Icon -->
+										<Viewbox Width="{Binding Path=(ut:ControlExtensions.IconWidth), RelativeSource={RelativeSource TemplatedParent}}"
+												 Height="{Binding Path=(ut:ControlExtensions.IconHeight), RelativeSource={RelativeSource TemplatedParent}}"
+												 HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+												 VerticalAlignment="{TemplateBinding VerticalContentAlignment}"
+												 Visibility="{Binding Path=(ut:ControlExtensions.Icon), RelativeSource={RelativeSource TemplatedParent}, Converter={StaticResource NullToCollapsedConverter}, FallbackValue=Collapsed, TargetNullValue=Collapsed}">
+											<ContentPresenter x:Name="IconPresenter"
+															  Content="{Binding Path=(ut:ControlExtensions.Icon), RelativeSource={RelativeSource TemplatedParent}}"
+															  Foreground="{Binding Path=Foreground, RelativeSource={RelativeSource TemplatedParent}}" />
+										</Viewbox>
+
+										<!-- Icon/Content spacing -->
+										<Border Visibility="{Binding Path=Content, RelativeSource={RelativeSource TemplatedParent}, Converter={StaticResource EmptyToCollapsedConverter}, FallbackValue=Collapsed, TargetNullValue=Collapsed}">
+											<Border Width="{ThemeResource MaterialFabIconTextPadding}"
+													Visibility="{Binding Path=(ut:ControlExtensions.Icon), RelativeSource={RelativeSource TemplatedParent}, Converter={StaticResource NullToCollapsedConverter}, FallbackValue=Collapsed, TargetNullValue=Collapsed}" />
+										</Border>
+
+										<!-- Content -->
+										<ContentPresenter x:Name="ContentPresenter"
+														  HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+														  VerticalAlignment="{TemplateBinding VerticalContentAlignment}"
+														  Content="{TemplateBinding Content}"
+														  ContentTemplate="{TemplateBinding ContentTemplate}"
+														  ContentTransitions="{TemplateBinding ContentTransitions}"
+														  FontFamily="{TemplateBinding FontFamily}"
+														  FontWeight="{TemplateBinding FontWeight}"
+														  FontSize="{TemplateBinding FontSize}" />
+									</StackPanel>
+
+									<Border x:Name="StateOverlay" />
+								</Grid>
+							</um:Ripple>
+						</uno:ElevatedView>
+
+						<VisualStateManager.VisualStateGroups>
+							<VisualStateGroup x:Name="CommonStates">
+
+								<VisualState x:Name="Normal" />
+
+								<VisualState x:Name="PointerOver">
+									<VisualState.Setters>
+										<Setter Target="StateOverlay.Background" Value="{ThemeResource FabStateOverlayBackgroundPointerOver}" />
+										<Setter Target="IconPresenter.Foreground" Value="{ThemeResource FabForegroundPointerOver}" />
+										<Setter Target="ContentPresenter.Foreground" Value="{ThemeResource FabForegroundPointerOver}" />
+										<Setter Target="Root.Background" Value="{ThemeResource FabBackgroundPointerOver}" />
+									</VisualState.Setters>
+								</VisualState>
+								<VisualState x:Name="Pressed">
+									<VisualState.Setters>
+										<Setter Target="StateOverlay.Background" Value="{ThemeResource FabStateOverlayBackgroundPressed}" />
+										<Setter Target="IconPresenter.Foreground" Value="{ThemeResource FabForegroundPressed}" />
+										<Setter Target="ContentPresenter.Foreground" Value="{ThemeResource FabForegroundPressed}" />
+										<Setter Target="Root.Background" Value="{ThemeResource FabBackgroundPressed}" />
+									</VisualState.Setters>
+								</VisualState>
+								<VisualState x:Name="Disabled">
+									<VisualState.Setters>
+										<Setter Target="IconPresenter.Foreground" Value="{ThemeResource FabForegroundDisabled}" />
+										<Setter Target="ContentPresenter.Foreground" Value="{ThemeResource FabForegroundDisabled}" />
+										<Setter Target="Root.Background" Value="{ThemeResource FabBackgroundDisabled}" />
+										<Setter Target="StateOverlay.Background" Value="{ThemeResource FabStateOverlayBackgroundDisabled}" />
+									</VisualState.Setters>
+								</VisualState>
+
+								<VisualState x:Name="Focused">
+									<VisualState.Setters>
+										<Setter Target="StateOverlay.Background" Value="{ThemeResource FabStateOverlayBackgroundFocused}" />
+									</VisualState.Setters>
+								</VisualState>
+							</VisualStateGroup>
+						</VisualStateManager.VisualStateGroups>
+					</Grid>
+				</ControlTemplate>
+			</Setter.Value>
+		</Setter>
+	</Style>
+
+	<Style x:Key="MaterialSurfaceFabStyle"
+		   BasedOn="{StaticResource MaterialFabStyle}"
+		   TargetType="Button">
+
+		<Setter Property="Background" Value="{ThemeResource FabSurfaceBackground}" />
+		<Setter Property="Foreground" Value="{ThemeResource FabSurfaceForeground}" />
+		<Setter Property="HorizontalContentAlignment" Value="Center" />
+		<Setter Property="VerticalContentAlignment" Value="Center" />
+		<Setter Property="CornerRadius" Value="{ThemeResource MaterialFabCornerRadius}" />
+		<Setter Property="Padding" Value="{ThemeResource MaterialFabPadding}" />
+
+		<!-- Workaround for WinUI issue: https://github.com/microsoft/microsoft-ui-xaml/issues/6388 -->
+		<Setter Property="ut:ControlExtensions.Icon" Value="{x:Null}" />
+		<Setter Property="ut:ControlExtensions.IconHeight" Value="{ThemeResource MaterialFabContentWidthOrHeight}" />
+		<Setter Property="ut:ControlExtensions.IconWidth" Value="{ThemeResource MaterialFabContentWidthOrHeight}" />
+
+		<Setter Property="Template">
+			<Setter.Value>
+				<ControlTemplate TargetType="Button">
+					<Grid>
+						<uno:ElevatedView x:Name="ElevatedView"
+										  Margin="0,0,6,6"
+										  Background="Transparent"
+										  CornerRadius="{TemplateBinding CornerRadius}"
+										  Elevation="6">
+							<um:Ripple x:Name="Ripple"
+									   CornerRadius="{TemplateBinding CornerRadius}"
+									   Feedback="{TemplateBinding Foreground}"
+									   FeedbackOpacity="{StaticResource PressedOpacity}">
+
+								<Grid x:Name="Root"
+									  BorderBrush="{TemplateBinding BorderBrush}"
+									  BorderThickness="{TemplateBinding BorderThickness}"
+									  CornerRadius="{TemplateBinding CornerRadius}"
+									  Background="{TemplateBinding Background}">
+									<StackPanel x:Name="ContentPanel"
+												Padding="{TemplateBinding Padding}"
+												Orientation="Horizontal">
+
+										<!-- Icon -->
+										<Viewbox Width="{Binding Path=(ut:ControlExtensions.IconWidth), RelativeSource={RelativeSource TemplatedParent}}"
+												 Height="{Binding Path=(ut:ControlExtensions.IconHeight), RelativeSource={RelativeSource TemplatedParent}}"
+												 HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+												 VerticalAlignment="{TemplateBinding VerticalContentAlignment}"
+												 Visibility="{Binding Path=(ut:ControlExtensions.Icon), RelativeSource={RelativeSource TemplatedParent}, Converter={StaticResource NullToCollapsedConverter}, FallbackValue=Collapsed, TargetNullValue=Collapsed}">
+											<ContentPresenter x:Name="IconPresenter"
+															  Content="{Binding Path=(ut:ControlExtensions.Icon), RelativeSource={RelativeSource TemplatedParent}}"
+															  Foreground="{Binding Path=Foreground, RelativeSource={RelativeSource TemplatedParent}}" />
+										</Viewbox>
+
+										<!-- Icon/Content spacing -->
+										<Border Visibility="{Binding Path=Content, RelativeSource={RelativeSource TemplatedParent}, Converter={StaticResource EmptyToCollapsedConverter}, FallbackValue=Collapsed, TargetNullValue=Collapsed}">
+											<Border Width="{ThemeResource MaterialFabIconTextPadding}"
+													Visibility="{Binding Path=(ut:ControlExtensions.Icon), RelativeSource={RelativeSource TemplatedParent}, Converter={StaticResource NullToCollapsedConverter}, FallbackValue=Collapsed, TargetNullValue=Collapsed}" />
+										</Border>
+
+										<!-- Content -->
+										<ContentPresenter x:Name="ContentPresenter"
+														  HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+														  VerticalAlignment="{TemplateBinding VerticalContentAlignment}"
+														  Content="{TemplateBinding Content}"
+														  ContentTemplate="{TemplateBinding ContentTemplate}"
+														  ContentTransitions="{TemplateBinding ContentTransitions}"
+														  FontFamily="{TemplateBinding FontFamily}"
+														  FontWeight="{TemplateBinding FontWeight}"
+														  FontSize="{TemplateBinding FontSize}" />
+									</StackPanel>
+
+									<Border x:Name="StateOverlay" />
+								</Grid>
+							</um:Ripple>
+						</uno:ElevatedView>
+
+						<VisualStateManager.VisualStateGroups>
+							<VisualStateGroup x:Name="CommonStates">
+
+								<VisualState x:Name="Normal" />
+
+								<VisualState x:Name="PointerOver">
+									<VisualState.Setters>
+										<Setter Target="StateOverlay.Background" Value="{ThemeResource FabSurfaceStateOverlayBackgroundPointerOver}" />
+										<Setter Target="IconPresenter.Foreground" Value="{ThemeResource FabSurfaceForegroundPointerOver}" />
+										<Setter Target="ContentPresenter.Foreground" Value="{ThemeResource FabSurfaceForegroundPointerOver}" />
+										<Setter Target="Root.Background" Value="{ThemeResource FabSurfaceBackgroundPointerOver}" />
+									</VisualState.Setters>
+								</VisualState>
+								<VisualState x:Name="Pressed">
+									<VisualState.Setters>
+										<Setter Target="StateOverlay.Background" Value="{ThemeResource FabSurfaceStateOverlayBackgroundPressed}" />
+										<Setter Target="IconPresenter.Foreground" Value="{ThemeResource FabSurfaceForegroundPressed}" />
+										<Setter Target="ContentPresenter.Foreground" Value="{ThemeResource FabSurfaceForegroundPressed}" />
+										<Setter Target="Root.Background" Value="{ThemeResource FabSurfaceBackgroundPressed}" />
+									</VisualState.Setters>
+								</VisualState>
+								<VisualState x:Name="Disabled">
+									<VisualState.Setters>
+										<Setter Target="IconPresenter.Foreground" Value="{ThemeResource FabSurfaceForegroundDisabled}" />
+										<Setter Target="ContentPresenter.Foreground" Value="{ThemeResource FabSurfaceForegroundDisabled}" />
+										<Setter Target="Root.Background" Value="{ThemeResource FabSurfaceBackgroundDisabled}" />
+										<Setter Target="StateOverlay.Background" Value="{ThemeResource FabSurfaceStateOverlayBackgroundDisabled}" />
+									</VisualState.Setters>
+								</VisualState>
+
+								<VisualState x:Name="Focused">
+									<VisualState.Setters>
+										<Setter Target="StateOverlay.Background" Value="{ThemeResource FabSurfaceStateOverlayBackgroundFocused}" />
+									</VisualState.Setters>
+								</VisualState>
+							</VisualStateGroup>
+						</VisualStateManager.VisualStateGroups>
+					</Grid>
+				</ControlTemplate>
+			</Setter.Value>
+		</Setter>
+	</Style>
+
+	<Style x:Key="MaterialSecondaryFabStyle"
+		   BasedOn="{StaticResource MaterialFabStyle}"
+		   TargetType="Button">
+
+		<Setter Property="Background" Value="{ThemeResource FabSecondaryBackground}" />
+		<Setter Property="Foreground" Value="{ThemeResource FabSecondaryForeground}" />
+		<Setter Property="HorizontalContentAlignment" Value="Center" />
+		<Setter Property="VerticalContentAlignment" Value="Center" />
+		<Setter Property="CornerRadius" Value="{ThemeResource MaterialFabCornerRadius}" />
+		<Setter Property="Padding" Value="{ThemeResource MaterialFabPadding}" />
+
+		<!-- Workaround for WinUI issue: https://github.com/microsoft/microsoft-ui-xaml/issues/6388 -->
+		<Setter Property="ut:ControlExtensions.Icon" Value="{x:Null}" />
+		<Setter Property="ut:ControlExtensions.IconHeight" Value="{ThemeResource MaterialFabContentWidthOrHeight}" />
+		<Setter Property="ut:ControlExtensions.IconWidth" Value="{ThemeResource MaterialFabContentWidthOrHeight}" />
+
+		<Setter Property="Template">
+			<Setter.Value>
+				<ControlTemplate TargetType="Button">
+					<Grid>
+						<uno:ElevatedView x:Name="ElevatedView"
+										  Margin="0,0,6,6"
+										  Background="Transparent"
+										  CornerRadius="{TemplateBinding CornerRadius}"
+										  Elevation="6">
+							<um:Ripple x:Name="Ripple"
+									   CornerRadius="{TemplateBinding CornerRadius}"
+									   Feedback="{TemplateBinding Foreground}"
+									   FeedbackOpacity="{StaticResource PressedOpacity}">
+
+								<Grid x:Name="Root"
+									  BorderBrush="{TemplateBinding BorderBrush}"
+									  BorderThickness="{TemplateBinding BorderThickness}"
+									  CornerRadius="{TemplateBinding CornerRadius}"
+									  Background="{TemplateBinding Background}">
+									<StackPanel x:Name="ContentPanel"
+												Padding="{TemplateBinding Padding}"
+												Orientation="Horizontal">
+
+										<!-- Icon -->
+										<Viewbox Width="{Binding Path=(ut:ControlExtensions.IconWidth), RelativeSource={RelativeSource TemplatedParent}}"
+												 Height="{Binding Path=(ut:ControlExtensions.IconHeight), RelativeSource={RelativeSource TemplatedParent}}"
+												 HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+												 VerticalAlignment="{TemplateBinding VerticalContentAlignment}"
+												 Visibility="{Binding Path=(ut:ControlExtensions.Icon), RelativeSource={RelativeSource TemplatedParent}, Converter={StaticResource NullToCollapsedConverter}, FallbackValue=Collapsed, TargetNullValue=Collapsed}">
+											<ContentPresenter x:Name="IconPresenter"
+															  Content="{Binding Path=(ut:ControlExtensions.Icon), RelativeSource={RelativeSource TemplatedParent}}"
+															  Foreground="{Binding Path=Foreground, RelativeSource={RelativeSource TemplatedParent}}" />
+										</Viewbox>
+
+										<!-- Icon/Content spacing -->
+										<Border Visibility="{Binding Path=Content, RelativeSource={RelativeSource TemplatedParent}, Converter={StaticResource EmptyToCollapsedConverter}, FallbackValue=Collapsed, TargetNullValue=Collapsed}">
+											<Border Width="{ThemeResource MaterialFabIconTextPadding}"
+													Visibility="{Binding Path=(ut:ControlExtensions.Icon), RelativeSource={RelativeSource TemplatedParent}, Converter={StaticResource NullToCollapsedConverter}, FallbackValue=Collapsed, TargetNullValue=Collapsed}" />
+										</Border>
+
+										<!-- Content -->
+										<ContentPresenter x:Name="ContentPresenter"
+														  HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+														  VerticalAlignment="{TemplateBinding VerticalContentAlignment}"
+														  Content="{TemplateBinding Content}"
+														  ContentTemplate="{TemplateBinding ContentTemplate}"
+														  ContentTransitions="{TemplateBinding ContentTransitions}"
+														  FontFamily="{TemplateBinding FontFamily}"
+														  FontWeight="{TemplateBinding FontWeight}"
+														  FontSize="{TemplateBinding FontSize}" />
+									</StackPanel>
+
+									<Border x:Name="StateOverlay" />
+								</Grid>
+							</um:Ripple>
+						</uno:ElevatedView>
+
+						<VisualStateManager.VisualStateGroups>
+							<VisualStateGroup x:Name="CommonStates">
+
+								<VisualState x:Name="Normal" />
+
+								<VisualState x:Name="PointerOver">
+									<VisualState.Setters>
+										<Setter Target="IconPresenter.Foreground" Value="{ThemeResource FabSecondaryForegroundPointerOver}" />
+										<Setter Target="ContentPresenter.Foreground" Value="{ThemeResource FabSecondaryForegroundPointerOver}" />
+										<Setter Target="Root.Background" Value="{ThemeResource FabSecondaryBackgroundPointerOver}" />
+										<Setter Target="StateOverlay.Background" Value="{ThemeResource FabSecondaryStateOverlayBackgroundPointerOver}" />
+									</VisualState.Setters>
+								</VisualState>
+								<VisualState x:Name="Pressed">
+									<VisualState.Setters>
+										<Setter Target="IconPresenter.Foreground" Value="{ThemeResource FabSecondaryForegroundPressed}" />
+										<Setter Target="ContentPresenter.Foreground" Value="{ThemeResource FabSecondaryForegroundPressed}" />
+										<Setter Target="Root.Background" Value="{ThemeResource FabSecondaryBackgroundPressed}" />
+										<Setter Target="StateOverlay.Background" Value="{ThemeResource FabSecondaryStateOverlayBackgroundPressed}" />
+									</VisualState.Setters>
+								</VisualState>
+								<VisualState x:Name="Disabled">
+									<VisualState.Setters>
+										<Setter Target="IconPresenter.Foreground" Value="{ThemeResource FabSecondaryForegroundDisabled}" />
+										<Setter Target="ContentPresenter.Foreground" Value="{ThemeResource FabSecondaryForegroundDisabled}" />
+										<Setter Target="Root.Background" Value="{ThemeResource FabSecondaryBackgroundDisabled}" />
+										<Setter Target="StateOverlay.Background" Value="{ThemeResource FabSecondaryStateOverlayBackgroundDisabled}" />
+									</VisualState.Setters>
+								</VisualState>
+
+								<VisualState x:Name="Focused">
+									<VisualState.Setters>
+										<Setter Target="StateOverlay.Background" Value="{ThemeResource FabSecondaryStateOverlayBackgroundFocused}" />
+									</VisualState.Setters>
+								</VisualState>
+							</VisualStateGroup>
+						</VisualStateManager.VisualStateGroups>
+					</Grid>
+				</ControlTemplate>
+			</Setter.Value>
+		</Setter>
+	</Style>
+
+	<Style x:Key="MaterialTertiaryFabStyle"
+		   BasedOn="{StaticResource MaterialFabStyle}"
+		   TargetType="Button">
+
+		<Setter Property="Background" Value="{ThemeResource FabTertiaryBackground}" />
+		<Setter Property="Foreground" Value="{ThemeResource FabTertiaryForeground}" />
+		<Setter Property="HorizontalContentAlignment" Value="Center" />
+		<Setter Property="VerticalContentAlignment" Value="Center" />
+		<Setter Property="CornerRadius" Value="{ThemeResource MaterialFabCornerRadius}" />
+		<Setter Property="Padding" Value="{ThemeResource MaterialFabPadding}" />
+
+		<!-- Workaround for WinUI issue: https://github.com/microsoft/microsoft-ui-xaml/issues/6388 -->
+		<Setter Property="ut:ControlExtensions.Icon" Value="{x:Null}" />
+		<Setter Property="ut:ControlExtensions.IconHeight" Value="{ThemeResource MaterialFabContentWidthOrHeight}" />
+		<Setter Property="ut:ControlExtensions.IconWidth" Value="{ThemeResource MaterialFabContentWidthOrHeight}" />
+
+		<Setter Property="Template">
+			<Setter.Value>
+				<ControlTemplate TargetType="Button">
+					<Grid>
+						<uno:ElevatedView x:Name="ElevatedView"
+										  Margin="0,0,6,6"
+										  Background="Transparent"
+										  CornerRadius="{TemplateBinding CornerRadius}"
+										  Elevation="6">
+							<um:Ripple x:Name="Ripple"
+									   CornerRadius="{TemplateBinding CornerRadius}"
+									   Feedback="{TemplateBinding Foreground}"
+									   FeedbackOpacity="{StaticResource PressedOpacity}">
+
+								<Grid x:Name="Root"
+									  BorderBrush="{TemplateBinding BorderBrush}"
+									  BorderThickness="{TemplateBinding BorderThickness}"
+									  CornerRadius="{TemplateBinding CornerRadius}"
+									  Background="{TemplateBinding Background}">
+									<StackPanel x:Name="ContentPanel"
+												Padding="{TemplateBinding Padding}"
+												Orientation="Horizontal">
+
+										<!-- Icon -->
+										<Viewbox Width="{Binding Path=(ut:ControlExtensions.IconWidth), RelativeSource={RelativeSource TemplatedParent}}"
+												 Height="{Binding Path=(ut:ControlExtensions.IconHeight), RelativeSource={RelativeSource TemplatedParent}}"
+												 HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+												 VerticalAlignment="{TemplateBinding VerticalContentAlignment}"
+												 Visibility="{Binding Path=(ut:ControlExtensions.Icon), RelativeSource={RelativeSource TemplatedParent}, Converter={StaticResource NullToCollapsedConverter}, FallbackValue=Collapsed, TargetNullValue=Collapsed}">
+											<ContentPresenter x:Name="IconPresenter"
+															  Content="{Binding Path=(ut:ControlExtensions.Icon), RelativeSource={RelativeSource TemplatedParent}}"
+															  Foreground="{Binding Path=Foreground, RelativeSource={RelativeSource TemplatedParent}}" />
+										</Viewbox>
+
+										<!-- Icon/Content spacing -->
+										<Border Visibility="{Binding Path=Content, RelativeSource={RelativeSource TemplatedParent}, Converter={StaticResource EmptyToCollapsedConverter}, FallbackValue=Collapsed, TargetNullValue=Collapsed}">
+											<Border Width="{ThemeResource MaterialFabIconTextPadding}"
+													Visibility="{Binding Path=(ut:ControlExtensions.Icon), RelativeSource={RelativeSource TemplatedParent}, Converter={StaticResource NullToCollapsedConverter}, FallbackValue=Collapsed, TargetNullValue=Collapsed}" />
+										</Border>
+
+										<!-- Content -->
+										<ContentPresenter x:Name="ContentPresenter"
+														  HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+														  VerticalAlignment="{TemplateBinding VerticalContentAlignment}"
+														  Content="{TemplateBinding Content}"
+														  ContentTemplate="{TemplateBinding ContentTemplate}"
+														  ContentTransitions="{TemplateBinding ContentTransitions}"
+														  FontFamily="{TemplateBinding FontFamily}"
+														  FontWeight="{TemplateBinding FontWeight}"
+														  FontSize="{TemplateBinding FontSize}" />
+									</StackPanel>
+
+									<Border x:Name="StateOverlay" />
+								</Grid>
+							</um:Ripple>
+						</uno:ElevatedView>
+
+						<VisualStateManager.VisualStateGroups>
+							<VisualStateGroup x:Name="CommonStates">
+
+								<VisualState x:Name="Normal" />
+
+								<VisualState x:Name="PointerOver">
+									<VisualState.Setters>
+										<Setter Target="IconPresenter.Foreground" Value="{ThemeResource FabTertiaryForegroundPointerOver}" />
+										<Setter Target="ContentPresenter.Foreground" Value="{ThemeResource FabTertiaryForegroundPointerOver}" />
+										<Setter Target="Root.Background" Value="{ThemeResource FabTertiaryBackgroundPointerOver}" />
+										<Setter Target="StateOverlay.Background" Value="{ThemeResource FabTertiaryStateOverlayBackgroundPointerOver}" />
+									</VisualState.Setters>
+								</VisualState>
+								<VisualState x:Name="Pressed">
+									<VisualState.Setters>
+										<Setter Target="IconPresenter.Foreground" Value="{ThemeResource FabTertiaryForegroundPressed}" />
+										<Setter Target="ContentPresenter.Foreground" Value="{ThemeResource FabTertiaryForegroundPressed}" />
+										<Setter Target="Root.Background" Value="{ThemeResource FabTertiaryBackgroundPressed}" />
+										<Setter Target="StateOverlay.Background" Value="{ThemeResource FabTertiaryStateOverlayBackgroundPressed}" />
+									</VisualState.Setters>
+								</VisualState>
+								<VisualState x:Name="Disabled">
+									<VisualState.Setters>
+										<Setter Target="IconPresenter.Foreground" Value="{ThemeResource FabTertiaryForegroundDisabled}" />
+										<Setter Target="ContentPresenter.Foreground" Value="{ThemeResource FabTertiaryForegroundDisabled}" />
+										<Setter Target="Root.Background" Value="{ThemeResource FabTertiaryBackgroundDisabled}" />
+										<Setter Target="StateOverlay.Background" Value="{ThemeResource FabTertiaryStateOverlayBackgroundDisabled}" />
+									</VisualState.Setters>
+								</VisualState>
+
+								<VisualState x:Name="Focused">
+									<VisualState.Setters>
+										<Setter Target="StateOverlay.Background" Value="{ThemeResource FabTertiaryStateOverlayBackgroundFocused}" />
+									</VisualState.Setters>
+								</VisualState>
+							</VisualStateGroup>
+						</VisualStateManager.VisualStateGroups>
+					</Grid>
+				</ControlTemplate>
+			</Setter.Value>
+		</Setter>
+	</Style>
+	<!--#endregion-->
+
+	<!--#region Small Color Variants-->
+	<Style x:Key="MaterialSmallFabStyle"
+		   BasedOn="{StaticResource MaterialFabStyle}"
+		   TargetType="Button">
+		<Setter Property="CornerRadius" Value="{ThemeResource MaterialSmallFabCornerRadius}" />
+		<Setter Property="Padding" Value="{ThemeResource MaterialSmallFabPadding}" />
+		<Setter Property="ut:ControlExtensions.IconHeight" Value="{ThemeResource MaterialSmallFabContentWidthOrHeight}" />
+		<Setter Property="ut:ControlExtensions.IconWidth" Value="{ThemeResource MaterialSmallFabContentWidthOrHeight}" />
+	</Style>
+
+	<Style x:Key="MaterialSurfaceSmallFabStyle"
+		   BasedOn="{StaticResource MaterialSurfaceFabStyle}"
+		   TargetType="Button">
+		<Setter Property="CornerRadius" Value="{ThemeResource MaterialSmallFabCornerRadius}" />
+		<Setter Property="Padding" Value="{ThemeResource MaterialSmallFabPadding}" />
+		<Setter Property="ut:ControlExtensions.IconHeight" Value="{ThemeResource MaterialSmallFabContentWidthOrHeight}" />
+		<Setter Property="ut:ControlExtensions.IconWidth" Value="{ThemeResource MaterialSmallFabContentWidthOrHeight}" />
+	</Style>
+
+	<Style x:Key="MaterialSecondarySmallFabStyle"
+		   BasedOn="{StaticResource MaterialSecondaryFabStyle}"
+		   TargetType="Button">
+		<Setter Property="CornerRadius" Value="{ThemeResource MaterialSmallFabCornerRadius}" />
+		<Setter Property="Padding" Value="{ThemeResource MaterialSmallFabPadding}" />
+		<Setter Property="ut:ControlExtensions.IconHeight" Value="{ThemeResource MaterialSmallFabContentWidthOrHeight}" />
+		<Setter Property="ut:ControlExtensions.IconWidth" Value="{ThemeResource MaterialSmallFabContentWidthOrHeight}" />
+	</Style>
+
+	<Style x:Key="MaterialTertiarySmallFabStyle"
+		   BasedOn="{StaticResource MaterialTertiaryFabStyle}"
+		   TargetType="Button">
+		<Setter Property="CornerRadius" Value="{ThemeResource MaterialSmallFabCornerRadius}" />
+		<Setter Property="Padding" Value="{ThemeResource MaterialSmallFabPadding}" />
+		<Setter Property="ut:ControlExtensions.IconHeight" Value="{ThemeResource MaterialSmallFabContentWidthOrHeight}" />
+		<Setter Property="ut:ControlExtensions.IconWidth" Value="{ThemeResource MaterialSmallFabContentWidthOrHeight}" />
+	</Style>
+	<!--#endregion-->
+
+	<!--#region Large Color Variants-->
+	<Style x:Key="MaterialLargeFabStyle"
+		   BasedOn="{StaticResource MaterialFabStyle}"
+		   TargetType="Button">
+		<Setter Property="CornerRadius" Value="{ThemeResource MaterialLargeFabCornerRadius}" />
+		<Setter Property="Padding" Value="{ThemeResource MaterialLargeFabPadding}" />
+		<Setter Property="ut:ControlExtensions.IconHeight" Value="{ThemeResource MaterialLargeFabContentWidthOrHeight}" />
+		<Setter Property="ut:ControlExtensions.IconWidth" Value="{ThemeResource MaterialLargeFabContentWidthOrHeight}" />
+	</Style>
+
+	<Style x:Key="MaterialSurfaceLargeFabStyle"
+		   BasedOn="{StaticResource MaterialSurfaceFabStyle}"
+		   TargetType="Button">
+		<Setter Property="CornerRadius" Value="{ThemeResource MaterialLargeFabCornerRadius}" />
+		<Setter Property="Padding" Value="{ThemeResource MaterialLargeFabPadding}" />
+		<Setter Property="ut:ControlExtensions.IconHeight" Value="{ThemeResource MaterialLargeFabContentWidthOrHeight}" />
+		<Setter Property="ut:ControlExtensions.IconWidth" Value="{ThemeResource MaterialLargeFabContentWidthOrHeight}" />
+	</Style>
+
+	<Style x:Key="MaterialSecondaryLargeFabStyle"
+		   BasedOn="{StaticResource MaterialSecondaryFabStyle}"
+		   TargetType="Button">
+		<Setter Property="CornerRadius" Value="{ThemeResource MaterialLargeFabCornerRadius}" />
+		<Setter Property="Padding" Value="{ThemeResource MaterialLargeFabPadding}" />
+		<Setter Property="ut:ControlExtensions.IconHeight" Value="{ThemeResource MaterialLargeFabContentWidthOrHeight}" />
+		<Setter Property="ut:ControlExtensions.IconWidth" Value="{ThemeResource MaterialLargeFabContentWidthOrHeight}" />
+	</Style>
+
+	<Style x:Key="MaterialTertiaryLargeFabStyle"
+		   BasedOn="{StaticResource MaterialTertiaryFabStyle}"
+		   TargetType="Button">
+		<Setter Property="CornerRadius" Value="{ThemeResource MaterialLargeFabCornerRadius}" />
+		<Setter Property="Padding" Value="{ThemeResource MaterialLargeFabPadding}" />
+		<Setter Property="ut:ControlExtensions.IconHeight" Value="{ThemeResource MaterialLargeFabContentWidthOrHeight}" />
+		<Setter Property="ut:ControlExtensions.IconWidth" Value="{ThemeResource MaterialLargeFabContentWidthOrHeight}" />
+	</Style>
+	<!--#endregion-->
+</ResourceDictionary>

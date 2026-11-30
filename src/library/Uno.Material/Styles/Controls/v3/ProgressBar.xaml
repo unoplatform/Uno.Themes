@@ -1,0 +1,21 @@
+﻿<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+					xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+					xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+					xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+					xmlns:muxc="using:Microsoft.UI.Xaml.Controls"
+					mc:Ignorable="d">
+
+
+	<Style x:Key="MaterialProgressBarStyle"
+		   TargetType="muxc:ProgressBar">
+		<Setter Property="Foreground" Value="{ThemeResource ProgressBarForeground}" />
+		<Setter Property="Background" Value="{ThemeResource ProgressBarBackground}" />
+		<Setter Property="Maximum" Value="100" />
+		<Setter Property="MinWidth" Value="{ThemeResource ProgressBarMinWidth}" />
+		<Setter Property="Height" Value="{ThemeResource ProgressBarHeight}" />
+	</Style>
+
+	<Style x:Key="MaterialDefaultProgressBarStyle"
+		   TargetType="muxc:ProgressBar"
+		   BasedOn="{StaticResource MaterialProgressBarStyle}" />
+</ResourceDictionary>

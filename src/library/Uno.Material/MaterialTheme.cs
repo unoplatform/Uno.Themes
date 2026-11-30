@@ -43,7 +43,8 @@ public class MaterialTheme : BaseTheme
 	/// snapshot at parse time and therefore need regenerating for a runtime
 	/// <see cref="BaseTheme.DefaultFontFamily"/> change to reach the control templates.
 	/// Keep in sync with the <c>*FontFamily</c> lightweight-styling keys under
-	/// <c>Styles/Controls/v2</c> that alias the root token or a type-scale slot.
+	/// <c>Styles/Controls/v2</c> that alias the root token or a type-scale slot, and with
+	/// <c>Styles/Controls/v3</c>, which inherits this list until <see cref="MaterialExpressiveTheme"/> overrides it.
 	/// </summary>
 	internal override string[] FontFamilyAliasKeys { get; } =
 	{
@@ -64,7 +65,8 @@ public class MaterialTheme : BaseTheme
 	/// <summary>
 	/// The radii Material v2 caps by the size of the control they sit on (unoplatform/Uno.Themes#1747).
 	/// Each cap is at least the value at the default base of 4, so the default look is unchanged.
-	/// Keep in sync with the <c>MaterialShape*</c> references under <c>Styles/Controls/v2</c>.
+	/// Keep in sync with the <c>MaterialShape*</c> references under <c>Styles/Controls/v2</c>, and with
+	/// <c>Styles/Controls/v3</c>, which inherits this list until <see cref="MaterialExpressiveTheme"/> overrides it.
 	/// </summary>
 	internal override CappedRadius[] CappedRadii { get; } =
 	{

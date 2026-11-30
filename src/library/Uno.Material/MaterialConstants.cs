@@ -25,6 +25,12 @@ internal static class MaterialConstants
 			public static readonly string SemanticStyles = $"ms-appx:///{PackageName}/Styles/Controls/v2/SemanticStyles.xaml";
 		}
 
+		public static class Version3
+		{
+			public static readonly string MergedPages = $"ms-appx:///{PackageName}/Generated/mergedpages.v3.xaml";
+			public static readonly string SemanticStyles = $"ms-appx:///{PackageName}/Styles/Controls/v3/SemanticStyles.xaml";
+		}
+
 		public static class Common
 		{
 			public static string AnimationConstants = $"ms-appx:///{PackageName}/Styles/Application/Common/AnimationConstants.xaml";
