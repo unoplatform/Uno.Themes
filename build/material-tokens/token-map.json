@@ -1,3 +1,266 @@
 {
-	"outputs": []
+	"$comment": "Maps Material tokens (tokens.json) to Uno resource keys. Values are generated; keys and XAML forms are decided here. See specs/15-material-v3/plan.md.",
+	"colorRoles": {
+		"inverse-surface": "SurfaceInverse",
+		"inverse-on-surface": "OnSurfaceInverse",
+		"inverse-primary": "PrimaryInverse"
+	},
+	"outputs": [
+		{
+			"file": "src/library/Uno.Material/Styles/Application/v3/Tokens/Motion.xaml",
+			"description": "Material 3 motion: durations, easings (KeySpline strings) and the standard and expressive spring schemes (damping ratio, stiffness).",
+			"resources": [
+				{
+					"key": "MaterialMotionDurationShort1",
+					"token": "md.sys.motion.duration.short1",
+					"as": "Duration"
+				},
+				{
+					"key": "MaterialMotionDurationShort2",
+					"token": "md.sys.motion.duration.short2",
+					"as": "Duration"
+				},
+				{
+					"key": "MaterialMotionDurationShort3",
+					"token": "md.sys.motion.duration.short3",
+					"as": "Duration"
+				},
+				{
+					"key": "MaterialMotionDurationShort4",
+					"token": "md.sys.motion.duration.short4",
+					"as": "Duration"
+				},
+				{
+					"key": "MaterialMotionDurationMedium1",
+					"token": "md.sys.motion.duration.medium1",
+					"as": "Duration"
+				},
+				{
+					"key": "MaterialMotionDurationMedium2",
+					"token": "md.sys.motion.duration.medium2",
+					"as": "Duration"
+				},
+				{
+					"key": "MaterialMotionDurationMedium3",
+					"token": "md.sys.motion.duration.medium3",
+					"as": "Duration"
+				},
+				{
+					"key": "MaterialMotionDurationMedium4",
+					"token": "md.sys.motion.duration.medium4",
+					"as": "Duration"
+				},
+				{
+					"key": "MaterialMotionDurationLong1",
+					"token": "md.sys.motion.duration.long1",
+					"as": "Duration"
+				},
+				{
+					"key": "MaterialMotionDurationLong2",
+					"token": "md.sys.motion.duration.long2",
+					"as": "Duration"
+				},
+				{
+					"key": "MaterialMotionDurationLong3",
+					"token": "md.sys.motion.duration.long3",
+					"as": "Duration"
+				},
+				{
+					"key": "MaterialMotionDurationLong4",
+					"token": "md.sys.motion.duration.long4",
+					"as": "Duration"
+				},
+				{
+					"key": "MaterialMotionDurationExtraLong1",
+					"token": "md.sys.motion.duration.extra-long1",
+					"as": "Duration"
+				},
+				{
+					"key": "MaterialMotionDurationExtraLong2",
+					"token": "md.sys.motion.duration.extra-long2",
+					"as": "Duration"
+				},
+				{
+					"key": "MaterialMotionDurationExtraLong3",
+					"token": "md.sys.motion.duration.extra-long3",
+					"as": "Duration"
+				},
+				{
+					"key": "MaterialMotionDurationExtraLong4",
+					"token": "md.sys.motion.duration.extra-long4",
+					"as": "Duration"
+				},
+				{
+					"key": "MaterialMotionEasingEmphasizedKeySpline",
+					"token": "md.sys.motion.easing.emphasized",
+					"as": "KeySpline"
+				},
+				{
+					"key": "MaterialMotionEasingEmphasizedAccelerateKeySpline",
+					"token": "md.sys.motion.easing.emphasized.accelerate",
+					"as": "KeySpline"
+				},
+				{
+					"key": "MaterialMotionEasingEmphasizedDecelerateKeySpline",
+					"token": "md.sys.motion.easing.emphasized.decelerate",
+					"as": "KeySpline"
+				},
+				{
+					"key": "MaterialMotionEasingStandardKeySpline",
+					"token": "md.sys.motion.easing.standard",
+					"as": "KeySpline"
+				},
+				{
+					"key": "MaterialMotionEasingStandardAccelerateKeySpline",
+					"token": "md.sys.motion.easing.standard.accelerate",
+					"as": "KeySpline"
+				},
+				{
+					"key": "MaterialMotionEasingStandardDecelerateKeySpline",
+					"token": "md.sys.motion.easing.standard.decelerate",
+					"as": "KeySpline"
+				},
+				{
+					"key": "MaterialMotionEasingLegacyKeySpline",
+					"token": "md.sys.motion.easing.legacy",
+					"as": "KeySpline"
+				},
+				{
+					"key": "MaterialMotionEasingLegacyAccelerateKeySpline",
+					"token": "md.sys.motion.easing.legacy.accelerate",
+					"as": "KeySpline"
+				},
+				{
+					"key": "MaterialMotionEasingLegacyDecelerateKeySpline",
+					"token": "md.sys.motion.easing.legacy.decelerate",
+					"as": "KeySpline"
+				},
+				{
+					"key": "MaterialMotionEasingLinearKeySpline",
+					"token": "md.sys.motion.easing.linear",
+					"as": "KeySpline"
+				},
+				{
+					"key": "MaterialMotionSpringStandardDefaultSpatialDamping",
+					"token": "md.sys.motion.spring.default.spatial.damping@standard",
+					"as": "Double"
+				},
+				{
+					"key": "MaterialMotionSpringStandardDefaultSpatialStiffness",
+					"token": "md.sys.motion.spring.default.spatial.stiffness@standard",
+					"as": "Double"
+				},
+				{
+					"key": "MaterialMotionSpringStandardDefaultEffectsDamping",
+					"token": "md.sys.motion.spring.default.effects.damping@standard",
+					"as": "Double"
+				},
+				{
+					"key": "MaterialMotionSpringStandardDefaultEffectsStiffness",
+					"token": "md.sys.motion.spring.default.effects.stiffness@standard",
+					"as": "Double"
+				},
+				{
+					"key": "MaterialMotionSpringStandardFastSpatialDamping",
+					"token": "md.sys.motion.spring.fast.spatial.damping@standard",
+					"as": "Double"
+				},
+				{
+					"key": "MaterialMotionSpringStandardFastSpatialStiffness",
+					"token": "md.sys.motion.spring.fast.spatial.stiffness@standard",
+					"as": "Double"
+				},
+				{
+					"key": "MaterialMotionSpringStandardFastEffectsDamping",
+					"token": "md.sys.motion.spring.fast.effects.damping@standard",
+					"as": "Double"
+				},
+				{
+					"key": "MaterialMotionSpringStandardFastEffectsStiffness",
+					"token": "md.sys.motion.spring.fast.effects.stiffness@standard",
+					"as": "Double"
+				},
+				{
+					"key": "MaterialMotionSpringStandardSlowSpatialDamping",
+					"token": "md.sys.motion.spring.slow.spatial.damping@standard",
+					"as": "Double"
+				},
+				{
+					"key": "MaterialMotionSpringStandardSlowSpatialStiffness",
+					"token": "md.sys.motion.spring.slow.spatial.stiffness@standard",
+					"as": "Double"
+				},
+				{
+					"key": "MaterialMotionSpringStandardSlowEffectsDamping",
+					"token": "md.sys.motion.spring.slow.effects.damping@standard",
+					"as": "Double"
+				},
+				{
+					"key": "MaterialMotionSpringStandardSlowEffectsStiffness",
+					"token": "md.sys.motion.spring.slow.effects.stiffness@standard",
+					"as": "Double"
+				},
+				{
+					"key": "MaterialMotionSpringExpressiveDefaultSpatialDamping",
+					"token": "md.sys.motion.spring.default.spatial.damping@expressive",
+					"as": "Double"
+				},
+				{
+					"key": "MaterialMotionSpringExpressiveDefaultSpatialStiffness",
+					"token": "md.sys.motion.spring.default.spatial.stiffness@expressive",
+					"as": "Double"
+				},
+				{
+					"key": "MaterialMotionSpringExpressiveDefaultEffectsDamping",
+					"token": "md.sys.motion.spring.default.effects.damping@expressive",
+					"as": "Double"
+				},
+				{
+					"key": "MaterialMotionSpringExpressiveDefaultEffectsStiffness",
+					"token": "md.sys.motion.spring.default.effects.stiffness@expressive",
+					"as": "Double"
+				},
+				{
+					"key": "MaterialMotionSpringExpressiveFastSpatialDamping",
+					"token": "md.sys.motion.spring.fast.spatial.damping@expressive",
+					"as": "Double"
+				},
+				{
+					"key": "MaterialMotionSpringExpressiveFastSpatialStiffness",
+					"token": "md.sys.motion.spring.fast.spatial.stiffness@expressive",
+					"as": "Double"
+				},
+				{
+					"key": "MaterialMotionSpringExpressiveFastEffectsDamping",
+					"token": "md.sys.motion.spring.fast.effects.damping@expressive",
+					"as": "Double"
+				},
+				{
+					"key": "MaterialMotionSpringExpressiveFastEffectsStiffness",
+					"token": "md.sys.motion.spring.fast.effects.stiffness@expressive",
+					"as": "Double"
+				},
+				{
+					"key": "MaterialMotionSpringExpressiveSlowSpatialDamping",
+					"token": "md.sys.motion.spring.slow.spatial.damping@expressive",
+					"as": "Double"
+				},
+				{
+					"key": "MaterialMotionSpringExpressiveSlowSpatialStiffness",
+					"token": "md.sys.motion.spring.slow.spatial.stiffness@expressive",
+					"as": "Double"
+				},
+				{
+					"key": "MaterialMotionSpringExpressiveSlowEffectsDamping",
+					"token": "md.sys.motion.spring.slow.effects.damping@expressive",
+					"as": "Double"
+				},
+				{
+					"key": "MaterialMotionSpringExpressiveSlowEffectsStiffness",
+					"token": "md.sys.motion.spring.slow.effects.stiffness@expressive",
+					"as": "Double"
+				}
+			]
+		}
+	]
 }
