@@ -840,6 +840,12 @@
 			<StaticResource x:Key="ProgressBarBackground" ResourceKey="SecondaryContainerBrush" />
 			<x:Double x:Key="ProgressBarMinWidth">250</x:Double>
 			<x:Double x:Key="ProgressBarHeight">4</x:Double>
+			<StaticResource x:Key="ProgressBarCornerRadius" ResourceKey="MaterialShapeIndicatorCornerRadius" />
+			<Thickness x:Key="ProgressBarTrackMargin">4,0,0,0</Thickness>
+			<x:Double x:Key="ProgressBarStopIndicatorSize">4</x:Double>
+			<StaticResource x:Key="ProgressBarStopIndicatorFill" ResourceKey="PrimaryBrush" />
+			<StaticResource x:Key="ProgressBarForegroundError" ResourceKey="ErrorBrush" />
+			<StaticResource x:Key="ProgressBarForegroundPaused" ResourceKey="OutlineBrush" />
 
 			<!-- ProgressRing.xaml lightweight resources -->
 			<StaticResource x:Key="ProgressRingForeground" ResourceKey="PrimaryBrush" />
@@ -1929,6 +1935,12 @@
 			<StaticResource x:Key="ProgressBarBackground" ResourceKey="SecondaryContainerBrush" />
 			<x:Double x:Key="ProgressBarMinWidth">250</x:Double>
 			<x:Double x:Key="ProgressBarHeight">4</x:Double>
+			<StaticResource x:Key="ProgressBarCornerRadius" ResourceKey="MaterialShapeIndicatorCornerRadius" />
+			<Thickness x:Key="ProgressBarTrackMargin">4,0,0,0</Thickness>
+			<x:Double x:Key="ProgressBarStopIndicatorSize">4</x:Double>
+			<StaticResource x:Key="ProgressBarStopIndicatorFill" ResourceKey="PrimaryBrush" />
+			<StaticResource x:Key="ProgressBarForegroundError" ResourceKey="ErrorBrush" />
+			<StaticResource x:Key="ProgressBarForegroundPaused" ResourceKey="OutlineBrush" />
 
 			<!-- ProgressRing.xaml lightweight resources -->
 			<StaticResource x:Key="ProgressRingForeground" ResourceKey="PrimaryBrush" />

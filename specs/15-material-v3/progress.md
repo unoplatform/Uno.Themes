@@ -317,3 +317,32 @@ Validation (this section): Material head, Release, desktop, 208/208 on v2 and on
 - New: `When_SliderRendered_Then_ItIsTheExpressiveSlider` (realized track heights, handle size, both gaps, stop indicator, inactive track color).
 - Deferred: the XS–XL slider sizes and inset icons (Flutter-only tokens), the value indicator bubble, the centered slider.
 - Validation: Material 209/209 on v2 and v3; Simple 435 passed, 0 failed (the shape scale change). Comparison sheet: v2 and v3, Light and Dark, with disabled and vertical sliders.
+
+### ProgressBar (UNVALIDATED — compile only)
+
+- [x] New v3 template (`md.comp.progress-indicator.linear`): the determinate indicator, a 4 px gap (`ProgressBarTrackMargin`), then the `SecondaryContainer` track (`ProgressBarTrack`, now a `Border`) with a 4 px `Primary` stop indicator (`StopIndicator`) at its end. Indeterminate states keep WinUI's animation; the track spans the bar there and the stop indicator is hidden. New keys: `ProgressBarCornerRadius` (`MaterialShapeIndicator`), `ProgressBarTrackMargin`, `ProgressBarStopIndicatorSize`, `ProgressBarStopIndicatorFill`, `ProgressBarForegroundError`, `ProgressBarForegroundPaused`.
+- Tests written, **not run**: `Given_MaterialExpressiveProgress` (determinate gap/stop/track color; indeterminate track span).
+- Risk to check: the determinate layout puts `DeterminateProgressBarIndicator` in an `Auto` column; confirm the control's width computation (`SetProgressBarIndicatorWidth` uses `LayoutRoot.ActualWidth`) still gives 50% = 100 px on a 200 px bar, and that indeterminate animations still run over the full width. ProgressRing is unchanged.
+
+## Handoff — how to verify (for the next agent)
+
+State at handoff (2026-11-30): everything is committed and pushed on `dev/doti/temp-material-v3` in Uno.Themes and uno.toolkit.ui. The last **validated** Uno.Themes runs: Material head 209/209 on v2 and v3, Simple 435 passed / 0 failed (at commit `90876ef9`, the slider). After that, only the ProgressBar (above) is compile-checked.
+
+1. **Uno.Themes Material head, both versions** (Windows, desktop):
+   ```pwsh
+   cd src
+   dotnet build samples\MaterialSampleApp\MaterialSampleApp.csproj -c Release -p:TargetFrameworkOverride=desktop -p:PackageIcon=uno.png
+   # -p:PackageIcon=uno.png skips the logo download in Directory.UnoMetadata.targets (it returns 403 from some networks)
+   $dll = "samples\MaterialSampleApp\bin\Release\net10.0-desktop\MaterialSampleApp.dll"
+   $env:UNO_RUNTIME_TESTS_RUN_TESTS = '{}'            # or '{"Filter":{"Value":"Given_MaterialExpressive"},"Attempts":1}'
+   $env:UNO_RUNTIME_TESTS_OUTPUT_PATH = "<abs path>\rt.xml"
+   $env:UNO_THEMES_MATERIAL_VERSION = ''              # v2; set to 3 for v3 (MaterialExpressiveTheme)
+   dotnet $dll --runtime-tests="<abs path>\rt.xml"   # window must not be minimized; read NUnit XML for results
+   ```
+   Expect all passing on v2 and v3 (211 cases incl. the 2 new ProgressBar tests). If `Given_MaterialExpressiveProgress` fails, fix the v3 `ProgressBar.xaml` template, not the test values (they are the M3 tokens).
+2. **Simple head** (BaseTheme/seed/shape-scale changes): same recipe with `samples\SimpleSampleApp`; baseline 435 passed, 0 failed (1 skipped).
+3. **Checks** (all were green at `90876ef9`): `dotnet run --project build/material-tokens/MaterialTokens -- check`, `dotnet test build/material-tokens/MaterialTokens.Tests`, `dotnet xstyler -c Settings.XamlStyler --passive -f <changed xaml>`, `pwsh build/scripts/check-xaml-resource-keys.ps1`, `dotnet run build/scripts/GenerateStyleDocs.cs -- --check`, markdownlint/cSpell with `build/.markdownlint.json` / `build/cspell.json`.
+4. **Toolkit** (uno.toolkit.ui, same branch): pack Themes locally (`dotnet pack Uno.Themes-packages.slnf -c Release -p:TargetFrameworkOverride=desktop -p:PackageVersion=9.1.0-local.mv3.3 -p:PackageIcon=uno.png -o <feed>`), then follow `specs/material-v3/progress.md` in the toolkit. The toolkit spike and Phase 2 changes there are **compile-only**; run the full Material head suite on v2 and v3 (baseline: 3 known unrelated failures) and `MaterialExpressiveToolkitControlsTests`. Note: the runtime-test engine relaunches the head in child processes; wait for the result file, and restore `Tests/TestPages/*.xaml` if a run is killed (hot-reload tests edit them).
+5. **Visual check**: render v2 vs v3 comparison sheets (Light/Dark) for buttons, icon buttons, FABs, fields, selection controls, slider, progress bar; the capture harness used is not committed (a `[TestMethod]` that renders rows of controls with `RenderTargetBitmap` when `UNO_THEMES_CAPTURE_DIR` is set).
+
+Open items after verification: go/no-go gate record (Phase S), pressed shape morph and focus ring (Button/IconButton), toggle icon buttons, RadioButton, ProgressRing, top app bar sizes, ListView, NavigationView rail, chips (toolkit), the remaining Phase 2 waves in plan.md.
