@@ -187,6 +187,13 @@ No bump needed: master's Uno already ships unoplatform/uno#24838. The framework'
       said to use `ErrorBrush` with no per-style color key, and `SimpleTextBoxErrorStyle` / `SimpleComboBoxErrorStyle`
       are related to validation (a manual error look; a validation error's outline replaces their red one). Per-control
       error-brush keys were not added
+- [x] RP16 — `FeatureConfiguration.InputValidation` is no longer turned on for the whole process by SimpleSampleApp's
+      `App` (under ThemesSampleApp it stayed on for the other hosted heads). The Input Validation sample page turns it
+      on before `InitializeComponent` and on `Loaded`, and puts the previous value back on `Unloaded`;
+      `Given_AllSamplePages` clears its content at the end so that restore can't land in the next test. The tests
+      scope it themselves (`EnableInputValidation()` / `PreserveInputValidationFlag()`, `IDisposable`), and
+      `When_FeatureDisabled_Then_StylesRenderAsWithoutValidation` covers the default, switched-off path: no errors,
+      no validation state, no error parts, the size of a control without validation
 
 ## Known limitations
 
@@ -321,3 +328,12 @@ After RP11 and RP13:
 - Full SimpleSampleApp suite, desktop Debug: 472 pass, 1 skipped. XAML Styler, `dotnet format whitespace`,
   `GenerateStyleDocs.cs --check` and cSpell are clean. The WinAppSDK head was not rebuilt for RP13 (attribute
   removals only).
+
+After RP16:
+
+- The switched-off test fails on all six styles when it sets the switch on instead (first assert: the errors reach
+  the control), and passes as written.
+- Full SimpleSampleApp suite, desktop Debug, one process with `Given_AllSamplePages`: 478 pass, 1 skipped.
+- The Input Validation page, opened in the running app, still shows the error outline, tint and inline errors.
+- Material desktop head and the Simple WinAppSDK head (MSBuild x64 Debug) build; `dotnet format whitespace` is
+  clean on the test file.
