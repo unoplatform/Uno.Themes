@@ -234,3 +234,19 @@ Validation:
 - **Token tool:** 38 unit tests pass; `check` up to date.
 - **Comparison sheets:** v2 defaults and the v3 defaults, XS–XL rows per kind and square row, Light and Dark, rendered with `RenderTargetBitmap` by a temporary harness (not committed). The first sheet showed the outlined label contrast and the missing disabled outline, both fixed above.
 - **Checks:** `xstyler --passive`, `check-xaml-resource-keys.ps1`, `GenerateStyleDocs --check`, markdownlint, cSpell.
+
+### Component: IconButton (Uno.Themes#807)
+
+- [x] Four kinds: `MaterialIconButtonStyle` (standard; the `IconButtonStyle` alias is unchanged), `MaterialFilledIconButtonStyle` (Primary / OnPrimary), `MaterialFilledTonalIconButtonStyle` (SecondaryContainer / OnSecondaryContainer) and `MaterialOutlinedIconButtonStyle` (OutlineVariant border, OnSurfaceVariant icon). Disabled icons on the Low brush (0.38); filled and tonal disabled containers on `OnSurfaceDisabledBrush`.
+- [x] New template: a container `Grid` with the control's corner radius, hover/pressed and focus state layers in the icon color at the state opacities (M3; v2 drew Primary ellipses), and the icon content in a `Viewbox` sized by `IconWidth`/`IconHeight` (24 by default, `IconButtonIconSize`).
+- [x] Sizes: `Material{Kind}IconButton{Size}Style`, XSmall to XLarge; generated `MaterialIconButton{Size}ContainerSize`, `IconSize` and `MaterialOutlinedIconButton{Size}BorderThickness`. The default width equals the height for every size (icon + 2 × default leading space, asserted when mapping). Radii reuse the button's round and square capped radii (same tokens).
+- [x] Removed from v3 as dead: `IconButtonEllipse*` (fills and alignments) and `IconButtonOpacity*`. The toolkit does not reference them.
+- [x] Docs: icon-button subsection in `doc/styles/Button.md`.
+- Deferred: narrow and wide widths (`md.comp.icon-button.*.{narrow,wide}.leading-space`), toggle (selected) icon buttons with their shape and color changes (they need `ToggleButton` styles), and the pressed morph and focus ring, as for Button.
+- No semantic aliases for the new kinds; they are Material-only.
+
+Validation:
+
+- **Runtime, Material head:** 187/187 on v2 and on v3. New: `When_IconButtonSizeApplied_Then_ItRendersThatSize` (5 sizes; realized width, height, corner and icon box) and `When_IconButtonKindRendered_Then_ItUsesItsM3Colors` (filled, tonal, outlined; container-scoped, roles identical in v2 and v3).
+- **Comparison sheet:** the four kinds XS–XL plus disabled, Light and Dark.
+- **Checks:** `xstyler --passive`, `check-xaml-resource-keys.ps1`, `MaterialTokens check`.
