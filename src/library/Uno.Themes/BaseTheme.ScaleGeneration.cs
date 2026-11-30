@@ -289,7 +289,7 @@ public abstract partial class BaseTheme
 
 	/// <summary>
 	/// Adds a radius under <paramref name="key"/> with its <see cref="CornerRadius"/> companions:
-	/// uniform, and the Top (r,r,0,0), Left (r,0,0,r), Bottom (0,0,r,r) and TopLeft (r,0,0,0)
+	/// uniform, and the Top (r,r,0,0), Left (r,0,0,r), Bottom (0,0,r,r), Right (0,r,r,0) and TopLeft (r,0,0,0)
 	/// directional ones, mirroring the spacing scale's directional thicknesses.
 	/// </summary>
 	private static void AddRadius(ResourceDictionary target, string key, double value)
@@ -299,6 +299,7 @@ public abstract partial class BaseTheme
 		target[$"{key}TopCornerRadius"] = new CornerRadius(value, value, 0, 0);
 		target[$"{key}LeftCornerRadius"] = new CornerRadius(value, 0, 0, value);
 		target[$"{key}BottomCornerRadius"] = new CornerRadius(0, 0, value, value);
+		target[$"{key}RightCornerRadius"] = new CornerRadius(0, value, value, 0);
 		target[$"{key}TopLeftCornerRadius"] = new CornerRadius(value, 0, 0, 0);
 	}
 

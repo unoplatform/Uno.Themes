@@ -118,6 +118,7 @@ Every step also has directional `CornerRadius` companions, for shapes rounded on
 | `TopCornerRadius`     | `r,r,0,0` | `Radius100TopCornerRadius`     |
 | `LeftCornerRadius`    | `r,0,0,r` | `Radius100LeftCornerRadius`    |
 | `BottomCornerRadius`  | `0,0,r,r` | `Radius100BottomCornerRadius`  |
+| `RightCornerRadius`   | `0,r,r,0` | `Radius100RightCornerRadius`   |
 | `TopLeftCornerRadius` | `r,0,0,0` | `Radius200TopLeftCornerRadius` |
 
 #### Pills and circles
