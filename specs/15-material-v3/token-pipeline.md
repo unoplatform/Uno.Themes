@@ -90,6 +90,7 @@ Each output is one XAML file; each resource has a `key`, a `token` and a form (`
 | `Duration` | `duration` (ms) | `Duration` (`0:0:0.05`) |
 | `KeySpline` | `cubic` | `x:String` (`0.2,0,0,1`), the WinUI convention for `KeySpline` resources |
 | `CornerRadius` | `shape` (rounded) | `CornerRadius`; a circular shape is rejected, map it to a size-capped key |
+| `Thickness`, `HorizontalThickness` | `number` | `Thickness`: uniform, or `N,0,N,0` |
 | `String`, `FontWeight` | `string`, a weight number | `x:String` (weights by name, like `Typography.xaml`) |
 | `CharacterSpacing` | `typescale` | `x:Int32` = tracking ÷ size × 1000, truncated like `Typography.xaml` |
 | `BrushAlias`, `ColorAlias` | `color-role` | `StaticResource` to `{Role}Brush` / `{Role}Color`, with `colorRoles` for Uno's differing names |

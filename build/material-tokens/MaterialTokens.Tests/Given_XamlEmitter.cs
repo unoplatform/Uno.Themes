@@ -16,6 +16,8 @@ public class Given_XamlEmitter
 		Assert.AreEqual("<x:Double x:Key=\"K\">0.38</x:Double>", Element("Double", TokenValue.Number(0.38)));
 		Assert.AreEqual("<Duration x:Key=\"K\">0:0:0.05</Duration>", Element("Duration", TokenValue.Duration(50)));
 		Assert.AreEqual("<x:String x:Key=\"K\">0.05,0.7,0.1,1</x:String>", Element("KeySpline", TokenValue.Cubic(0.05, 0.7, 0.1, 1)));
+		Assert.AreEqual("<Thickness x:Key=\"K\">1.5</Thickness>", Element("Thickness", TokenValue.Number(1.5)));
+		Assert.AreEqual("<Thickness x:Key=\"K\">16,0,16,0</Thickness>", Element("HorizontalThickness", TokenValue.Number(16)));
 	}
 
 	[TestMethod]

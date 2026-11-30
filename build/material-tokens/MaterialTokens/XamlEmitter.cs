@@ -58,7 +58,7 @@ internal sealed class MapResource
 
 	public required string Token { get; init; }
 
-	/// <summary>The XAML form: <c>Double</c>, <c>Int32</c>, <c>Duration</c>, <c>KeySpline</c>, <c>CornerRadius</c>, <c>String</c>, <c>FontWeight</c>, <c>CharacterSpacing</c>, <c>BrushAlias</c> or <c>ColorAlias</c>.</summary>
+	/// <summary>The XAML form: <c>Double</c>, <c>Int32</c>, <c>Duration</c>, <c>KeySpline</c>, <c>CornerRadius</c>, <c>Thickness</c> (uniform), <c>HorizontalThickness</c> (<c>N,0,N,0</c>), <c>String</c>, <c>FontWeight</c>, <c>CharacterSpacing</c>, <c>BrushAlias</c> or <c>ColorAlias</c>.</summary>
 	public required string As { get; init; }
 
 	/// <summary>For a <c>typescale</c> token, the part to read: <c>size</c>, <c>weight</c>, <c>lineHeight</c> or <c>tracking</c>.</summary>
@@ -165,6 +165,8 @@ internal static class XamlEmitter
 			"Duration" => $"<Duration x:Key=\"{key}\">0:0:{Format(Number(resource, value) / 1000)}</Duration>",
 			"KeySpline" => $"<x:String x:Key=\"{key}\">{string.Join(',', Expect(value, "cubic").AsArray().Select(Format))}</x:String>",
 			"CornerRadius" => $"<CornerRadius x:Key=\"{key}\">{CornerRadius(value)}</CornerRadius>",
+			"Thickness" => $"<Thickness x:Key=\"{key}\">{Format(Number(resource, value))}</Thickness>",
+			"HorizontalThickness" => $"<Thickness x:Key=\"{key}\">{Format(Number(resource, value))},0,{Format(Number(resource, value))},0</Thickness>",
 			"FontWeight" => $"<x:String x:Key=\"{key}\">{FontWeight(Number(resource, value))}</x:String>",
 			"CharacterSpacing" => $"<x:Int32 x:Key=\"{key}\">{CharacterSpacing(value)}</x:Int32>",
 			"BrushAlias" => $"<StaticResource x:Key=\"{key}\" ResourceKey=\"{ColorRole(value, map)}Brush\" />",
