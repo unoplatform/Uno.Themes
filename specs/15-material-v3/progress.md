@@ -280,3 +280,30 @@ Validation:
 
 - **Runtime, Material head:** 195/195 on v2 and on v3. New `Given_MaterialExpressiveTextField`: `When_DescriptionIsSet_Then_SupportingTextShowsBelowTheField` (filled and outlined TextBox and PasswordBox: presenter visible, Body Small, 4 px below an unchanged field, collapsed without `Description`), `When_FilledTextBoxRendered_Then_ItsContainerIsSurfaceContainerHighest`, `When_OutlinedTextBoxIsFocused_Then_ItsOutlineIs3pxWide`.
 - **Comparison sheet:** filled and outlined fields with label, placeholder, password and disabled, with supporting text, v2 and v3, Light and Dark.
+
+## Phase 2 — remaining controls (started)
+
+The spike controls are done (toolkit runtime validation pending, see the toolkit progress file). Phase 2 continues on the same branches; the go/no-go record is pending.
+
+### Surfaces on container roles
+
+- [x] v3 lightweight keys moved off `Surface` / `SurfaceVariant` to the Material 3 container roles: `MaterialContentDialogBackground`, `DatePickerFlyoutPresenterBackground`, `FabSurfaceBackground*` → `SurfaceContainerHigh`; `ComboBoxDropDownBackground*` and the flyout, menu and menu item styles → `SurfaceContainer`; `NavigationViewPaneBackground`, `NavigationViewDefaultPaneBackground` → `SurfaceContainerLow` (the modal drawer's role; the standard drawer's `Surface` would be flush with the page); `CalendarDatePickerBackground*`, `DatePickerButtonBackground*` → `SurfaceContainerHighest` (filled fields); `ProgressBarBackground`, `SliderTrackFill` → `SecondaryContainer` (Expressive tracks); the switch's unselected icon → `SurfaceContainerHighest`; the menu separator → `OutlineVariant`.
+- [x] Dialog scrim: `ScrimBrush` at 0.32 (`MaterialContentDialogSmokeLayerOpacity`). v2 used `OnSurfaceLowBrush`, a light veil in dark mode.
+- [x] Toolkit: `CardContentControl` filled / elevated and the elevated chip moved to `SurfaceContainerHighest` / `SurfaceContainerLow`, like `Card`.
+- What stays on `Surface` is where M3 puts it: the top app bar (`CommandBar`, toolkit `NavigationBar`), the NavigationView content area, outlined cards, the disabled check glyph and selected switch handle.
+
+### v3 Surface re-tone (resolves the foundations deferral)
+
+- [x] v3 `SurfaceColor` = `BackgroundColor` = neutral 98 / 6 (`#FDF8FD` / `#141317`) in `v3/ColorPalette.xaml`; seeded, `UsesMaterial3SurfaceTones` (renamed from `UsesMaterial3BackgroundTones`) makes the generator use 98 / 6 for both.
+- [x] The ladder is now Lowest < Surface = Background < Low < … < Highest in both themes; in dark mode the disabled selected switch handle gains contrast (the gap noted for the switch).
+- Validation: `When_ExpressiveTheme_Then_PageAndSurfaceSitBetweenTheLowestAndLowContainers` (unseeded and seeded) and `When_MaterialTheme_Then_BackgroundAndSurfaceKeepTheirV2Tones`; `When_ExpressiveThemeCreated_Then_SurfacesUseTheirM3ContainerRole` (9 keys) and `When_ExpressiveThemeCreated_Then_TheDialogScrimIs32Percent`.
+
+### FAB
+
+- [x] Icon sizes per `md.comp.fab`: 24 (small and default; v2 had 16) and 36 (large; v2 had 24), paddings adjusted so the containers stay 40 / 56 / 96.
+- [x] Medium FAB (new in Expressive): 80 px, 28 px icon, 20 px corner (capped radius `MaterialShapeFabMedium`, 5 × base, cap 24), in the four colors.
+- [x] `BorderThickness` 0 on the four base FAB styles: the default Button style otherwise adds its 1 px border, so every v2 FAB is 2 px larger than M3. v2 is unchanged.
+- Deferred: the solid-color FABs (`md.comp.fab.primary` / `secondary` / `tertiary`) and the Expressive extended-FAB sizes.
+- Validation: `When_FabSizeApplied_Then_ItRendersTheM3Size` (small, default, medium, large: realized container, icon and corner). The first run caught the 2 px border.
+
+Validation (this section): Material head, Release, desktop, 208/208 on v2 and on v3.
