@@ -250,3 +250,18 @@ Validation:
 - **Runtime, Material head:** 187/187 on v2 and on v3. New: `When_IconButtonSizeApplied_Then_ItRendersThatSize` (5 sizes; realized width, height, corner and icon box) and `When_IconButtonKindRendered_Then_ItUsesItsM3Colors` (filled, tonal, outlined; container-scoped, roles identical in v2 and v3).
 - **Comparison sheet:** the four kinds XS–XL plus disabled, Light and Dark.
 - **Checks:** `xstyler --passive`, `check-xaml-resource-keys.ps1`, `MaterialTokens check`.
+
+### Components: ToggleSwitch and CheckBox
+
+Both were already close to `md.comp.switch` / `md.comp.checkbox` in v2 (52 × 32 track, 16 / 24 / 28 handle, 16 icon, 40 state layer; 18 px box, 2 px stroke, radius 2, 40 state circle), so v3 only changes colors:
+
+- [x] ToggleSwitch: unselected track `SurfaceVariant` → `SurfaceContainerHighest`; unselected handle `OnSurfaceVariant` → `Outline` (hover, focus and pressed stay `OnSurfaceVariant`). Disabled already matches (track at 0.12, handle on the Low brush, now 0.38).
+- [x] CheckBox: disabled checked and indeterminate glyph `OnPrimary` → `Surface`. Disabled box and outline get 0.38 from the v3 Low brush.
+- [x] Docs: v3 notes in `doc/styles/ToggleSwitch.md` and `doc/styles/CheckBox.md`.
+- Known gap, from the deferred `Surface` re-tone: in dark mode the disabled selected switch handle (`Surface`, about tone 19) has little contrast against its disabled track, in v2 and v3 alike.
+- Not in scope: the Expressive switch has no new sizes; the checkbox error state has no WinUI counterpart.
+
+Validation:
+
+- **Runtime, Material head:** 188/188 on v2 and on v3. New `Given_MaterialExpressiveSelectionControls` (rendered, version-aware against the app theme): `When_ToggleSwitchIsOff_Then_ItUsesTheVersionTrackAndHandle` (colors and the M3 sizes) and `When_CheckedCheckBoxIsDisabled_Then_ItsGlyphUsesTheVersionColor` (glyph color, 18 px box, radius 2).
+- **Comparison sheet:** switches (off, on, disabled) and check boxes (unchecked, checked, indeterminate, disabled) for v2 and v3, Light and Dark.
