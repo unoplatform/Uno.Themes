@@ -38,3 +38,7 @@ IsDefaultStyle\*: Styles in this column will be set as the default implicit styl
 | `MaterialContentDialogTitleToContentMargin`        | `Thickness`       | `Space200BottomThickness`         |
 
 <!-- END GENERATED -->
+
+## Material v3 (preview)
+
+With `MaterialExpressiveTheme`, the dialog uses `SurfaceContainerHighBrush` and dims the page with the scrim at 32% (`MaterialContentDialogSmokeLayerBackground` is `ScrimBrush`, `MaterialContentDialogSmokeLayerOpacity` is 0.32), as in Material 3.

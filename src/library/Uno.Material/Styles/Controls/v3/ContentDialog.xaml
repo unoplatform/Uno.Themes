@@ -14,8 +14,10 @@
 	<StaticResource x:Key="MaterialContentDialogTitleToContentMargin" ResourceKey="Space200BottomThickness" />
 	<StaticResource x:Key="MaterialContentDialogCommandSpaceToContentMargin" ResourceKey="Space300TopThickness" />
 
-	<StaticResource x:Key="MaterialContentDialogBackground" ResourceKey="SurfaceBrush" />
-	<StaticResource x:Key="MaterialContentDialogSmokeLayerBackground" ResourceKey="OnSurfaceLowBrush" />
+	<StaticResource x:Key="MaterialContentDialogBackground" ResourceKey="SurfaceContainerHighBrush" />
+	<StaticResource x:Key="MaterialContentDialogSmokeLayerBackground" ResourceKey="ScrimBrush" />
+	<!-- Material 3 dims the page behind a dialog with the scrim at 32%. -->
+	<x:Double x:Key="MaterialContentDialogSmokeLayerOpacity">0.32</x:Double>
 
 	<!-- === title: OnSurface, -->
 	<StaticResource x:Key="MaterialContentDialogTitleForeground" ResourceKey="OnSurfaceBrush" />
@@ -162,7 +164,8 @@
 
 						<Grid x:Name="LayoutRoot">
 							<Rectangle x:Name="SmokeLayerBackground"
-									   Fill="{StaticResource MaterialContentDialogSmokeLayerBackground}" />
+									   Fill="{StaticResource MaterialContentDialogSmokeLayerBackground}"
+									   Opacity="{StaticResource MaterialContentDialogSmokeLayerOpacity}" />
 
 							<!-- workaround: BackgroundElement is hidden, because it has an undesired shadow that the control impl applies. -->
 							<Border x:Name="BackgroundElement"

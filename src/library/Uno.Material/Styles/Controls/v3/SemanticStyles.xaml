@@ -260,11 +260,11 @@
 			<StaticResource x:Key="CalendarDatePickerTextForegroundSelected" ResourceKey="OnSurfaceBrush" />
 			<StaticResource x:Key="CalendarDatePickerHeaderForeground" ResourceKey="PrimaryBrush" />
 			<StaticResource x:Key="CalendarDatePickerHeaderForegroundDisabled" ResourceKey="OnSurfaceMediumBrush" />
-			<StaticResource x:Key="CalendarDatePickerBackground" ResourceKey="SurfaceVariantBrush" />
-			<StaticResource x:Key="CalendarDatePickerBackgroundPointerOver" ResourceKey="SurfaceVariantBrush" />
-			<StaticResource x:Key="CalendarDatePickerBackgroundPressed" ResourceKey="SurfaceVariantBrush" />
+			<StaticResource x:Key="CalendarDatePickerBackground" ResourceKey="SurfaceContainerHighestBrush" />
+			<StaticResource x:Key="CalendarDatePickerBackgroundPointerOver" ResourceKey="SurfaceContainerHighestBrush" />
+			<StaticResource x:Key="CalendarDatePickerBackgroundPressed" ResourceKey="SurfaceContainerHighestBrush" />
 			<StaticResource x:Key="CalendarDatePickerBackgroundDisabled" ResourceKey="SystemControlTransparentBrush" />
-			<StaticResource x:Key="CalendarDatePickerBackgroundFocused" ResourceKey="SurfaceVariantBrush" />
+			<StaticResource x:Key="CalendarDatePickerBackgroundFocused" ResourceKey="SurfaceContainerHighestBrush" />
 			<StaticResource x:Key="CalendarDatePickerBorderBrush" ResourceKey="OnSurfaceLowBrush" />
 			<StaticResource x:Key="CalendarDatePickerBorderBrushPointerOver" ResourceKey="OnSurfaceLowBrush" />
 			<StaticResource x:Key="CalendarDatePickerBorderBrushPressed" ResourceKey="OnSurfaceLowBrush" />
@@ -406,12 +406,12 @@
 			<StaticResource x:Key="ComboBoxDropDownGlyphForegroundFocusedPressed" ResourceKey="SystemControlTransparentBrush" />
 			<StaticResource x:Key="ComboBoxDropDownForeground" ResourceKey="SystemControlTransparentBrush" />
 			<StaticResource x:Key="ComboBoxDropDownBorderBrush" ResourceKey="SystemControlTransparentBrush" />
-			<StaticResource x:Key="ComboBoxDropDownBackground" ResourceKey="SurfaceBrush" />
-			<StaticResource x:Key="ComboBoxDropDownBackgroundPointerOver" ResourceKey="SurfaceBrush" />
-			<StaticResource x:Key="ComboBoxDropDownBackgroundPointerPressed" ResourceKey="SurfaceBrush" />
-			<StaticResource x:Key="ComboBoxDropDownBackgroundPressed" ResourceKey="SurfaceBrush" />
-			<StaticResource x:Key="ComboBoxDropDownBackgroundFocused" ResourceKey="SurfaceBrush" />
-			<StaticResource x:Key="ComboBoxDropDownBackgroundFocusedPressed" ResourceKey="SurfaceBrush" />
+			<StaticResource x:Key="ComboBoxDropDownBackground" ResourceKey="SurfaceContainerBrush" />
+			<StaticResource x:Key="ComboBoxDropDownBackgroundPointerOver" ResourceKey="SurfaceContainerBrush" />
+			<StaticResource x:Key="ComboBoxDropDownBackgroundPointerPressed" ResourceKey="SurfaceContainerBrush" />
+			<StaticResource x:Key="ComboBoxDropDownBackgroundPressed" ResourceKey="SurfaceContainerBrush" />
+			<StaticResource x:Key="ComboBoxDropDownBackgroundFocused" ResourceKey="SurfaceContainerBrush" />
+			<StaticResource x:Key="ComboBoxDropDownBackgroundFocusedPressed" ResourceKey="SurfaceContainerBrush" />
 			<StaticResource x:Key="ComboBoxEditableDropDownGlyphForeground" ResourceKey="SystemControlTransparentBrush" />
 			<StaticResource x:Key="ComboBoxItemPillFillBrush" ResourceKey="SystemControlTransparentBrush" />
 			<StaticResource x:Key="ComboBoxBackground" ResourceKey="SystemControlTransparentBrush" />
@@ -467,14 +467,14 @@
 
 			<!-- DatePicker.xaml lightweight resources -->
 			<StaticResource x:Key="DatePickerFlyoutButtonBackground" ResourceKey="SystemControlTransparentBrush" />
-			<StaticResource x:Key="DatePickerFlyoutPresenterBackground" ResourceKey="SurfaceBrush" />
+			<StaticResource x:Key="DatePickerFlyoutPresenterBackground" ResourceKey="SurfaceContainerHighBrush" />
 			<StaticResource x:Key="DatePickerFlyoutPresenterBorderBrush" ResourceKey="OnSurfaceFocusedBrush" />
 			<StaticResource x:Key="DatePickerFlyoutPresenterSpacerFill" ResourceKey="OnSurfaceFocusedBrush" />
 			<StaticResource x:Key="DatePickerFlyoutPresenterHighlightFill" ResourceKey="PrimarySelectedBrush" />
 			<StaticResource x:Key="DatePickerFlyoutPresenterCornerRadius" ResourceKey="OverlayCornerRadius" />
-			<StaticResource x:Key="DatePickerButtonBackground" ResourceKey="SurfaceVariantBrush" />
-			<StaticResource x:Key="DatePickerButtonBackgroundPointerOver" ResourceKey="SurfaceVariantBrush" />
-			<StaticResource x:Key="DatePickerButtonBackgroundPressed" ResourceKey="SurfaceVariantBrush" />
+			<StaticResource x:Key="DatePickerButtonBackground" ResourceKey="SurfaceContainerHighestBrush" />
+			<StaticResource x:Key="DatePickerButtonBackgroundPointerOver" ResourceKey="SurfaceContainerHighestBrush" />
+			<StaticResource x:Key="DatePickerButtonBackgroundPressed" ResourceKey="SurfaceContainerHighestBrush" />
 			<StaticResource x:Key="DatePickerButtonBackgroundDisabled" ResourceKey="PrimaryFocusedBrush" />
 			<StaticResource x:Key="DatePickerButtonForeground" ResourceKey="PrimaryBrush" />
 			<StaticResource x:Key="DatePickerButtonForegroundPointerOver" ResourceKey="PrimaryBrush" />
@@ -529,9 +529,9 @@
 			<StaticResource x:Key="FabSurfaceForegroundPressed" ResourceKey="OnPrimaryContainerBrush" />
 			<StaticResource x:Key="FabSurfaceForegroundPointerOver" ResourceKey="OnPrimaryContainerBrush" />
 			<StaticResource x:Key="FabSurfaceForegroundDisabled" ResourceKey="OnSurfaceDisabledBrush" />
-			<StaticResource x:Key="FabSurfaceBackground" ResourceKey="SurfaceBrush" />
-			<StaticResource x:Key="FabSurfaceBackgroundPressed" ResourceKey="SurfaceBrush" />
-			<StaticResource x:Key="FabSurfaceBackgroundPointerOver" ResourceKey="SurfaceBrush" />
+			<StaticResource x:Key="FabSurfaceBackground" ResourceKey="SurfaceContainerHighBrush" />
+			<StaticResource x:Key="FabSurfaceBackgroundPressed" ResourceKey="SurfaceContainerHighBrush" />
+			<StaticResource x:Key="FabSurfaceBackgroundPointerOver" ResourceKey="SurfaceContainerHighBrush" />
 			<StaticResource x:Key="FabSurfaceBackgroundDisabled" ResourceKey="SystemControlTransparentBrush" />
 			<StaticResource x:Key="FabSurfaceStateOverlayBackground" ResourceKey="SystemControlTransparentBrush" />
 			<StaticResource x:Key="FabSurfaceStateOverlayBackgroundPointerOver" ResourceKey="PrimaryHoverBrush" />
@@ -663,8 +663,8 @@
 			<x:String x:Key="SplitViewPaneAnimationCloseDuration">00:00:00.1</x:String>
 			<CornerRadius x:Key="SplitViewPaneRootCornerRadius">0</CornerRadius>
 			<StaticResource x:Key="NavigationViewBackground" ResourceKey="SurfaceBrush" />
-			<StaticResource x:Key="NavigationViewDefaultPaneBackground" ResourceKey="SurfaceVariantBrush" />
-			<StaticResource x:Key="NavigationViewPaneBackground" ResourceKey="SurfaceVariantBrush" />
+			<StaticResource x:Key="NavigationViewDefaultPaneBackground" ResourceKey="SurfaceContainerLowBrush" />
+			<StaticResource x:Key="NavigationViewPaneBackground" ResourceKey="SurfaceContainerLowBrush" />
 			<StaticResource x:Key="NavigationViewTopPaneBackground" ResourceKey="SystemControlTransparentBrush" />
 			<StaticResource x:Key="NavigationViewDefaultPaneBorderBrush" ResourceKey="SurfaceBrush" />
 			<StaticResource x:Key="NavigationViewButtonForeground" ResourceKey="OnSurfaceBrush" />
@@ -837,7 +837,7 @@
 
 			<!-- ProgressBar.xaml lightweight resources -->
 			<StaticResource x:Key="ProgressBarForeground" ResourceKey="PrimaryBrush" />
-			<StaticResource x:Key="ProgressBarBackground" ResourceKey="SurfaceVariantBrush" />
+			<StaticResource x:Key="ProgressBarBackground" ResourceKey="SecondaryContainerBrush" />
 			<x:Double x:Key="ProgressBarMinWidth">250</x:Double>
 			<x:Double x:Key="ProgressBarHeight">4</x:Double>
 
@@ -917,7 +917,7 @@
 			<Thickness x:Key="SliderFocusVisualMargin">-7,0</Thickness>
 			<StaticResource x:Key="SliderFontFamily" ResourceKey="DefaultFontFamily" />
 			<StaticResource x:Key="SliderFontSize" ResourceKey="LabelMediumFontSize" />
-			<StaticResource x:Key="SliderTrackFill" ResourceKey="SurfaceVariantBrush" />
+			<StaticResource x:Key="SliderTrackFill" ResourceKey="SecondaryContainerBrush" />
 			<StaticResource x:Key="SliderTrackFillDisabled" ResourceKey="OnSurfaceSelectedBrush" />
 			<StaticResource x:Key="SliderTrackValueFill" ResourceKey="PrimaryBrush" />
 			<StaticResource x:Key="SliderTrackValueFillDisabled" ResourceKey="SystemControlDisabledChromeDisabledHighBrush" />
@@ -1159,8 +1159,8 @@
 			<StaticResource x:Key="ToggleSwitchKnobBoundsFillFocused" ResourceKey="PrimaryBrush" />
 			<StaticResource x:Key="ToggleSwitchKnobBoundsFillPressed" ResourceKey="PrimaryBrush" />
 			<StaticResource x:Key="ToggleSwitchKnobBoundsFillDisabled" ResourceKey="OnSurfaceDisabledBrush" />
-			<StaticResource x:Key="ToggleSwitchOffIconPresenterForeground" ResourceKey="SurfaceVariantBrush" />
-			<StaticResource x:Key="ToggleSwitchOffIconPresenterForegroundDisabled" ResourceKey="SurfaceVariantBrush" />
+			<StaticResource x:Key="ToggleSwitchOffIconPresenterForeground" ResourceKey="SurfaceContainerHighestBrush" />
+			<StaticResource x:Key="ToggleSwitchOffIconPresenterForegroundDisabled" ResourceKey="SurfaceContainerHighestBrush" />
 			<StaticResource x:Key="ToggleSwitchOnIconPresenterForeground" ResourceKey="OnPrimaryContainerBrush" />
 			<StaticResource x:Key="ToggleSwitchOnIconPresenterForegroundDisabled" ResourceKey="OnSurfaceLowBrush" />
 			<StaticResource x:Key="ToggleSwitchThumb" ResourceKey="SystemControlTransparentBrush" />
@@ -1338,11 +1338,11 @@
 			<StaticResource x:Key="CalendarDatePickerTextForegroundSelected" ResourceKey="OnSurfaceBrush" />
 			<StaticResource x:Key="CalendarDatePickerHeaderForeground" ResourceKey="PrimaryBrush" />
 			<StaticResource x:Key="CalendarDatePickerHeaderForegroundDisabled" ResourceKey="OnSurfaceMediumBrush" />
-			<StaticResource x:Key="CalendarDatePickerBackground" ResourceKey="SurfaceVariantBrush" />
-			<StaticResource x:Key="CalendarDatePickerBackgroundPointerOver" ResourceKey="SurfaceVariantBrush" />
-			<StaticResource x:Key="CalendarDatePickerBackgroundPressed" ResourceKey="SurfaceVariantBrush" />
+			<StaticResource x:Key="CalendarDatePickerBackground" ResourceKey="SurfaceContainerHighestBrush" />
+			<StaticResource x:Key="CalendarDatePickerBackgroundPointerOver" ResourceKey="SurfaceContainerHighestBrush" />
+			<StaticResource x:Key="CalendarDatePickerBackgroundPressed" ResourceKey="SurfaceContainerHighestBrush" />
 			<StaticResource x:Key="CalendarDatePickerBackgroundDisabled" ResourceKey="SystemControlTransparentBrush" />
-			<StaticResource x:Key="CalendarDatePickerBackgroundFocused" ResourceKey="SurfaceVariantBrush" />
+			<StaticResource x:Key="CalendarDatePickerBackgroundFocused" ResourceKey="SurfaceContainerHighestBrush" />
 			<StaticResource x:Key="CalendarDatePickerBorderBrush" ResourceKey="OnSurfaceLowBrush" />
 			<StaticResource x:Key="CalendarDatePickerBorderBrushPointerOver" ResourceKey="OnSurfaceLowBrush" />
 			<StaticResource x:Key="CalendarDatePickerBorderBrushPressed" ResourceKey="OnSurfaceLowBrush" />
@@ -1484,12 +1484,12 @@
 			<StaticResource x:Key="ComboBoxDropDownGlyphForegroundFocusedPressed" ResourceKey="SystemControlTransparentBrush" />
 			<StaticResource x:Key="ComboBoxDropDownForeground" ResourceKey="SystemControlTransparentBrush" />
 			<StaticResource x:Key="ComboBoxDropDownBorderBrush" ResourceKey="SystemControlTransparentBrush" />
-			<StaticResource x:Key="ComboBoxDropDownBackground" ResourceKey="SurfaceBrush" />
-			<StaticResource x:Key="ComboBoxDropDownBackgroundPointerOver" ResourceKey="SurfaceBrush" />
-			<StaticResource x:Key="ComboBoxDropDownBackgroundPointerPressed" ResourceKey="SurfaceBrush" />
-			<StaticResource x:Key="ComboBoxDropDownBackgroundPressed" ResourceKey="SurfaceBrush" />
-			<StaticResource x:Key="ComboBoxDropDownBackgroundFocused" ResourceKey="SurfaceBrush" />
-			<StaticResource x:Key="ComboBoxDropDownBackgroundFocusedPressed" ResourceKey="SurfaceBrush" />
+			<StaticResource x:Key="ComboBoxDropDownBackground" ResourceKey="SurfaceContainerBrush" />
+			<StaticResource x:Key="ComboBoxDropDownBackgroundPointerOver" ResourceKey="SurfaceContainerBrush" />
+			<StaticResource x:Key="ComboBoxDropDownBackgroundPointerPressed" ResourceKey="SurfaceContainerBrush" />
+			<StaticResource x:Key="ComboBoxDropDownBackgroundPressed" ResourceKey="SurfaceContainerBrush" />
+			<StaticResource x:Key="ComboBoxDropDownBackgroundFocused" ResourceKey="SurfaceContainerBrush" />
+			<StaticResource x:Key="ComboBoxDropDownBackgroundFocusedPressed" ResourceKey="SurfaceContainerBrush" />
 			<StaticResource x:Key="ComboBoxEditableDropDownGlyphForeground" ResourceKey="SystemControlTransparentBrush" />
 			<StaticResource x:Key="ComboBoxItemPillFillBrush" ResourceKey="SystemControlTransparentBrush" />
 			<StaticResource x:Key="ComboBoxBackground" ResourceKey="SystemControlTransparentBrush" />
@@ -1545,14 +1545,14 @@
 
 			<!-- DatePicker.xaml lightweight resources -->
 			<StaticResource x:Key="DatePickerFlyoutButtonBackground" ResourceKey="SystemControlTransparentBrush" />
-			<StaticResource x:Key="DatePickerFlyoutPresenterBackground" ResourceKey="SurfaceBrush" />
+			<StaticResource x:Key="DatePickerFlyoutPresenterBackground" ResourceKey="SurfaceContainerHighBrush" />
 			<StaticResource x:Key="DatePickerFlyoutPresenterBorderBrush" ResourceKey="OnSurfaceFocusedBrush" />
 			<StaticResource x:Key="DatePickerFlyoutPresenterSpacerFill" ResourceKey="OnSurfaceFocusedBrush" />
 			<StaticResource x:Key="DatePickerFlyoutPresenterHighlightFill" ResourceKey="PrimarySelectedBrush" />
 			<StaticResource x:Key="DatePickerFlyoutPresenterCornerRadius" ResourceKey="OverlayCornerRadius" />
-			<StaticResource x:Key="DatePickerButtonBackground" ResourceKey="SurfaceVariantBrush" />
-			<StaticResource x:Key="DatePickerButtonBackgroundPointerOver" ResourceKey="SurfaceVariantBrush" />
-			<StaticResource x:Key="DatePickerButtonBackgroundPressed" ResourceKey="SurfaceVariantBrush" />
+			<StaticResource x:Key="DatePickerButtonBackground" ResourceKey="SurfaceContainerHighestBrush" />
+			<StaticResource x:Key="DatePickerButtonBackgroundPointerOver" ResourceKey="SurfaceContainerHighestBrush" />
+			<StaticResource x:Key="DatePickerButtonBackgroundPressed" ResourceKey="SurfaceContainerHighestBrush" />
 			<StaticResource x:Key="DatePickerButtonBackgroundDisabled" ResourceKey="PrimaryFocusedBrush" />
 			<StaticResource x:Key="DatePickerButtonForeground" ResourceKey="PrimaryBrush" />
 			<StaticResource x:Key="DatePickerButtonForegroundPointerOver" ResourceKey="PrimaryBrush" />
@@ -1607,9 +1607,9 @@
 			<StaticResource x:Key="FabSurfaceForegroundPressed" ResourceKey="OnPrimaryContainerBrush" />
 			<StaticResource x:Key="FabSurfaceForegroundPointerOver" ResourceKey="OnPrimaryContainerBrush" />
 			<StaticResource x:Key="FabSurfaceForegroundDisabled" ResourceKey="OnSurfaceDisabledBrush" />
-			<StaticResource x:Key="FabSurfaceBackground" ResourceKey="SurfaceBrush" />
-			<StaticResource x:Key="FabSurfaceBackgroundPressed" ResourceKey="SurfaceBrush" />
-			<StaticResource x:Key="FabSurfaceBackgroundPointerOver" ResourceKey="SurfaceBrush" />
+			<StaticResource x:Key="FabSurfaceBackground" ResourceKey="SurfaceContainerHighBrush" />
+			<StaticResource x:Key="FabSurfaceBackgroundPressed" ResourceKey="SurfaceContainerHighBrush" />
+			<StaticResource x:Key="FabSurfaceBackgroundPointerOver" ResourceKey="SurfaceContainerHighBrush" />
 			<StaticResource x:Key="FabSurfaceBackgroundDisabled" ResourceKey="SystemControlTransparentBrush" />
 			<StaticResource x:Key="FabSurfaceStateOverlayBackground" ResourceKey="SystemControlTransparentBrush" />
 			<StaticResource x:Key="FabSurfaceStateOverlayBackgroundPointerOver" ResourceKey="PrimaryHoverBrush" />
@@ -1741,8 +1741,8 @@
 			<x:String x:Key="SplitViewPaneAnimationCloseDuration">00:00:00.1</x:String>
 			<CornerRadius x:Key="SplitViewPaneRootCornerRadius">0</CornerRadius>
 			<StaticResource x:Key="NavigationViewBackground" ResourceKey="SurfaceBrush" />
-			<StaticResource x:Key="NavigationViewDefaultPaneBackground" ResourceKey="SurfaceVariantBrush" />
-			<StaticResource x:Key="NavigationViewPaneBackground" ResourceKey="SurfaceVariantBrush" />
+			<StaticResource x:Key="NavigationViewDefaultPaneBackground" ResourceKey="SurfaceContainerLowBrush" />
+			<StaticResource x:Key="NavigationViewPaneBackground" ResourceKey="SurfaceContainerLowBrush" />
 			<StaticResource x:Key="NavigationViewTopPaneBackground" ResourceKey="SystemControlTransparentBrush" />
 			<StaticResource x:Key="NavigationViewDefaultPaneBorderBrush" ResourceKey="SurfaceBrush" />
 			<StaticResource x:Key="NavigationViewButtonForeground" ResourceKey="OnSurfaceBrush" />
@@ -1915,7 +1915,7 @@
 
 			<!-- ProgressBar.xaml lightweight resources -->
 			<StaticResource x:Key="ProgressBarForeground" ResourceKey="PrimaryBrush" />
-			<StaticResource x:Key="ProgressBarBackground" ResourceKey="SurfaceVariantBrush" />
+			<StaticResource x:Key="ProgressBarBackground" ResourceKey="SecondaryContainerBrush" />
 			<x:Double x:Key="ProgressBarMinWidth">250</x:Double>
 			<x:Double x:Key="ProgressBarHeight">4</x:Double>
 
@@ -1995,7 +1995,7 @@
 			<Thickness x:Key="SliderFocusVisualMargin">-7,0</Thickness>
 			<StaticResource x:Key="SliderFontFamily" ResourceKey="DefaultFontFamily" />
 			<StaticResource x:Key="SliderFontSize" ResourceKey="LabelMediumFontSize" />
-			<StaticResource x:Key="SliderTrackFill" ResourceKey="SurfaceVariantBrush" />
+			<StaticResource x:Key="SliderTrackFill" ResourceKey="SecondaryContainerBrush" />
 			<StaticResource x:Key="SliderTrackFillDisabled" ResourceKey="OnSurfaceSelectedBrush" />
 			<StaticResource x:Key="SliderTrackValueFill" ResourceKey="PrimaryBrush" />
 			<StaticResource x:Key="SliderTrackValueFillDisabled" ResourceKey="SystemControlDisabledChromeDisabledHighBrush" />
@@ -2237,8 +2237,8 @@
 			<StaticResource x:Key="ToggleSwitchKnobBoundsFillFocused" ResourceKey="PrimaryBrush" />
 			<StaticResource x:Key="ToggleSwitchKnobBoundsFillPressed" ResourceKey="PrimaryBrush" />
 			<StaticResource x:Key="ToggleSwitchKnobBoundsFillDisabled" ResourceKey="OnSurfaceDisabledBrush" />
-			<StaticResource x:Key="ToggleSwitchOffIconPresenterForeground" ResourceKey="SurfaceVariantBrush" />
-			<StaticResource x:Key="ToggleSwitchOffIconPresenterForegroundDisabled" ResourceKey="SurfaceVariantBrush" />
+			<StaticResource x:Key="ToggleSwitchOffIconPresenterForeground" ResourceKey="SurfaceContainerHighestBrush" />
+			<StaticResource x:Key="ToggleSwitchOffIconPresenterForegroundDisabled" ResourceKey="SurfaceContainerHighestBrush" />
 			<StaticResource x:Key="ToggleSwitchOnIconPresenterForeground" ResourceKey="OnPrimaryContainerBrush" />
 			<StaticResource x:Key="ToggleSwitchOnIconPresenterForegroundDisabled" ResourceKey="OnSurfaceLowBrush" />
 			<StaticResource x:Key="ToggleSwitchThumb" ResourceKey="SystemControlTransparentBrush" />
@@ -2340,8 +2340,8 @@
 			<x:String x:Key="SplitViewPaneAnimationCloseDuration">00:00:00.1</x:String>
 			<CornerRadius x:Key="SplitViewPaneRootCornerRadius">0</CornerRadius>
 			<StaticResource x:Key="NavigationViewBackground" ResourceKey="SurfaceBrush" />
-			<StaticResource x:Key="NavigationViewDefaultPaneBackground" ResourceKey="SurfaceVariantBrush" />
-			<StaticResource x:Key="NavigationViewPaneBackground" ResourceKey="SurfaceVariantBrush" />
+			<StaticResource x:Key="NavigationViewDefaultPaneBackground" ResourceKey="SurfaceContainerLowBrush" />
+			<StaticResource x:Key="NavigationViewPaneBackground" ResourceKey="SurfaceContainerLowBrush" />
 			<StaticResource x:Key="NavigationViewTopPaneBackground" ResourceKey="SystemControlTransparentBrush" />
 			<StaticResource x:Key="NavigationViewDefaultPaneBorderBrush" ResourceKey="SurfaceBrush" />
 			<StaticResource x:Key="NavigationViewButtonForeground" ResourceKey="OnSurfaceBrush" />

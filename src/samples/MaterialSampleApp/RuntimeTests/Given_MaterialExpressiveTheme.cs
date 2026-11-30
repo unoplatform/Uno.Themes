@@ -141,6 +141,37 @@ public class Given_MaterialExpressiveTheme
 
 	[TestMethod]
 	[RunsOnUIThread]
+	[DataRow("MaterialContentDialogBackground", "SurfaceContainerHighColor")]
+	[DataRow("DatePickerFlyoutPresenterBackground", "SurfaceContainerHighColor")]
+	[DataRow("FabSurfaceBackground", "SurfaceContainerHighColor")]
+	[DataRow("ComboBoxDropDownBackground", "SurfaceContainerColor")]
+	[DataRow("NavigationViewPaneBackground", "SurfaceContainerLowColor")]
+	[DataRow("CalendarDatePickerBackground", "SurfaceContainerHighestColor")]
+	[DataRow("ProgressBarBackground", "SecondaryContainerColor")]
+	[DataRow("SliderTrackFill", "SecondaryContainerColor")]
+	[DataRow("MaterialContentDialogSmokeLayerBackground", "ScrimColor")]
+	public void When_ExpressiveThemeCreated_Then_SurfacesUseTheirM3ContainerRole(string key, string role)
+	{
+		// The container roles have the same values in v2 and v3, so a container-scoped v3 theme is valid on both CI legs.
+		var container = new Grid();
+		container.Resources.MergedDictionaries.Add(new MaterialExpressiveTheme());
+
+		Assert.IsTrue(container.Resources.TryGetValue(key, out var brush), $"{key} should resolve");
+		Assert.AreEqual((Windows.UI.Color)container.Resources[role], ((SolidColorBrush)brush).Color, $"{key} should use {role}");
+	}
+
+	[TestMethod]
+	[RunsOnUIThread]
+	public void When_ExpressiveThemeCreated_Then_TheDialogScrimIs32Percent()
+	{
+		var theme = new MaterialExpressiveTheme();
+
+		Assert.IsTrue(theme.TryGetValue("MaterialContentDialogSmokeLayerOpacity", out var opacity), "The v3 dialog scrim opacity should resolve");
+		Assert.AreEqual(0.32, (double)opacity, 1e-9);
+	}
+
+	[TestMethod]
+	[RunsOnUIThread]
 	public void When_HeadStarted_Then_AppThemeMatchesSelectedVersion()
 	{
 		// Guards the CI leg that runs this suite on v3: if the version selection stopped reaching the

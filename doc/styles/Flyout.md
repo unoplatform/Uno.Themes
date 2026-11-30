@@ -48,3 +48,7 @@ IsDefaultStyle\*: Styles in this column will be set as the default implicit styl
 | `MaterialFlyoutRightArrowPathStyle`        | `String`     | M0,0L25.194,16 0,32z                                                                                  |
 
 <!-- END GENERATED -->
+
+## Material v3 (preview)
+
+With `MaterialExpressiveTheme`, flyouts, menus and their items use `SurfaceContainerBrush`, and the menu separator uses `OutlineVariantBrush`, as Material 3 menus and dividers.

@@ -206,7 +206,7 @@
 		   TargetType="FlyoutPresenter">
 
 		<Setter Property="Foreground" Value="{ThemeResource OnSurfaceBrush}" />
-		<Setter Property="Background" Value="{ThemeResource SurfaceBrush}" />
+		<Setter Property="Background" Value="{ThemeResource SurfaceContainerBrush}" />
 		<!-- Start: Label Large Typo -->
 		<Setter Property="FontSize" Value="{ThemeResource LabelLargeFontSize}" />
 		<Setter Property="FontWeight" Value="{ThemeResource LabelLargeFontWeight}" />
@@ -225,7 +225,7 @@
 		   TargetType="MenuFlyoutPresenter">
 
 		<Setter Property="Foreground" Value="{ThemeResource OnSurfaceBrush}" />
-		<Setter Property="Background" Value="{ThemeResource SurfaceBrush}" />
+		<Setter Property="Background" Value="{ThemeResource SurfaceContainerBrush}" />
 		<!-- Start: Label Large Typo -->
 		<Setter Property="FontSize" Value="{ThemeResource LabelLargeFontSize}" />
 		<Setter Property="FontWeight" Value="{ThemeResource LabelLargeFontWeight}" />
@@ -242,7 +242,7 @@
 		   TargetType="MenuFlyoutItem">
 
 		<Setter Property="Foreground" Value="{ThemeResource OnSurfaceBrush}" />
-		<Setter Property="Background" Value="{ThemeResource SurfaceBrush}" />
+		<Setter Property="Background" Value="{ThemeResource SurfaceContainerBrush}" />
 		<Setter Property="Height" Value="{StaticResource MaterialFlyoutMenuItemHeight}" />
 		<Setter Property="Padding" Value="0" />
 
@@ -389,7 +389,7 @@
 		   TargetType="ToggleMenuFlyoutItem">
 
 		<Setter Property="Foreground" Value="{ThemeResource OnSurfaceBrush}" />
-		<Setter Property="Background" Value="{ThemeResource SurfaceBrush}" />
+		<Setter Property="Background" Value="{ThemeResource SurfaceContainerBrush}" />
 		<Setter Property="Height" Value="{StaticResource MaterialFlyoutMenuItemHeight}" />
 		<Setter Property="Padding" Value="0" />
 		<Setter Property="Template" Value="{StaticResource ToggleMenuFlyoutItemTemplate}" />
@@ -399,7 +399,7 @@
 	<Style x:Key="MaterialRadioMenuFlyoutItemStyle"
 		   TargetType="muxc:RadioMenuFlyoutItem">
 		<Setter Property="Foreground" Value="{ThemeResource OnSurfaceBrush}" />
-		<Setter Property="Background" Value="{ThemeResource SurfaceBrush}" />
+		<Setter Property="Background" Value="{ThemeResource SurfaceContainerBrush}" />
 		<Setter Property="Height" Value="{StaticResource MaterialFlyoutMenuItemHeight}" />
 		<Setter Property="Padding" Value="0" />
 		<Setter Property="Template" Value="{StaticResource ToggleMenuFlyoutItemTemplate}" />
@@ -410,7 +410,7 @@
 		   TargetType="MenuFlyoutSubItem">
 
 		<Setter Property="Foreground" Value="{ThemeResource OnSurfaceBrush}" />
-		<Setter Property="Background" Value="{ThemeResource SurfaceBrush}" />
+		<Setter Property="Background" Value="{ThemeResource SurfaceContainerBrush}" />
 		<Setter Property="Height" Value="{StaticResource MaterialFlyoutMenuItemHeight}" />
 		<Setter Property="Padding" Value="0" />
 
@@ -538,7 +538,7 @@
 	<!-- Material MenuFlyoutSeparator Style -->
 	<Style x:Key="MaterialMenuFlyoutSeparatorStyle"
 		   TargetType="MenuFlyoutSeparator">
-		<Setter Property="Background" Value="{ThemeResource SurfaceVariantBrush}" />
+		<Setter Property="Background" Value="{ThemeResource OutlineVariantBrush}" />
 		<Setter Property="Padding" Value="0,8" />
 		<Setter Property="Template">
 			<Setter.Value>
