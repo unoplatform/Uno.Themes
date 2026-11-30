@@ -84,3 +84,7 @@ IsDefaultStyle\*: Styles in this column will be set as the default implicit styl
 The Dark theme uses the same values as Light.
 
 <!-- END GENERATED -->
+
+## Material v3 (preview)
+
+With `MaterialExpressiveTheme`, the unselected track uses `SurfaceContainerHighestBrush` (`ToggleSwitchOuterBorderFill`, `ToggleSwitchOffOuterBorderFill`) and the unselected handle `OutlineBrush` (`ToggleSwitchKnobOffFill`), as in Material 3. Sizes are unchanged: a 52 × 32 track and a 16, 24 or 28 px handle.

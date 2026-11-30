@@ -118,3 +118,7 @@ IsDefaultStyle\*: Styles in this column will be set as the default implicit styl
 The Dark theme uses the same values as Light.
 
 <!-- END GENERATED -->
+
+## Material v3 (preview)
+
+With `MaterialExpressiveTheme`, the check and dash of a disabled checked or indeterminate check box use `SurfaceBrush` (`CheckBoxGlyphForegroundCheckedDisabled`, `CheckBoxGlyphForegroundIndeterminateDisabled`), and the disabled box uses Material 3's disabled-content opacity (0.38).
