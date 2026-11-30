@@ -24,7 +24,10 @@ namespace Uno.Themes.Samples.RuntimeTests;
 /// ErrorPresenter and error ring, clearing the errors hides them again, and a control with no errors lays
 /// out exactly as one without validation.
 /// </summary>
-/// <remarks>Relies on FeatureConfiguration.InputValidation being enabled by the App.</remarks>
+/// <remarks>
+/// FeatureConfiguration.InputValidation is off by default and process-wide: each test that validates turns it on
+/// through <see cref="EnableInputValidation"/>, which puts the previous value back once the test is done.
+/// </remarks>
 [TestClass]
 public class Given_InputValidation
 {
@@ -33,6 +36,24 @@ public class Given_InputValidation
 	// Leak guard state lives in fields: locals would keep the tracked control reachable while the GC runs.
 	private ErrorSource? _longLivedSource;
 	private WeakReference<Control>? _removedControl;
+
+	/// <summary>Snapshots FeatureConfiguration.InputValidation.IsEnabled and puts it back on dispose.</summary>
+	private static IDisposable PreserveInputValidationFlag()
+	{
+		var wasEnabled = Uno.UI.FeatureConfiguration.InputValidation.IsEnabled;
+		return new ActionDisposable(() => Uno.UI.FeatureConfiguration.InputValidation.IsEnabled = wasEnabled);
+	}
+
+	/// <summary>
+	/// Turns input validation on until disposed. Uno reads the switch when each binding is set and on every
+	/// validation state change, so it must stay on for as long as the test's controls validate.
+	/// </summary>
+	private static IDisposable EnableInputValidation()
+	{
+		var scope = PreserveInputValidationFlag();
+		Uno.UI.FeatureConfiguration.InputValidation.IsEnabled = true;
+		return scope;
+	}
 
 	private static Grid CreateThemedContainer(ElementTheme theme = ElementTheme.Default)
 	{
@@ -142,6 +163,8 @@ public class Given_InputValidation
 	[DataRow("SimpleComboBoxStyle", InputValidationKind.Inline)]
 	public async Task When_SourceReportsErrors_Then_ErrorStateShowsAndClears(string styleKey, InputValidationKind kind)
 	{
+		using var inputValidation = EnableInputValidation();
+
 		// Arrange
 		var container = CreateThemedContainer();
 		var control = CreateControl(styleKey, container.Resources);
@@ -234,6 +257,8 @@ public class Given_InputValidation
 	[DataRow(true, InputValidationKind.Inline)]
 	public async Task When_AutoSuggestBoxWithHeaderInError_Then_ErrorRingFitsTheField(bool elementHeader, InputValidationKind kind)
 	{
+		using var inputValidation = EnableInputValidation();
+
 		// Arrange: an AutoSuggestBox in error, with a text header or an element header
 		var container = CreateThemedContainer();
 		var control = (AutoSuggestBox)CreateControl("SimpleAutoSuggestBoxStyle", container.Resources);
@@ -268,6 +293,8 @@ public class Given_InputValidation
 	[DataRow("StretchedVertically")]
 	public async Task When_SizedAutoSuggestBoxInCompactError_Then_FieldFitsBesideTheIcon(string sizing)
 	{
+		using var inputValidation = EnableInputValidation();
+
 		// Arrange: an AutoSuggestBox in Compact error, with an explicit Width or stretched in a tall container
 		var container = CreateThemedContainer();
 		var control = (AutoSuggestBox)CreateControl("SimpleAutoSuggestBoxStyle", container.Resources);
@@ -317,6 +344,8 @@ public class Given_InputValidation
 	[RunsOnUIThread]
 	public async Task When_ControlSetsItsOwnErrorTemplate_Then_InlineErrorsUseIt()
 	{
+		using var inputValidation = EnableInputValidation();
+
 		// Arrange: a Simple TextBox whose ErrorTemplate is replaced on the control, as the docs recommend
 		var container = CreateThemedContainer();
 		var control = CreateControl("SimpleOutlinedTextBoxStyle", container.Resources);
@@ -349,6 +378,8 @@ public class Given_InputValidation
 	[DataRow("SimpleComboBoxStyle")]
 	public async Task When_ValidationResourcesOverridden_Then_TemplatesUseThem(string styleKey)
 	{
+		using var inputValidation = EnableInputValidation();
+
 		// Arrange: lightweight overrides above the theme, as an app or page would declare them
 		var container = CreateThemedContainer();
 		container.Resources["SimpleInputValidationErrorIconColumnWidth"] = 40d;
@@ -398,6 +429,8 @@ public class Given_InputValidation
 	[DataRow(InputValidationKind.Inline)]
 	public async Task When_ShownAfterBeingCollapsed_Then_ErrorStateShows(InputValidationKind kind)
 	{
+		using var inputValidation = EnableInputValidation();
+
 		// Arrange: a control already in error, loaded inside a collapsed panel
 		var container = CreateThemedContainer();
 		var control = CreateControl("SimpleOutlinedTextBoxStyle", container.Resources);
@@ -440,6 +473,8 @@ public class Given_InputValidation
 	[DataRow("SimpleComboBoxStyle", InputValidationKind.Inline)]
 	public async Task When_NoErrors_Then_ValidationTakesNoSpaceButTheInlineRow(string styleKey, InputValidationKind kind)
 	{
+		using var inputValidation = EnableInputValidation();
+
 		// Arrange: a clean validated control and an unvalidated one, both with a header
 		var container = CreateThemedContainer();
 		var validated = CreateControl(styleKey, container.Resources);
@@ -479,8 +514,53 @@ public class Given_InputValidation
 	[DataRow("SimpleFilledPasswordBoxStyle")]
 	[DataRow("SimpleAutoSuggestBoxStyle")]
 	[DataRow("SimpleComboBoxStyle")]
+	public async Task When_FeatureDisabled_Then_StylesRenderAsWithoutValidation(string styleKey)
+	{
+		// Arrange: the app never turned input validation on (the default), yet the control opts in and its source
+		// reports errors. The switch must be off while the bindings are set and the templates are applied.
+		using var inputValidation = PreserveInputValidationFlag();
+		Uno.UI.FeatureConfiguration.InputValidation.IsEnabled = false;
+
+		var container = CreateThemedContainer();
+		var validated = CreateControl(styleKey, container.Resources);
+		var plain = CreateControl(styleKey, container.Resources);
+		Validation.SetMode(validated, InputValidationMode.Auto);
+		Validation.SetKind(validated, InputValidationKind.Inline);
+		BindValidatedProperty(validated, new ErrorSource(ErrorMessage));
+
+		var panel = new StackPanel();
+		panel.Children.Add(validated);
+		panel.Children.Add(plain);
+		container.Children.Add(panel);
+
+		UnitTestsUIContentHelper.Content = container;
+		await UnitTestsUIContentHelper.WaitForLoaded(validated);
+		await UnitTestsUIContentHelper.WaitForLoaded(plain);
+		await UnitTestsUIContentHelper.WaitForIdle();
+
+		// Assert: no errors, no validation state, no error parts, and the size of a control without validation
+		Assert.IsFalse(Validation.GetHasErrors(validated), "The source's errors should not reach the control");
+		Assert.IsNull(GetCurrentState(validated, "InputValidationEnabledStates"), "The control should not enter a validation state");
+		Assert.IsNull(GetCurrentState(validated, "InputValidationErrorStates"), "The control should not enter an error state");
+		Assert.IsNull(FindLoadedPart(validated, "ErrorPresenter"), "ErrorPresenter should not load");
+		Assert.AreEqual(Visibility.Collapsed, FindLoadedPart(validated, "ErrorBorderElement")?.Visibility ?? Visibility.Collapsed, "The error ring should not show");
+		Assert.AreEqual(Visibility.Collapsed, FindLoadedPart(validated, "ErrorBackgroundElement")?.Visibility ?? Visibility.Collapsed, "The error tint should not show");
+		Assert.AreEqual(plain.ActualWidth, validated.ActualWidth, 0.5, "The control should be as wide as one without validation: no icon column");
+		Assert.AreEqual(plain.ActualHeight, validated.ActualHeight, 0.5, "The control should be as tall as one without validation: no Inline error row");
+	}
+
+	[TestMethod]
+	[RunsOnUIThread]
+	[DataRow("SimpleOutlinedTextBoxStyle")]
+	[DataRow("SimpleFilledTextBoxStyle")]
+	[DataRow("SimpleOutlinedPasswordBoxStyle")]
+	[DataRow("SimpleFilledPasswordBoxStyle")]
+	[DataRow("SimpleAutoSuggestBoxStyle")]
+	[DataRow("SimpleComboBoxStyle")]
 	public async Task When_InErrorThenFocusedDisabledAndThemeSwitched_Then_ErrorLookStays(string styleKey)
 	{
+		using var inputValidation = EnableInputValidation();
+
 		// Arrange: a control in Compact error, next to a probe that tracks the theme's ErrorBrush
 		var container = CreateThemedContainer(ElementTheme.Light);
 		var control = CreateControl(styleKey, container.Resources);
@@ -537,6 +617,8 @@ public class Given_InputValidation
 	[DataRow("SimpleComboBoxStyle")]
 	public async Task When_FirstErrorAfterThemeSwitch_Then_ErrorPartsLoadInTheCurrentTheme(string styleKey)
 	{
+		using var inputValidation = EnableInputValidation();
+
 		// Arrange: a clean control in Light, next to a probe that tracks the theme's ErrorBrush.
 		// (Not the AutoSuggestBox: its inner TextBox draws the error look from a binding, so it always loads it.)
 		var container = CreateThemedContainer(ElementTheme.Light);
@@ -596,6 +678,8 @@ public class Given_InputValidation
 	[RunsOnUIThread]
 	public async Task When_ModeDisabledThenAuto_Then_ValidationDisablesAndReturns()
 	{
+		using var inputValidation = EnableInputValidation();
+
 		// Arrange: a control in error
 		var container = CreateThemedContainer();
 		var control = CreateControl("SimpleOutlinedTextBoxStyle", container.Resources);
@@ -635,6 +719,8 @@ public class Given_InputValidation
 	[RunsOnUIThread]
 	public async Task When_ControlRemoved_Then_LongLivedSourceDoesNotKeepItAlive()
 	{
+		using var inputValidation = EnableInputValidation();
+
 		// Arrange: a source that outlives the control, as a view model typically does
 		_longLivedSource = new ErrorSource(ErrorMessage);
 		var container = CreateThemedContainer();
