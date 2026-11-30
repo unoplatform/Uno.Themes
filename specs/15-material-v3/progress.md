@@ -23,7 +23,8 @@ Branch: `dev/doti/temp-material-v3` (temporary; it carries working notes like th
 
 ### Uno.Toolkit.UI
 
-- [ ] Needs a Uno.Themes package that contains `MaterialExpressiveTheme` (plan step 9). Next: `Styles/Controls/v3`, `mergedpages.v3.xaml`, `Themes/MaterialExpressiveToolkitStyles.xaml`, `MaterialExpressiveToolkitTheme : MaterialExpressiveTheme`, sample switch, runtime tests on both versions
+- [x] Done on unoplatform/uno.toolkit.ui `dev/doti/temp-material-v3`: `Styles/Controls/v3`, `mergedpages.v3.xaml`, `Themes/MaterialExpressiveToolkitStyles.xaml`, `MaterialExpressiveToolkitTheme : MaterialExpressiveTheme`, sample toggle, runtime tests on both versions (`MaterialV3` CI leg). Details and results in that branch's `specs/material-v3/progress.md`.
+- [ ] That branch only compiles against a Uno.Themes package containing `MaterialExpressiveTheme` (plan step 9). It was validated against this branch packed locally (`9.1.0-local.mv3.1`); its CI stays red until a Uno.Themes dev build with v3 is published and `UnoThemesVersion` is bumped.
 
 ## v3 resource graph (plan step 8)
 
@@ -82,4 +83,4 @@ Machine: Windows 11, .NET SDK 10.0.401, Skia desktop head (Win32). Baseline: `ma
 ## Review
 
 - v3 doubles the shipped Material XAML (Release `mergedpages.v2.xaml` and `mergedpages.v3.xaml` are both ~700 KB). An app only loads the one it merges; `UnoXamlResourcesTrimming` applies to both. Removing v1 (Phase 9) gives back ~435 KB.
-- Toolkit Phase 0 is blocked on a Uno.Themes package containing `MaterialExpressiveTheme`; see the Toolkit checklist.
+- Toolkit Phase 0 is done on its branch but cannot pass CI until a Uno.Themes package with `MaterialExpressiveTheme` is published; see the Toolkit checklist.
