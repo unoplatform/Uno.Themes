@@ -27,7 +27,7 @@ public class Given_AppBarButton
 	private static (Grid Container, AppBarButton Button) CreateThemedButton()
 	{
 		var container = new Grid();
-		container.Resources.MergedDictionaries.Add(new MaterialTheme());
+		container.Resources.MergedDictionaries.Add(MaterialThemeVersion.Create());
 
 		var style = container.Resources[StyleKey] as Style;
 		Assert.IsNotNull(style, $"{StyleKey} should be resolvable from the theme.");

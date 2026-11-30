@@ -40,7 +40,7 @@ public class Given_SemanticResources
 	[RunsOnUIThread]
 	public void When_ThemeWalked_Then_SemanticKeysAreInSemanticResources()
 	{
-		var (semantic, other) = Collect(new MaterialTheme());
+		var (semantic, other) = Collect(MaterialThemeVersion.Create());
 
 		foreach (var key in SemanticKeys)
 		{
@@ -56,7 +56,7 @@ public class Given_SemanticResources
 	{
 		// Guards the regression this marker exists to prevent: an alias block re-added to the merged
 		// bundle would leave the aliases present twice and every other assertion green.
-		var (_, other) = Collect(new MaterialTheme());
+		var (_, other) = Collect(MaterialThemeVersion.Create());
 
 		foreach (var key in AliasOnlyKeys)
 		{
@@ -68,7 +68,7 @@ public class Given_SemanticResources
 	[RunsOnUIThread]
 	public void When_ThemeWalked_Then_NoThemePrefixedKeyIsInSemanticResources()
 	{
-		var (semantic, _) = Collect(new MaterialTheme());
+		var (semantic, _) = Collect(MaterialThemeVersion.Create());
 
 		AssertNoPrefixedKey(semantic);
 	}
@@ -79,7 +79,9 @@ public class Given_SemanticResources
 	{
 		// The generated typeface layer only exists when a family is set; the theme's per-control
 		// *FontFamily aliases it regenerates are theme-prefixed and must stay out of the marker.
-		var (semantic, _) = Collect(new MaterialTheme { DefaultFontFamily = new FontFamily("Inter") });
+		var theme = MaterialThemeVersion.Create();
+		theme.DefaultFontFamily = new FontFamily("Inter");
+		var (semantic, _) = Collect(theme);
 
 		Assert.IsTrue(semantic.Contains("BodyMediumFontFamily"));
 		AssertNoPrefixedKey(semantic);
@@ -89,7 +91,7 @@ public class Given_SemanticResources
 	[RunsOnUIThread]
 	public void When_AliasesMovedToSemanticResources_Then_TheyStillResolve()
 	{
-		var theme = new MaterialTheme();
+		var theme = MaterialThemeVersion.Create();
 
 		Assert.IsTrue(theme.TryGetValue("FilledButtonStyle", out var style), "FilledButtonStyle should resolve through the theme");
 		Assert.IsInstanceOfType(style, typeof(Style));
@@ -101,7 +103,7 @@ public class Given_SemanticResources
 	{
 		// The alias and shared-typography dictionaries are merged at construction, outside the
 		// rebuild lifecycle; a rebuild must neither drop nor duplicate them.
-		var theme = new MaterialTheme();
+		var theme = MaterialThemeVersion.Create();
 		var before = CountSemanticDictionaries(theme);
 
 		typeof(BaseTheme)
@@ -119,7 +121,7 @@ public class Given_SemanticResources
 	public void When_LightweightResourcesWalked_Then_EachControlIsMarked(string appearance)
 	{
 		// These are public, design-system-agnostic customization keys, just like the style aliases.
-		var (semantic, _) = Collect(new MaterialTheme(), appearance);
+		var (semantic, _) = Collect(MaterialThemeVersion.Create(), appearance);
 		string[] keys =
 		{
 			"FilledButtonBackground", "FilledButtonForeground", "FilledButtonBorderBrush",
@@ -156,7 +158,7 @@ public class Given_SemanticResources
 	public async Task When_LightweightBrushesResolve_Then_ButtonStateValuesArePreserved(ElementTheme appearance)
 	{
 		var container = new StackPanel { RequestedTheme = appearance };
-		container.Resources.MergedDictionaries.Add(new MaterialTheme());
+		container.Resources.MergedDictionaries.Add(MaterialThemeVersion.Create());
 		(string State, string Background, string Foreground)[] states =
 		{
 			("", "PrimaryBrush", "OnPrimaryBrush"),
@@ -195,7 +197,7 @@ public class Given_SemanticResources
 	public async Task When_LightweightResourcesOverridden_Then_StyledButtonUsesLocalBrushes(ElementTheme appearance)
 	{
 		var container = new Grid { RequestedTheme = appearance };
-		container.Resources.MergedDictionaries.Add(new MaterialTheme());
+		container.Resources.MergedDictionaries.Add(MaterialThemeVersion.Create());
 		var background = new SolidColorBrush(Colors.DarkOrchid);
 		var foreground = new SolidColorBrush(Colors.Crimson);
 		container.Resources["FilledButtonBackground"] = background;
@@ -222,7 +224,7 @@ public class Given_SemanticResources
 	public async Task When_LightweightScalarResolves_Then_SliderThumbWidthIsPreserved(ElementTheme appearance)
 	{
 		var container = new Grid { RequestedTheme = appearance };
-		container.Resources.MergedDictionaries.Add(new MaterialTheme());
+		container.Resources.MergedDictionaries.Add(MaterialThemeVersion.Create());
 		var probe = (Border)XamlReader.Load("""
 			<Border xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
 			        Height="20"

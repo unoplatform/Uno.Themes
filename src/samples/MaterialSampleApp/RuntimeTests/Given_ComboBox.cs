@@ -152,7 +152,7 @@ public class Given_ComboBox
 	private static (Grid Container, ComboBox ComboBox) CreateThemedComboBox(ElementTheme appearance)
 	{
 		var container = new Grid { RequestedTheme = appearance };
-		container.Resources.MergedDictionaries.Add(new MaterialTheme());
+		container.Resources.MergedDictionaries.Add(MaterialThemeVersion.Create());
 
 		var style = container.Resources[StyleKey] as Style;
 		Assert.IsNotNull(style, $"{StyleKey} should be resolvable from the theme.");

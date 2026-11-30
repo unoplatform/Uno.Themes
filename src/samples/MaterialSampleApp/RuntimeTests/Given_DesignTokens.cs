@@ -24,11 +24,9 @@ public class Given_DesignTokens
 		Density density = Density.Regular,
 		double cornerRadius = 4.0)
 	{
-		var theme = new MaterialTheme
-		{
-			DefaultDensity = density,
-			DefaultCornerRadius = cornerRadius,
-		};
+		var theme = MaterialThemeVersion.Create();
+		theme.DefaultDensity = density;
+		theme.DefaultCornerRadius = cornerRadius;
 		var container = new Grid();
 		container.Resources.MergedDictionaries.Add(theme);
 		return (container, theme);
@@ -245,7 +243,8 @@ public class Given_DesignTokens
 	[RunsOnUIThread]
 	public void When_InvalidDensityEnum_Then_FallsBackToRegular()
 	{
-		var theme = new MaterialTheme { DefaultDensity = (Density)99 };
+		var theme = MaterialThemeVersion.Create();
+		theme.DefaultDensity = (Density)99;
 		var container = new Grid();
 		container.Resources.MergedDictionaries.Add(theme);
 
@@ -584,7 +583,8 @@ public class Given_DesignTokens
 	{
 		foreach (var spacing in new[] { 0.0, double.NaN, 64.0 })
 		{
-			var theme = new MaterialTheme { DefaultSpacing = spacing };
+			var theme = MaterialThemeVersion.Create();
+			theme.DefaultSpacing = spacing;
 			var container = new Grid();
 			container.Resources.MergedDictionaries.Add(theme);
 

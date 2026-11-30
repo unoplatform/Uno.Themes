@@ -28,7 +28,7 @@ public class Given_DefaultPalette
 	[RunsOnUIThread]
 	public void When_NoSeedConfigured_Then_PrimaryColorIsDefaultPalette()
 	{
-		var theme = new MaterialTheme();
+		var theme = MaterialThemeVersion.Create();
 
 		var container = new Grid();
 		container.Resources.MergedDictionaries.Add(theme);
@@ -51,7 +51,7 @@ public class Given_DefaultPalette
 	[RunsOnUIThread]
 	public async Task When_NoSeedConfigured_Then_ButtonUsesDefaultPalette()
 	{
-		var theme = new MaterialTheme();
+		var theme = MaterialThemeVersion.Create();
 
 		var container = new Grid();
 		container.Resources.MergedDictionaries.Add(theme);
@@ -106,10 +106,8 @@ public class Given_DefaultPalette
 		// differ from the default primaries. The exact generated value is
 		// intentionally not pinned so the algorithm can evolve.
 		var seed = Color.FromArgb(0xFF, 0xFF, 0x00, 0x00);
-		var theme = new MaterialTheme
-		{
-			Colors = new ThemeColors { PrimarySeed = seed },
-		};
+		var theme = MaterialThemeVersion.Create();
+		theme.Colors = new ThemeColors { PrimarySeed = seed };
 
 		var container = new Grid();
 		container.Resources.MergedDictionaries.Add(theme);

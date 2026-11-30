@@ -25,7 +25,7 @@ public class Given_Fonts
 	private static Grid CreateThemedContainer()
 	{
 		var container = new Grid();
-		container.Resources.MergedDictionaries.Add(new MaterialTheme());
+		container.Resources.MergedDictionaries.Add(MaterialThemeVersion.Create());
 		return container;
 	}
 

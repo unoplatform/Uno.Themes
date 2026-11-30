@@ -38,7 +38,7 @@ public class Given_ProgressRing
 	public async Task When_Active_Then_ThemeAnimationIsLoaded(bool isIndeterminate, string expectedAsset)
 	{
 		var container = new Grid();
-		container.Resources.MergedDictionaries.Add(new MaterialTheme());
+		container.Resources.MergedDictionaries.Add(MaterialThemeVersion.Create());
 
 		var style = container.Resources[StyleKey] as Style;
 		Assert.IsNotNull(style, $"{StyleKey} should be resolvable from the theme.");
