@@ -67,6 +67,13 @@ The values below are the **defaults**. All of them (except the four `Error*` key
 | `ScrimColor`                   | `#000000`  | `#000000` |
 | `ShadowColor`                  | `#000000`  | `#000000` |
 
+With `MaterialExpressiveTheme` (v3), two defaults move to their Material 3 tones, so the surface containers step away from the page and secondary text clears WCAG AA. A seed generates the same tones:
+
+| Key                     | v3 LightValue | v3 DarkValue |
+|-------------------------|---------------|--------------|
+| `BackgroundColor`       | `#FDF8FD`     | `#141317`    |
+| `OnSurfaceVariantColor` | `#47464F`     | `#C9C5D0`    |
+
 ## Opacities
 
 | Key             | Value | `MaterialExpressiveTheme` (v3) |

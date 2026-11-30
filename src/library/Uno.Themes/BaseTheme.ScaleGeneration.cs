@@ -40,11 +40,17 @@ public abstract partial class BaseTheme
 	internal virtual string[] FontFamilyAliasKeys => Array.Empty<string>();
 
 	/// <summary>
-	/// URI of a color/opacity dictionary layered over the shared palette and under the constructor's
-	/// color override, the seed palette and <see cref="ThemeColors.OverrideDictionary"/>; <c>null</c>
-	/// for none. Reloaded on every rebuild, like the shared palette.
+	/// URIs of color/opacity dictionaries layered, in order, over the shared palette and under the
+	/// constructor's color override, the seed palette and <see cref="ThemeColors.OverrideDictionary"/>.
+	/// Reloaded on every rebuild, like the shared palette.
 	/// </summary>
-	internal virtual string PaletteSource => null;
+	internal virtual string[] PaletteSources => Array.Empty<string>();
+
+	/// <summary>
+	/// Whether a seed generates Material 3's background tones (98 light, 6 dark) rather than the
+	/// legacy 99 / 10, so the surface containers step away from the page background in both themes.
+	/// </summary>
+	internal virtual bool UsesMaterial3BackgroundTones => false;
 
 	/// <summary>
 	/// Generates a <see cref="SemanticResources"/> dictionary carrying the root typeface token and

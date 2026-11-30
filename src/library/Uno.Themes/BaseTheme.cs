@@ -799,9 +799,10 @@ public abstract partial class BaseTheme : ResourceDictionary
 		colors.MergedDictionaries.Add(sharedPalette);
 		colorLayers.Add(sharedPalette);
 
-		// The design system's own palette layer (e.g. Material v3's state-layer opacities). Its own
-		// layer rather than merged into the constructor override, so that override still wins.
-		if (PaletteSource is { } paletteSource)
+		// The design system's own palette layers (e.g. Material v3's background tones and state-layer
+		// opacities). Their own layers rather than merged into the constructor override, so that
+		// override still wins.
+		foreach (var paletteSource in PaletteSources)
 		{
 			var palette = new SemanticResources { Source = new Uri(paletteSource) };
 			colors.MergedDictionaries.Add(palette);
@@ -831,7 +832,7 @@ public abstract partial class BaseTheme : ResourceDictionary
 				: UseHighFidelityColors ? SeedColorMode.Fidelity : SeedColorMode.TonalSpot;
 #pragma warning restore CS0618
 
-			var seedPalette = SeedColorPaletteGenerator.Default.Generate(seed, effectiveSecondary, effectiveTertiary, seedColorMode);
+			var seedPalette = SeedColorPaletteGenerator.Default.Generate(seed, effectiveSecondary, effectiveTertiary, seedColorMode, UsesMaterial3BackgroundTones);
 			colors.SafeMerge(seedPalette);
 			colorLayers.Add(seedPalette);
 		}

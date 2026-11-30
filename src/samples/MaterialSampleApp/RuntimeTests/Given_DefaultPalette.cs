@@ -1,3 +1,4 @@
+using System.Linq;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Media;
@@ -160,6 +161,53 @@ public class Given_DefaultPalette
 		"SurfaceContainerLowestColor", "SurfaceContainerLowColor", "SurfaceContainerColor",
 		"SurfaceContainerHighColor", "SurfaceContainerHighestColor",
 	};
+
+	[TestMethod]
+	[RunsOnUIThread]
+	[DataRow(false)]
+	[DataRow(true)]
+	public void When_ExpressiveTheme_Then_BackgroundSitsBetweenTheLowestAndLowContainers(bool seeded)
+	{
+		// M3 puts the page background at the surface tone (98 / 6), between SurfaceContainerLowest and
+		// SurfaceContainerLow, so every container steps away from the page in both themes.
+		var theme = new MaterialExpressiveTheme();
+		if (seeded)
+		{
+			theme.Colors = new ThemeColors { PrimarySeed = Color.FromArgb(0xFF, 0x00, 0x64, 0x95) };
+		}
+
+		foreach (var (themeKey, direction) in new[] { ("Light", -1), ("Default", 1) })
+		{
+			var ladder = new[] { SurfaceContainerLadder[0], "BackgroundColor" }.Concat(SurfaceContainerLadder.Skip(1)).ToArray();
+			for (int i = 1; i < ladder.Length; i++)
+			{
+				var step = direction * (Tone(theme, themeKey, ladder[i]) - Tone(theme, themeKey, ladder[i - 1]));
+				Assert.IsTrue(step > 0, $"{themeKey}{(seeded ? " (seeded)" : "")}: {ladder[i]} should step further from the page than {ladder[i - 1]}.");
+			}
+		}
+
+		Assert.AreEqual(30, Tone(theme, "Light", "OnSurfaceVariantColor"), 1.0,
+			"Light OnSurfaceVariant is M3's neutral variant 30, which clears WCAG AA for text on Surface.");
+	}
+
+	[TestMethod]
+	[RunsOnUIThread]
+	[DataRow(false)]
+	[DataRow(true)]
+	public void When_MaterialTheme_Then_BackgroundKeepsItsV2Tones(bool seeded)
+	{
+		var theme = new MaterialTheme();
+		if (seeded)
+		{
+			theme.Colors = new ThemeColors { PrimarySeed = Color.FromArgb(0xFF, 0x00, 0x64, 0x95) };
+		}
+
+		Assert.AreEqual(seeded ? 99 : 98.8, Tone(theme, "Light", "BackgroundColor"), 1.0, "v2 light background");
+		Assert.AreEqual(10, Tone(theme, "Default", "BackgroundColor"), 1.0, "v2 dark background");
+	}
+
+	private static double Tone(ResourceDictionary theme, string themeKey, string colorKey)
+		=> HctColor.FromArgb(ToArgb(GetThemeColor(theme, themeKey, colorKey))).Tone;
 
 	private static int ToArgb(Color color) => (color.A << 24) | (color.R << 16) | (color.G << 8) | color.B;
 

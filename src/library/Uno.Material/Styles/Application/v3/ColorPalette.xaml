@@ -1,0 +1,25 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+					xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+	<!--
+		Material v3 palette layer: the roles whose default tone differs from v2. Loaded by
+		MaterialExpressiveTheme over the shared palette (not through the v3 merge), so the semantic
+		brushes pick these values up. Values are the Uno default palette at the Material 3 tones:
+		neutral from OnSurface (#1C1B1F), neutral variant from Primary (#5946D2).
+		A seed regenerates the same roles at the same tones.
+	-->
+
+	<ResourceDictionary.ThemeDictionaries>
+		<ResourceDictionary x:Key="Light">
+			<!-- Neutral 98: the surface tone, so SurfaceContainerLowest..Highest step away from the page. -->
+			<Color x:Key="BackgroundColor">#FDF8FD</Color>
+			<!-- Neutral variant 30: v2's #8A8494 (tone 56) is below WCAG AA for text on Surface. -->
+			<Color x:Key="OnSurfaceVariantColor">#47464F</Color>
+		</ResourceDictionary>
+
+		<ResourceDictionary x:Key="Default">
+			<!-- Neutral 6: v2's tone 10 equals SurfaceContainerLow. -->
+			<Color x:Key="BackgroundColor">#141317</Color>
+		</ResourceDictionary>
+	</ResourceDictionary.ThemeDictionaries>
+</ResourceDictionary>

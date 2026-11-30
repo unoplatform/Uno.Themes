@@ -45,6 +45,16 @@ public class MaterialExpressiveTheme : MaterialTheme
 	/// <inheritdoc />
 	protected override string SemanticStylesSource => MaterialConstants.ResourcePaths.Version3.SemanticStyles;
 
-	/// <summary>Material 3's state-layer and disabled-content opacities, generated from the Material tokens.</summary>
-	internal override string? PaletteSource => MaterialConstants.ResourcePaths.Version3.StateLayers;
+	/// <summary>
+	/// The v3 palette layers: the roles whose default tone differs from v2 (hand-written), then Material
+	/// 3's state-layer and disabled-content opacities (generated from the Material tokens).
+	/// </summary>
+	internal override string[] PaletteSources { get; } =
+	{
+		MaterialConstants.ResourcePaths.Version3.ColorPalette,
+		MaterialConstants.ResourcePaths.Version3.StateLayers,
+	};
+
+	/// <inheritdoc />
+	internal override bool UsesMaterial3BackgroundTones => true;
 }

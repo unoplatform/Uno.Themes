@@ -94,7 +94,8 @@
 		<XamlMergeInput Remove="Styles\Application\Common\Fonts.xaml" />
 		<XamlMergeInput Remove="Styles\Controls\v2\SemanticStyles.xaml" />
 		<XamlMergeInput Remove="Styles\Controls\v3\SemanticStyles.xaml" />
-			<!-- Loaded by MaterialExpressiveTheme as its palette layer, so the semantic brushes resolve these values. -->
+			<!-- Loaded by MaterialExpressiveTheme as palette layers, so the semantic brushes resolve these values. -->
+			<XamlMergeInput Remove="Styles\Application\v3\ColorPalette.xaml" />
 			<XamlMergeInput Remove="Styles\Application\v3\Tokens\StateLayers.xaml" />
 
 		<XamlMergeInput Remove="Styles\Controls\v1\NavigationView\WUX\**" Condition="'$(UseWinUI)'=='true'" />

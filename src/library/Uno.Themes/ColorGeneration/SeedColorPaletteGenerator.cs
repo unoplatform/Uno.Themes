@@ -31,14 +31,15 @@ internal sealed class SeedColorPaletteGenerator
 	// Single-entry cache: stores only the most recent seed → palette result.
 	// Runtime color picking only uses one seed at a time, so this avoids
 	// unbounded growth from dragging a color picker.
-	private (int primary, int? secondary, int? tertiary, SeedColorMode mode) _cacheKey;
+	private (int primary, int? secondary, int? tertiary, SeedColorMode mode, bool material3Background) _cacheKey;
 	private ResourceDictionary _cacheValue;
 
 	internal ResourceDictionary Generate(
 		Color primarySeedColor,
 		Color? secondarySeedColor = null,
 		Color? tertiarySeedColor = null,
-		SeedColorMode mode = SeedColorMode.Fidelity)
+		SeedColorMode mode = SeedColorMode.Fidelity,
+		bool material3Background = false)
 	{
 		// Seeds are treated as fully opaque, matching material-color-utilities. Fidelity mode pins
 		// the seed verbatim, so a translucent seed would otherwise produce translucent Primary and
@@ -57,14 +58,15 @@ internal sealed class SeedColorPaletteGenerator
 			ColorToArgb(primarySeedColor),
 			secondarySeedColor is { } sec ? (int?)ColorToArgb(sec) : null,
 			tertiarySeedColor is { } ter ? (int?)ColorToArgb(ter) : null,
-			mode);
+			mode,
+			material3Background);
 
 		if (_cacheValue is not null && _cacheKey == key)
 		{
 			return _cacheValue;
 		}
 
-		var result = GenerateCore(primarySeedColor, secondarySeedColor, tertiarySeedColor, mode);
+		var result = GenerateCore(primarySeedColor, secondarySeedColor, tertiarySeedColor, mode, material3Background);
 		_cacheKey = key;
 		_cacheValue = result;
 		return result;
@@ -74,7 +76,8 @@ internal sealed class SeedColorPaletteGenerator
 		Color seedColor,
 		Color? secondarySeedColor,
 		Color? tertiarySeedColor,
-		SeedColorMode mode)
+		SeedColorMode mode,
+		bool material3Background)
 	{
 		// An out-of-range value (a consumer cast) degrades to the Fidelity default rather than
 		// throwing — this runs inside property-changed callbacks.
@@ -165,7 +168,16 @@ internal sealed class SeedColorPaletteGenerator
 		SetFixedColors(lightDict, darkDict, "Tertiary", tertiary);
 
 		// Background
-		SetColor(lightDict, darkDict, "BackgroundColor", neutral, 99, 10);
+		// Material 3 puts the page background at the surface tone (98 / 6), so the surface containers
+		// step away from it in both themes; the legacy tones keep v2 and Simple unchanged.
+		if (material3Background)
+		{
+			SetColor(lightDict, darkDict, "BackgroundColor", neutral, 98, 6);
+		}
+		else
+		{
+			SetColor(lightDict, darkDict, "BackgroundColor", neutral, 99, 10);
+		}
 		SetColor(lightDict, darkDict, "OnBackgroundColor", neutral, 10, 90);
 
 		// Surface
