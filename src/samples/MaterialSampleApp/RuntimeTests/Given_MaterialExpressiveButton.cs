@@ -157,6 +157,33 @@ public class Given_MaterialExpressiveButton
 
 	[TestMethod]
 	[RunsOnUIThread]
+	[DataRow("MaterialSmallFabStyle", 40.0, 24.0, 12.0)]
+	[DataRow("MaterialFabStyle", 56.0, 24.0, 16.0)]
+	[DataRow("MaterialMediumFabStyle", 80.0, 28.0, 20.0)]
+	[DataRow("MaterialLargeFabStyle", 96.0, 36.0, 28.0)]
+	public async Task When_FabSizeApplied_Then_ItRendersTheM3Size(string styleKey, double container, double icon, double radius)
+	{
+		var host = new StackPanel { HorizontalAlignment = HorizontalAlignment.Left };
+		host.Resources.MergedDictionaries.Add(new MaterialExpressiveTheme());
+		var fab = new Button { Style = (Style)host.Resources[styleKey] };
+		ControlExtensions.SetIcon(fab, new SymbolIcon(Symbol.Add));
+		host.Children.Add(fab);
+
+		UnitTestsUIContentHelper.Content = host;
+		await UnitTestsUIContentHelper.WaitForLoaded(fab);
+		await UnitTestsUIContentHelper.WaitForIdle();
+
+		// The ElevatedView around the container reserves room for the shadow, so measure the container itself.
+		var root = fab.FindFirstDescendant<Grid>(g => g.Name == "Root");
+		Assert.IsNotNull(root, "The FAB template should have a Root container");
+		Assert.AreEqual(container, root.ActualWidth, 0.5, $"{styleKey} width");
+		Assert.AreEqual(container, root.ActualHeight, 0.5, $"{styleKey} height");
+		Assert.AreEqual(icon, ControlExtensions.GetIconWidth(fab), 1e-9, $"{styleKey} icon size");
+		Assert.AreEqual(new CornerRadius(radius), fab.CornerRadius, $"{styleKey} corner radius");
+	}
+
+	[TestMethod]
+	[RunsOnUIThread]
 	public async Task When_OutlinedButtonIsDisabled_Then_ItKeepsItsOutline()
 	{
 		var button = new Button { Content = "Label", IsEnabled = false, Style = (Style)Application.Current.Resources["OutlinedButtonStyle"] };

@@ -21,21 +21,27 @@
 			<!--#region Tertiary FAB Brushes-->
 			<!--#endregion-->
 
-			<!--#region Default FAB Resources-->
-			<Thickness x:Key="MaterialFabPadding">20</Thickness>
-			<StaticResource x:Key="MaterialFabContentWidthOrHeight" ResourceKey="IconSizeSmall" />
+			<!--#region Default FAB Resources: md.comp.fab, 56px container, 24px icon-->
+			<Thickness x:Key="MaterialFabPadding">16</Thickness>
+			<StaticResource x:Key="MaterialFabContentWidthOrHeight" ResourceKey="IconSizeMedium" />
 			<StaticResource x:Key="MaterialFabCornerRadius" ResourceKey="MaterialShapeFabCornerRadius" />
 			<!--#endregion-->
 
-			<!--#region Small FAB Resources-->
-			<Thickness x:Key="MaterialSmallFabPadding">12</Thickness>
-			<StaticResource x:Key="MaterialSmallFabContentWidthOrHeight" ResourceKey="IconSizeSmall" />
+			<!--#region Small FAB Resources: md.comp.fab.small, 40px container, 24px icon-->
+			<Thickness x:Key="MaterialSmallFabPadding">8</Thickness>
+			<StaticResource x:Key="MaterialSmallFabContentWidthOrHeight" ResourceKey="IconSizeMedium" />
 			<StaticResource x:Key="MaterialSmallFabCornerRadius" ResourceKey="MaterialShapeFabSmallCornerRadius" />
 			<!--#endregion-->
 
-			<!--#region Large FAB Resources-->
-			<Thickness x:Key="MaterialLargeFabPadding">36</Thickness>
-			<StaticResource x:Key="MaterialLargeFabContentWidthOrHeight" ResourceKey="IconSizeMedium" />
+			<!--#region Medium FAB Resources: md.comp.fab.medium, 80px container, 28px icon-->
+			<Thickness x:Key="MaterialMediumFabPadding">26</Thickness>
+			<x:Double x:Key="MaterialMediumFabContentWidthOrHeight">28</x:Double>
+			<StaticResource x:Key="MaterialMediumFabCornerRadius" ResourceKey="MaterialShapeFabMediumCornerRadius" />
+			<!--#endregion-->
+
+			<!--#region Large FAB Resources: md.comp.fab.large, 96px container, 36px icon-->
+			<Thickness x:Key="MaterialLargeFabPadding">30</Thickness>
+			<x:Double x:Key="MaterialLargeFabContentWidthOrHeight">36</x:Double>
 			<StaticResource x:Key="MaterialLargeFabCornerRadius" ResourceKey="MaterialShapeFabLargeCornerRadius" />
 			<!--#endregion-->
 
@@ -55,21 +61,27 @@
 			<!--#region Tertiary FAB Brushes-->
 			<!--#endregion-->
 
-			<!--#region Default FAB Resources-->
-			<Thickness x:Key="MaterialFabPadding">20</Thickness>
-			<StaticResource x:Key="MaterialFabContentWidthOrHeight" ResourceKey="IconSizeSmall" />
+			<!--#region Default FAB Resources: md.comp.fab, 56px container, 24px icon-->
+			<Thickness x:Key="MaterialFabPadding">16</Thickness>
+			<StaticResource x:Key="MaterialFabContentWidthOrHeight" ResourceKey="IconSizeMedium" />
 			<StaticResource x:Key="MaterialFabCornerRadius" ResourceKey="MaterialShapeFabCornerRadius" />
 			<!--#endregion-->
 
-			<!--#region Small FAB Resources-->
-			<Thickness x:Key="MaterialSmallFabPadding">12</Thickness>
-			<StaticResource x:Key="MaterialSmallFabContentWidthOrHeight" ResourceKey="IconSizeSmall" />
+			<!--#region Small FAB Resources: md.comp.fab.small, 40px container, 24px icon-->
+			<Thickness x:Key="MaterialSmallFabPadding">8</Thickness>
+			<StaticResource x:Key="MaterialSmallFabContentWidthOrHeight" ResourceKey="IconSizeMedium" />
 			<StaticResource x:Key="MaterialSmallFabCornerRadius" ResourceKey="MaterialShapeFabSmallCornerRadius" />
 			<!--#endregion-->
 
-			<!--#region Large FAB Resources-->
-			<Thickness x:Key="MaterialLargeFabPadding">36</Thickness>
-			<StaticResource x:Key="MaterialLargeFabContentWidthOrHeight" ResourceKey="IconSizeMedium" />
+			<!--#region Medium FAB Resources: md.comp.fab.medium, 80px container, 28px icon-->
+			<Thickness x:Key="MaterialMediumFabPadding">26</Thickness>
+			<x:Double x:Key="MaterialMediumFabContentWidthOrHeight">28</x:Double>
+			<StaticResource x:Key="MaterialMediumFabCornerRadius" ResourceKey="MaterialShapeFabMediumCornerRadius" />
+			<!--#endregion-->
+
+			<!--#region Large FAB Resources: md.comp.fab.large, 96px container, 36px icon-->
+			<Thickness x:Key="MaterialLargeFabPadding">30</Thickness>
+			<x:Double x:Key="MaterialLargeFabContentWidthOrHeight">36</x:Double>
 			<StaticResource x:Key="MaterialLargeFabCornerRadius" ResourceKey="MaterialShapeFabLargeCornerRadius" />
 			<!--#endregion-->
 
@@ -91,6 +103,8 @@
 		<Setter Property="VerticalContentAlignment" Value="Center" />
 		<Setter Property="CornerRadius" Value="{ThemeResource MaterialFabCornerRadius}" />
 		<Setter Property="Padding" Value="{ThemeResource MaterialFabPadding}" />
+		<!-- Without it the default Button style adds its 1px border, and the FAB grows 2px past its M3 size. -->
+		<Setter Property="BorderThickness" Value="0" />
 
 		<!-- Workaround for WinUI issue: https://github.com/microsoft/microsoft-ui-xaml/issues/6388 -->
 		<Setter Property="ut:ControlExtensions.Icon" Value="{x:Null}" />
@@ -207,6 +221,8 @@
 		<Setter Property="VerticalContentAlignment" Value="Center" />
 		<Setter Property="CornerRadius" Value="{ThemeResource MaterialFabCornerRadius}" />
 		<Setter Property="Padding" Value="{ThemeResource MaterialFabPadding}" />
+		<!-- Without it the default Button style adds its 1px border, and the FAB grows 2px past its M3 size. -->
+		<Setter Property="BorderThickness" Value="0" />
 
 		<!-- Workaround for WinUI issue: https://github.com/microsoft/microsoft-ui-xaml/issues/6388 -->
 		<Setter Property="ut:ControlExtensions.Icon" Value="{x:Null}" />
@@ -323,6 +339,8 @@
 		<Setter Property="VerticalContentAlignment" Value="Center" />
 		<Setter Property="CornerRadius" Value="{ThemeResource MaterialFabCornerRadius}" />
 		<Setter Property="Padding" Value="{ThemeResource MaterialFabPadding}" />
+		<!-- Without it the default Button style adds its 1px border, and the FAB grows 2px past its M3 size. -->
+		<Setter Property="BorderThickness" Value="0" />
 
 		<!-- Workaround for WinUI issue: https://github.com/microsoft/microsoft-ui-xaml/issues/6388 -->
 		<Setter Property="ut:ControlExtensions.Icon" Value="{x:Null}" />
@@ -439,6 +457,8 @@
 		<Setter Property="VerticalContentAlignment" Value="Center" />
 		<Setter Property="CornerRadius" Value="{ThemeResource MaterialFabCornerRadius}" />
 		<Setter Property="Padding" Value="{ThemeResource MaterialFabPadding}" />
+		<!-- Without it the default Button style adds its 1px border, and the FAB grows 2px past its M3 size. -->
+		<Setter Property="BorderThickness" Value="0" />
 
 		<!-- Workaround for WinUI issue: https://github.com/microsoft/microsoft-ui-xaml/issues/6388 -->
 		<Setter Property="ut:ControlExtensions.Icon" Value="{x:Null}" />
@@ -585,6 +605,15 @@
 	<!--#endregion-->
 
 	<!--#region Large Color Variants-->
+	<Style x:Key="MaterialMediumFabStyle"
+		   BasedOn="{StaticResource MaterialFabStyle}"
+		   TargetType="Button">
+		<Setter Property="CornerRadius" Value="{ThemeResource MaterialMediumFabCornerRadius}" />
+		<Setter Property="Padding" Value="{ThemeResource MaterialMediumFabPadding}" />
+		<Setter Property="ut:ControlExtensions.IconHeight" Value="{ThemeResource MaterialMediumFabContentWidthOrHeight}" />
+		<Setter Property="ut:ControlExtensions.IconWidth" Value="{ThemeResource MaterialMediumFabContentWidthOrHeight}" />
+	</Style>
+
 	<Style x:Key="MaterialLargeFabStyle"
 		   BasedOn="{StaticResource MaterialFabStyle}"
 		   TargetType="Button">
@@ -592,6 +621,15 @@
 		<Setter Property="Padding" Value="{ThemeResource MaterialLargeFabPadding}" />
 		<Setter Property="ut:ControlExtensions.IconHeight" Value="{ThemeResource MaterialLargeFabContentWidthOrHeight}" />
 		<Setter Property="ut:ControlExtensions.IconWidth" Value="{ThemeResource MaterialLargeFabContentWidthOrHeight}" />
+	</Style>
+
+	<Style x:Key="MaterialSurfaceMediumFabStyle"
+		   BasedOn="{StaticResource MaterialSurfaceFabStyle}"
+		   TargetType="Button">
+		<Setter Property="CornerRadius" Value="{ThemeResource MaterialMediumFabCornerRadius}" />
+		<Setter Property="Padding" Value="{ThemeResource MaterialMediumFabPadding}" />
+		<Setter Property="ut:ControlExtensions.IconHeight" Value="{ThemeResource MaterialMediumFabContentWidthOrHeight}" />
+		<Setter Property="ut:ControlExtensions.IconWidth" Value="{ThemeResource MaterialMediumFabContentWidthOrHeight}" />
 	</Style>
 
 	<Style x:Key="MaterialSurfaceLargeFabStyle"
@@ -603,6 +641,15 @@
 		<Setter Property="ut:ControlExtensions.IconWidth" Value="{ThemeResource MaterialLargeFabContentWidthOrHeight}" />
 	</Style>
 
+	<Style x:Key="MaterialSecondaryMediumFabStyle"
+		   BasedOn="{StaticResource MaterialSecondaryFabStyle}"
+		   TargetType="Button">
+		<Setter Property="CornerRadius" Value="{ThemeResource MaterialMediumFabCornerRadius}" />
+		<Setter Property="Padding" Value="{ThemeResource MaterialMediumFabPadding}" />
+		<Setter Property="ut:ControlExtensions.IconHeight" Value="{ThemeResource MaterialMediumFabContentWidthOrHeight}" />
+		<Setter Property="ut:ControlExtensions.IconWidth" Value="{ThemeResource MaterialMediumFabContentWidthOrHeight}" />
+	</Style>
+
 	<Style x:Key="MaterialSecondaryLargeFabStyle"
 		   BasedOn="{StaticResource MaterialSecondaryFabStyle}"
 		   TargetType="Button">
@@ -610,6 +657,15 @@
 		<Setter Property="Padding" Value="{ThemeResource MaterialLargeFabPadding}" />
 		<Setter Property="ut:ControlExtensions.IconHeight" Value="{ThemeResource MaterialLargeFabContentWidthOrHeight}" />
 		<Setter Property="ut:ControlExtensions.IconWidth" Value="{ThemeResource MaterialLargeFabContentWidthOrHeight}" />
+	</Style>
+
+	<Style x:Key="MaterialTertiaryMediumFabStyle"
+		   BasedOn="{StaticResource MaterialTertiaryFabStyle}"
+		   TargetType="Button">
+		<Setter Property="CornerRadius" Value="{ThemeResource MaterialMediumFabCornerRadius}" />
+		<Setter Property="Padding" Value="{ThemeResource MaterialMediumFabPadding}" />
+		<Setter Property="ut:ControlExtensions.IconHeight" Value="{ThemeResource MaterialMediumFabContentWidthOrHeight}" />
+		<Setter Property="ut:ControlExtensions.IconWidth" Value="{ThemeResource MaterialMediumFabContentWidthOrHeight}" />
 	</Style>
 
 	<Style x:Key="MaterialTertiaryLargeFabStyle"

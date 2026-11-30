@@ -97,3 +97,7 @@ IsDefaultStyle\*: Styles in this column will be set as the default implicit styl
 The Dark theme uses the same values as Light.
 
 <!-- END GENERATED -->
+
+## Material v3 (preview)
+
+With `MaterialExpressiveTheme`, the FABs follow `md.comp.fab`: a 24px icon in the 40px `MaterialSmallFabStyle` and the 56px `MaterialFabStyle`, a 36px icon in the 96px `MaterialLargeFabStyle`, and no outline. The Medium FAB is new: `MaterialMediumFabStyle`, `MaterialSurfaceMediumFabStyle`, `MaterialSecondaryMediumFabStyle` and `MaterialTertiaryMediumFabStyle`, 80px with a 28px icon and a 20px corner (`MaterialMediumFabPadding`, `MaterialMediumFabContentWidthOrHeight`, `MaterialMediumFabCornerRadius`). The surface FABs use `SurfaceContainerHighBrush`.

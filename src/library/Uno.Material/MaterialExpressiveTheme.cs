@@ -82,5 +82,7 @@ public class MaterialExpressiveTheme : MaterialTheme
 		new("MaterialShapeButtonMediumSquare", 4, 16),
 		new("MaterialShapeButtonLargeSquare", 7, 28),
 		new("MaterialShapeButtonXLargeSquare", 7, 28),
+		// 80px medium FAB (md.comp.fab.medium, 20): 0.3 x the side, like v2's FABs.
+		new("MaterialShapeFabMedium", 5, 24),
 	};
 }
