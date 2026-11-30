@@ -157,3 +157,29 @@ The Dark theme uses the same values as Light.
 
 > [!NOTE]
 > The disabled border of `MaterialOutlinedButtonStyle` (`OutlinedButtonStyle`) is drawn with `OutlinedButtonBackgroundDisabled`, not `OutlinedButtonBorderBrushDisabled`: the template does not read `OutlinedButtonBorderBrushDisabled`, so overriding it has no effect. To change the border color of a disabled outlined button, override `OutlinedButtonBackgroundDisabled`. The disabled state does not change the button's background, so this key affects only the border.
+
+## Material v3 (preview): sizes and shapes
+
+With `MaterialExpressiveTheme`, every button kind (`Elevated`, `Filled`, `FilledTonal`, `Outlined`, `Text`) comes in the five Material 3 Expressive sizes, as `Material{Kind}Button{Size}Style`:
+
+| Size     | Height | Padding | Icon | Icon spacing | Label type role |
+|----------|--------|---------|------|--------------|-----------------|
+| `XSmall` | 32     | 12      | 20   | 4            | Label Large     |
+| `Small`  | 40     | 16      | 20   | 8            | Label Large     |
+| `Medium` | 56     | 24      | 24   | 8            | Title Medium    |
+| `Large`  | 96     | 48      | 32   | 12           | Headline Small  |
+| `XLarge` | 136    | 64      | 40   | 16           | Headline Large  |
+
+`Small` is the default size, so `Material{Kind}ButtonSmallStyle` matches `Material{Kind}ButtonStyle` and follows the density and spacing tokens. The other sizes read `MaterialButton{Size}MinHeight`, `MaterialButton{Size}Padding`, `MaterialButton{Size}IconSize`, `MaterialButton{Size}IconSpacing` and, for outlined buttons, `MaterialOutlinedButton{Size}BorderThickness`.
+
+Buttons are round (a pill) by default. For the square shape, set `CornerRadius` to the size's square radius:
+
+```xml
+<Button Content="Save"
+        Style="{StaticResource MaterialFilledButtonMediumStyle}"
+        CornerRadius="{ThemeResource MaterialShapeButtonMediumSquareCornerRadius}" />
+```
+
+The round and square radii scale with `DefaultCornerRadius` like the rest of the shape scale, capped at the Material values. The space between a button's icon and its label is `ut:ControlExtensions.IconSpacing`, and the icon size is `ut:ControlExtensions.IconWidth` / `IconHeight`.
+
+In v3 the outlined button's disabled border reads `OutlinedButtonBorderBrushDisabled`, and its background reads `OutlinedButtonBackgroundDisabled`.

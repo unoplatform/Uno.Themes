@@ -159,12 +159,15 @@ public class Given_SemanticResources
 	{
 		var container = new StackPanel { RequestedTheme = appearance };
 		container.Resources.MergedDictionaries.Add(MaterialThemeVersion.Create());
+
+		// v3 paints disabled labels with Material 3's disabled-content opacity (the Low brush).
+		var disabledForeground = MaterialThemeVersion.IsExpressive ? "OnSurfaceLowBrush" : "OnSurfaceDisabledBrush";
 		(string State, string Background, string Foreground)[] states =
 		{
 			("", "PrimaryBrush", "OnPrimaryBrush"),
 			("PointerOver", "PrimaryBrush", "OnPrimaryBrush"),
 			("Pressed", "PrimaryBrush", "OnPrimaryBrush"),
-			("Disabled", "OnSurfaceDisabledBrush", "OnSurfaceDisabledBrush"),
+			("Disabled", "OnSurfaceDisabledBrush", disabledForeground),
 		};
 
 		// Resolve through live ThemeResource expressions rather than materializing lazy entries

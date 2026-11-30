@@ -8,11 +8,6 @@
 					mc:Ignorable="d">
 
 
-	<!-- Converters -->
-	<ut:FromNullToValueConverter x:Key="NullToTextButtonMarginConverter"
-								 NotNullValue="0,0,2,0"
-								 NullValue="0" />
-
 	<!-- Variables -->
 
 	<!-- BASE -->
@@ -36,6 +31,9 @@
 
 		<!-- Workaround for WinUI issue: https://github.com/microsoft/microsoft-ui-xaml/issues/6388 -->
 		<Setter Property="ut:ControlExtensions.Icon" Value="{x:Null}" />
+		<Setter Property="ut:ControlExtensions.IconWidth" Value="{ThemeResource ButtonIconSize}" />
+		<Setter Property="ut:ControlExtensions.IconHeight" Value="{ThemeResource ButtonIconSize}" />
+		<Setter Property="ut:ControlExtensions.IconSpacing" Value="{ThemeResource ButtonIconSpacing}" />
 	</Style>
 
 	<!-- ELEVATED -->
@@ -128,21 +126,30 @@
 									<Grid>
 										<Grid.ColumnDefinitions>
 											<ColumnDefinition Width="Auto" />
+											<ColumnDefinition Width="Auto" />
 											<ColumnDefinition Width="*" />
 										</Grid.ColumnDefinitions>
 
-										<ContentPresenter x:Name="IconPresenter"
-														  Content="{Binding Path=(ut:ControlExtensions.Icon), RelativeSource={RelativeSource TemplatedParent}}"
-														  Foreground="{ThemeResource ElevatedButtonIconForeground}"
-														  MinWidth="{ThemeResource ButtonIconMinWidth}"
-														  HorizontalAlignment="{StaticResource ButtonIconHorizontalAlignment}"
-														  VerticalAlignment="{StaticResource ButtonIconVerticalAlignment}"
-														  Visibility="{Binding Path=(ut:ControlExtensions.Icon), RelativeSource={RelativeSource TemplatedParent}, Converter={StaticResource NullToCollapsedConverter}, FallbackValue=Collapsed, TargetNullValue=Collapsed}"
-														  VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}"
-														  HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}" />
+										<Viewbox x:Name="IconViewbox"
+												 Width="{Binding Path=(ut:ControlExtensions.IconWidth), RelativeSource={RelativeSource TemplatedParent}}"
+												 Height="{Binding Path=(ut:ControlExtensions.IconHeight), RelativeSource={RelativeSource TemplatedParent}}"
+												 VerticalAlignment="Center"
+												 Visibility="{Binding Path=(ut:ControlExtensions.Icon), RelativeSource={RelativeSource TemplatedParent}, Converter={StaticResource NullToCollapsedConverter}, FallbackValue=Collapsed, TargetNullValue=Collapsed}">
+											<ContentPresenter x:Name="IconPresenter"
+															  Content="{Binding Path=(ut:ControlExtensions.Icon), RelativeSource={RelativeSource TemplatedParent}}"
+															  Foreground="{ThemeResource ElevatedButtonIconForeground}" />
+										</Viewbox>
+
+										<!-- Icon/content spacing, only when both are present -->
+										<Border Grid.Column="1"
+												Visibility="{Binding Path=Content, RelativeSource={RelativeSource TemplatedParent}, Converter={StaticResource EmptyToCollapsedConverter}, FallbackValue=Collapsed, TargetNullValue=Collapsed}">
+											<Border x:Name="IconSpacer"
+													Width="{Binding Path=(ut:ControlExtensions.IconSpacing), RelativeSource={RelativeSource TemplatedParent}}"
+													Visibility="{Binding Path=(ut:ControlExtensions.Icon), RelativeSource={RelativeSource TemplatedParent}, Converter={StaticResource NullToCollapsedConverter}, FallbackValue=Collapsed, TargetNullValue=Collapsed}" />
+										</Border>
 
 										<ContentPresenter x:Name="ContentPresenter"
-														  Grid.Column="1"
+														  Grid.Column="2"
 														  Margin="{ThemeResource ButtonContentMargin}"
 														  Content="{TemplateBinding Content}"
 														  ContentTemplate="{TemplateBinding ContentTemplate}"
@@ -249,21 +256,30 @@
 									<Grid>
 										<Grid.ColumnDefinitions>
 											<ColumnDefinition Width="Auto" />
+											<ColumnDefinition Width="Auto" />
 											<ColumnDefinition Width="*" />
 										</Grid.ColumnDefinitions>
 
-										<ContentPresenter x:Name="IconPresenter"
-														  Content="{Binding Path=(ut:ControlExtensions.Icon), RelativeSource={RelativeSource TemplatedParent}}"
-														  Foreground="{ThemeResource FilledButtonIconForeground}"
-														  MinWidth="{ThemeResource ButtonIconMinWidth}"
-														  HorizontalAlignment="{StaticResource ButtonIconHorizontalAlignment}"
-														  VerticalAlignment="{StaticResource ButtonIconVerticalAlignment}"
-														  Visibility="{Binding Path=(ut:ControlExtensions.Icon), RelativeSource={RelativeSource TemplatedParent}, Converter={StaticResource NullToCollapsedConverter}, FallbackValue=Collapsed, TargetNullValue=Collapsed}"
-														  VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}"
-														  HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}" />
+										<Viewbox x:Name="IconViewbox"
+												 Width="{Binding Path=(ut:ControlExtensions.IconWidth), RelativeSource={RelativeSource TemplatedParent}}"
+												 Height="{Binding Path=(ut:ControlExtensions.IconHeight), RelativeSource={RelativeSource TemplatedParent}}"
+												 VerticalAlignment="Center"
+												 Visibility="{Binding Path=(ut:ControlExtensions.Icon), RelativeSource={RelativeSource TemplatedParent}, Converter={StaticResource NullToCollapsedConverter}, FallbackValue=Collapsed, TargetNullValue=Collapsed}">
+											<ContentPresenter x:Name="IconPresenter"
+															  Content="{Binding Path=(ut:ControlExtensions.Icon), RelativeSource={RelativeSource TemplatedParent}}"
+															  Foreground="{ThemeResource FilledButtonIconForeground}" />
+										</Viewbox>
+
+										<!-- Icon/content spacing, only when both are present -->
+										<Border Grid.Column="1"
+												Visibility="{Binding Path=Content, RelativeSource={RelativeSource TemplatedParent}, Converter={StaticResource EmptyToCollapsedConverter}, FallbackValue=Collapsed, TargetNullValue=Collapsed}">
+											<Border x:Name="IconSpacer"
+													Width="{Binding Path=(ut:ControlExtensions.IconSpacing), RelativeSource={RelativeSource TemplatedParent}}"
+													Visibility="{Binding Path=(ut:ControlExtensions.Icon), RelativeSource={RelativeSource TemplatedParent}, Converter={StaticResource NullToCollapsedConverter}, FallbackValue=Collapsed, TargetNullValue=Collapsed}" />
+										</Border>
 
 										<ContentPresenter x:Name="ContentPresenter"
-														  Grid.Column="1"
+														  Grid.Column="2"
 														  Margin="{ThemeResource ButtonContentMargin}"
 														  Content="{TemplateBinding Content}"
 														  ContentTemplate="{TemplateBinding ContentTemplate}"
@@ -371,21 +387,30 @@
 									<Grid>
 										<Grid.ColumnDefinitions>
 											<ColumnDefinition Width="Auto" />
+											<ColumnDefinition Width="Auto" />
 											<ColumnDefinition Width="*" />
 										</Grid.ColumnDefinitions>
 
-										<ContentPresenter x:Name="IconPresenter"
-														  Content="{Binding Path=(ut:ControlExtensions.Icon), RelativeSource={RelativeSource TemplatedParent}}"
-														  Foreground="{ThemeResource FilledTonalButtonIconForeground}"
-														  MinWidth="{ThemeResource ButtonIconMinWidth}"
-														  HorizontalAlignment="{StaticResource ButtonIconHorizontalAlignment}"
-														  VerticalAlignment="{StaticResource ButtonIconVerticalAlignment}"
-														  Visibility="{Binding Path=(ut:ControlExtensions.Icon), RelativeSource={RelativeSource TemplatedParent}, Converter={StaticResource NullToCollapsedConverter}, FallbackValue=Collapsed, TargetNullValue=Collapsed}"
-														  VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}"
-														  HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}" />
+										<Viewbox x:Name="IconViewbox"
+												 Width="{Binding Path=(ut:ControlExtensions.IconWidth), RelativeSource={RelativeSource TemplatedParent}}"
+												 Height="{Binding Path=(ut:ControlExtensions.IconHeight), RelativeSource={RelativeSource TemplatedParent}}"
+												 VerticalAlignment="Center"
+												 Visibility="{Binding Path=(ut:ControlExtensions.Icon), RelativeSource={RelativeSource TemplatedParent}, Converter={StaticResource NullToCollapsedConverter}, FallbackValue=Collapsed, TargetNullValue=Collapsed}">
+											<ContentPresenter x:Name="IconPresenter"
+															  Content="{Binding Path=(ut:ControlExtensions.Icon), RelativeSource={RelativeSource TemplatedParent}}"
+															  Foreground="{ThemeResource FilledTonalButtonIconForeground}" />
+										</Viewbox>
+
+										<!-- Icon/content spacing, only when both are present -->
+										<Border Grid.Column="1"
+												Visibility="{Binding Path=Content, RelativeSource={RelativeSource TemplatedParent}, Converter={StaticResource EmptyToCollapsedConverter}, FallbackValue=Collapsed, TargetNullValue=Collapsed}">
+											<Border x:Name="IconSpacer"
+													Width="{Binding Path=(ut:ControlExtensions.IconSpacing), RelativeSource={RelativeSource TemplatedParent}}"
+													Visibility="{Binding Path=(ut:ControlExtensions.Icon), RelativeSource={RelativeSource TemplatedParent}, Converter={StaticResource NullToCollapsedConverter}, FallbackValue=Collapsed, TargetNullValue=Collapsed}" />
+										</Border>
 
 										<ContentPresenter x:Name="ContentPresenter"
-														  Grid.Column="1"
+														  Grid.Column="2"
 														  Margin="{ThemeResource ButtonContentMargin}"
 														  Content="{TemplateBinding Content}"
 														  ContentTemplate="{TemplateBinding ContentTemplate}"
@@ -451,7 +476,8 @@
 								</VisualState>
 								<VisualState x:Name="Disabled">
 									<VisualState.Setters>
-										<Setter Target="Root.BorderBrush" Value="{ThemeResource OutlinedButtonBackgroundDisabled}" />
+										<Setter Target="Root.Background" Value="{ThemeResource OutlinedButtonBackgroundDisabled}" />
+										<Setter Target="Root.BorderBrush" Value="{ThemeResource OutlinedButtonBorderBrushDisabled}" />
 										<Setter Target="IconPresenter.Foreground" Value="{ThemeResource OutlinedButtonIconForegroundDisabled}" />
 										<Setter Target="ContentPresenter.Foreground" Value="{ThemeResource OutlinedButtonForegroundDisabled}" />
 									</VisualState.Setters>
@@ -487,21 +513,30 @@
 								<Grid>
 									<Grid.ColumnDefinitions>
 										<ColumnDefinition Width="Auto" />
+										<ColumnDefinition Width="Auto" />
 										<ColumnDefinition Width="*" />
 									</Grid.ColumnDefinitions>
 
-									<ContentPresenter x:Name="IconPresenter"
-													  Content="{Binding Path=(ut:ControlExtensions.Icon), RelativeSource={RelativeSource TemplatedParent}}"
-													  Foreground="{ThemeResource OutlinedButtonIconForeground}"
-													  MinWidth="{ThemeResource ButtonIconMinWidth}"
-													  HorizontalAlignment="{StaticResource ButtonIconHorizontalAlignment}"
-													  VerticalAlignment="{StaticResource ButtonIconVerticalAlignment}"
-													  Visibility="{Binding Path=(ut:ControlExtensions.Icon), RelativeSource={RelativeSource TemplatedParent}, Converter={StaticResource NullToCollapsedConverter}, FallbackValue=Collapsed, TargetNullValue=Collapsed}"
-													  VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}"
-													  HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}" />
+									<Viewbox x:Name="IconViewbox"
+											 Width="{Binding Path=(ut:ControlExtensions.IconWidth), RelativeSource={RelativeSource TemplatedParent}}"
+											 Height="{Binding Path=(ut:ControlExtensions.IconHeight), RelativeSource={RelativeSource TemplatedParent}}"
+											 VerticalAlignment="Center"
+											 Visibility="{Binding Path=(ut:ControlExtensions.Icon), RelativeSource={RelativeSource TemplatedParent}, Converter={StaticResource NullToCollapsedConverter}, FallbackValue=Collapsed, TargetNullValue=Collapsed}">
+										<ContentPresenter x:Name="IconPresenter"
+														  Content="{Binding Path=(ut:ControlExtensions.Icon), RelativeSource={RelativeSource TemplatedParent}}"
+														  Foreground="{ThemeResource OutlinedButtonIconForeground}" />
+									</Viewbox>
+
+									<!-- Icon/content spacing, only when both are present -->
+									<Border Grid.Column="1"
+											Visibility="{Binding Path=Content, RelativeSource={RelativeSource TemplatedParent}, Converter={StaticResource EmptyToCollapsedConverter}, FallbackValue=Collapsed, TargetNullValue=Collapsed}">
+										<Border x:Name="IconSpacer"
+												Width="{Binding Path=(ut:ControlExtensions.IconSpacing), RelativeSource={RelativeSource TemplatedParent}}"
+												Visibility="{Binding Path=(ut:ControlExtensions.Icon), RelativeSource={RelativeSource TemplatedParent}, Converter={StaticResource NullToCollapsedConverter}, FallbackValue=Collapsed, TargetNullValue=Collapsed}" />
+									</Border>
 
 									<ContentPresenter x:Name="ContentPresenter"
-													  Grid.Column="1"
+													  Grid.Column="2"
 													  Margin="{ThemeResource ButtonContentMargin}"
 													  Content="{TemplateBinding Content}"
 													  ContentTemplate="{TemplateBinding ContentTemplate}"
@@ -600,23 +635,31 @@
 								<Grid>
 									<Grid.ColumnDefinitions>
 										<ColumnDefinition Width="Auto" />
+										<ColumnDefinition Width="Auto" />
 										<ColumnDefinition Width="*" />
 									</Grid.ColumnDefinitions>
 
-									<ContentPresenter x:Name="IconPresenter"
-													  Content="{Binding Path=(ut:ControlExtensions.Icon), RelativeSource={RelativeSource TemplatedParent}}"
-													  Foreground="{ThemeResource TextButtonIconForeground}"
-													  Margin="{ThemeResource TextButtonIconMargin}"
-													  MinWidth="{ThemeResource ButtonIconMinWidth}"
-													  HorizontalAlignment="{StaticResource ButtonIconHorizontalAlignment}"
-													  VerticalAlignment="{StaticResource ButtonIconVerticalAlignment}"
-													  Visibility="{Binding Path=(ut:ControlExtensions.Icon), RelativeSource={RelativeSource TemplatedParent}, Converter={StaticResource NullToCollapsedConverter}, FallbackValue=Collapsed, TargetNullValue=Collapsed}"
-													  VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}"
-													  HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}" />
+									<Viewbox x:Name="IconViewbox"
+											 Width="{Binding Path=(ut:ControlExtensions.IconWidth), RelativeSource={RelativeSource TemplatedParent}}"
+											 Height="{Binding Path=(ut:ControlExtensions.IconHeight), RelativeSource={RelativeSource TemplatedParent}}"
+											 VerticalAlignment="Center"
+											 Visibility="{Binding Path=(ut:ControlExtensions.Icon), RelativeSource={RelativeSource TemplatedParent}, Converter={StaticResource NullToCollapsedConverter}, FallbackValue=Collapsed, TargetNullValue=Collapsed}">
+										<ContentPresenter x:Name="IconPresenter"
+														  Content="{Binding Path=(ut:ControlExtensions.Icon), RelativeSource={RelativeSource TemplatedParent}}"
+														  Foreground="{ThemeResource TextButtonIconForeground}" />
+									</Viewbox>
+
+									<!-- Icon/content spacing, only when both are present -->
+									<Border Grid.Column="1"
+											Visibility="{Binding Path=Content, RelativeSource={RelativeSource TemplatedParent}, Converter={StaticResource EmptyToCollapsedConverter}, FallbackValue=Collapsed, TargetNullValue=Collapsed}">
+										<Border x:Name="IconSpacer"
+												Width="{Binding Path=(ut:ControlExtensions.IconSpacing), RelativeSource={RelativeSource TemplatedParent}}"
+												Visibility="{Binding Path=(ut:ControlExtensions.Icon), RelativeSource={RelativeSource TemplatedParent}, Converter={StaticResource NullToCollapsedConverter}, FallbackValue=Collapsed, TargetNullValue=Collapsed}" />
+									</Border>
 
 									<ContentPresenter x:Name="ContentPresenter"
-													  Grid.Column="1"
-													  Margin="{Binding Path=(ut:ControlExtensions.Icon), RelativeSource={RelativeSource TemplatedParent}, Converter={StaticResource NullToTextButtonMarginConverter}, FallbackValue=0, TargetNullValue=0}"
+													  Grid.Column="2"
+													  Margin="{ThemeResource ButtonContentMargin}"
 													  Content="{TemplateBinding Content}"
 													  ContentTemplate="{TemplateBinding ContentTemplate}"
 													  ContentTransitions="{TemplateBinding ContentTransitions}"
@@ -633,6 +676,315 @@
 				</ControlTemplate>
 			</Setter.Value>
 		</Setter>
+	</Style>
+
+	<!--
+		SIZES (Material 3 Expressive): XSmall, Small (the default), Medium, Large and XLarge.
+		Round by default; for the square shape set CornerRadius to {ThemeResource MaterialShapeButton{Size}SquareCornerRadius}.
+	-->
+
+	<Style x:Key="MaterialElevatedButtonXSmallStyle"
+		   BasedOn="{StaticResource MaterialElevatedButtonStyle}"
+		   TargetType="Button">
+		<Setter Property="MinHeight" Value="{ThemeResource MaterialButtonXSmallMinHeight}" />
+		<Setter Property="Padding" Value="{ThemeResource MaterialButtonXSmallPadding}" />
+		<Setter Property="CornerRadius" Value="{ThemeResource MaterialShapeButtonXSmallCornerRadius}" />
+		<Setter Property="ut:ControlExtensions.IconWidth" Value="{ThemeResource MaterialButtonXSmallIconSize}" />
+		<Setter Property="ut:ControlExtensions.IconHeight" Value="{ThemeResource MaterialButtonXSmallIconSize}" />
+		<Setter Property="ut:ControlExtensions.IconSpacing" Value="{ThemeResource MaterialButtonXSmallIconSpacing}" />
+	</Style>
+
+	<Style x:Key="MaterialElevatedButtonSmallStyle"
+		   BasedOn="{StaticResource MaterialElevatedButtonStyle}"
+		   TargetType="Button" />
+
+	<Style x:Key="MaterialElevatedButtonMediumStyle"
+		   BasedOn="{StaticResource MaterialElevatedButtonStyle}"
+		   TargetType="Button">
+		<Setter Property="FontFamily" Value="{ThemeResource TitleMediumFontFamily}" />
+		<Setter Property="FontWeight" Value="{ThemeResource TitleMediumFontWeight}" />
+		<Setter Property="FontSize" Value="{ThemeResource TitleMediumFontSize}" />
+		<Setter Property="CharacterSpacing" Value="0" />
+		<Setter Property="MinHeight" Value="{ThemeResource MaterialButtonMediumMinHeight}" />
+		<Setter Property="Padding" Value="{ThemeResource MaterialButtonMediumPadding}" />
+		<Setter Property="CornerRadius" Value="{ThemeResource MaterialShapeButtonMediumCornerRadius}" />
+		<Setter Property="ut:ControlExtensions.IconWidth" Value="{ThemeResource MaterialButtonMediumIconSize}" />
+		<Setter Property="ut:ControlExtensions.IconHeight" Value="{ThemeResource MaterialButtonMediumIconSize}" />
+		<Setter Property="ut:ControlExtensions.IconSpacing" Value="{ThemeResource MaterialButtonMediumIconSpacing}" />
+	</Style>
+
+	<Style x:Key="MaterialElevatedButtonLargeStyle"
+		   BasedOn="{StaticResource MaterialElevatedButtonStyle}"
+		   TargetType="Button">
+		<Setter Property="FontFamily" Value="{ThemeResource HeadlineSmallFontFamily}" />
+		<Setter Property="FontWeight" Value="{ThemeResource HeadlineSmallFontWeight}" />
+		<Setter Property="FontSize" Value="{ThemeResource HeadlineSmallFontSize}" />
+		<Setter Property="CharacterSpacing" Value="0" />
+		<Setter Property="MinHeight" Value="{ThemeResource MaterialButtonLargeMinHeight}" />
+		<Setter Property="Padding" Value="{ThemeResource MaterialButtonLargePadding}" />
+		<Setter Property="CornerRadius" Value="{ThemeResource MaterialShapeButtonLargeCornerRadius}" />
+		<Setter Property="ut:ControlExtensions.IconWidth" Value="{ThemeResource MaterialButtonLargeIconSize}" />
+		<Setter Property="ut:ControlExtensions.IconHeight" Value="{ThemeResource MaterialButtonLargeIconSize}" />
+		<Setter Property="ut:ControlExtensions.IconSpacing" Value="{ThemeResource MaterialButtonLargeIconSpacing}" />
+	</Style>
+
+	<Style x:Key="MaterialElevatedButtonXLargeStyle"
+		   BasedOn="{StaticResource MaterialElevatedButtonStyle}"
+		   TargetType="Button">
+		<Setter Property="FontFamily" Value="{ThemeResource HeadlineLargeFontFamily}" />
+		<Setter Property="FontWeight" Value="{ThemeResource HeadlineLargeFontWeight}" />
+		<Setter Property="FontSize" Value="{ThemeResource HeadlineLargeFontSize}" />
+		<Setter Property="CharacterSpacing" Value="0" />
+		<Setter Property="MinHeight" Value="{ThemeResource MaterialButtonXLargeMinHeight}" />
+		<Setter Property="Padding" Value="{ThemeResource MaterialButtonXLargePadding}" />
+		<Setter Property="CornerRadius" Value="{ThemeResource MaterialShapeButtonXLargeCornerRadius}" />
+		<Setter Property="ut:ControlExtensions.IconWidth" Value="{ThemeResource MaterialButtonXLargeIconSize}" />
+		<Setter Property="ut:ControlExtensions.IconHeight" Value="{ThemeResource MaterialButtonXLargeIconSize}" />
+		<Setter Property="ut:ControlExtensions.IconSpacing" Value="{ThemeResource MaterialButtonXLargeIconSpacing}" />
+	</Style>
+
+	<Style x:Key="MaterialFilledButtonXSmallStyle"
+		   BasedOn="{StaticResource MaterialFilledButtonStyle}"
+		   TargetType="Button">
+		<Setter Property="MinHeight" Value="{ThemeResource MaterialButtonXSmallMinHeight}" />
+		<Setter Property="Padding" Value="{ThemeResource MaterialButtonXSmallPadding}" />
+		<Setter Property="CornerRadius" Value="{ThemeResource MaterialShapeButtonXSmallCornerRadius}" />
+		<Setter Property="ut:ControlExtensions.IconWidth" Value="{ThemeResource MaterialButtonXSmallIconSize}" />
+		<Setter Property="ut:ControlExtensions.IconHeight" Value="{ThemeResource MaterialButtonXSmallIconSize}" />
+		<Setter Property="ut:ControlExtensions.IconSpacing" Value="{ThemeResource MaterialButtonXSmallIconSpacing}" />
+	</Style>
+
+	<Style x:Key="MaterialFilledButtonSmallStyle"
+		   BasedOn="{StaticResource MaterialFilledButtonStyle}"
+		   TargetType="Button" />
+
+	<Style x:Key="MaterialFilledButtonMediumStyle"
+		   BasedOn="{StaticResource MaterialFilledButtonStyle}"
+		   TargetType="Button">
+		<Setter Property="FontFamily" Value="{ThemeResource TitleMediumFontFamily}" />
+		<Setter Property="FontWeight" Value="{ThemeResource TitleMediumFontWeight}" />
+		<Setter Property="FontSize" Value="{ThemeResource TitleMediumFontSize}" />
+		<Setter Property="CharacterSpacing" Value="0" />
+		<Setter Property="MinHeight" Value="{ThemeResource MaterialButtonMediumMinHeight}" />
+		<Setter Property="Padding" Value="{ThemeResource MaterialButtonMediumPadding}" />
+		<Setter Property="CornerRadius" Value="{ThemeResource MaterialShapeButtonMediumCornerRadius}" />
+		<Setter Property="ut:ControlExtensions.IconWidth" Value="{ThemeResource MaterialButtonMediumIconSize}" />
+		<Setter Property="ut:ControlExtensions.IconHeight" Value="{ThemeResource MaterialButtonMediumIconSize}" />
+		<Setter Property="ut:ControlExtensions.IconSpacing" Value="{ThemeResource MaterialButtonMediumIconSpacing}" />
+	</Style>
+
+	<Style x:Key="MaterialFilledButtonLargeStyle"
+		   BasedOn="{StaticResource MaterialFilledButtonStyle}"
+		   TargetType="Button">
+		<Setter Property="FontFamily" Value="{ThemeResource HeadlineSmallFontFamily}" />
+		<Setter Property="FontWeight" Value="{ThemeResource HeadlineSmallFontWeight}" />
+		<Setter Property="FontSize" Value="{ThemeResource HeadlineSmallFontSize}" />
+		<Setter Property="CharacterSpacing" Value="0" />
+		<Setter Property="MinHeight" Value="{ThemeResource MaterialButtonLargeMinHeight}" />
+		<Setter Property="Padding" Value="{ThemeResource MaterialButtonLargePadding}" />
+		<Setter Property="CornerRadius" Value="{ThemeResource MaterialShapeButtonLargeCornerRadius}" />
+		<Setter Property="ut:ControlExtensions.IconWidth" Value="{ThemeResource MaterialButtonLargeIconSize}" />
+		<Setter Property="ut:ControlExtensions.IconHeight" Value="{ThemeResource MaterialButtonLargeIconSize}" />
+		<Setter Property="ut:ControlExtensions.IconSpacing" Value="{ThemeResource MaterialButtonLargeIconSpacing}" />
+	</Style>
+
+	<Style x:Key="MaterialFilledButtonXLargeStyle"
+		   BasedOn="{StaticResource MaterialFilledButtonStyle}"
+		   TargetType="Button">
+		<Setter Property="FontFamily" Value="{ThemeResource HeadlineLargeFontFamily}" />
+		<Setter Property="FontWeight" Value="{ThemeResource HeadlineLargeFontWeight}" />
+		<Setter Property="FontSize" Value="{ThemeResource HeadlineLargeFontSize}" />
+		<Setter Property="CharacterSpacing" Value="0" />
+		<Setter Property="MinHeight" Value="{ThemeResource MaterialButtonXLargeMinHeight}" />
+		<Setter Property="Padding" Value="{ThemeResource MaterialButtonXLargePadding}" />
+		<Setter Property="CornerRadius" Value="{ThemeResource MaterialShapeButtonXLargeCornerRadius}" />
+		<Setter Property="ut:ControlExtensions.IconWidth" Value="{ThemeResource MaterialButtonXLargeIconSize}" />
+		<Setter Property="ut:ControlExtensions.IconHeight" Value="{ThemeResource MaterialButtonXLargeIconSize}" />
+		<Setter Property="ut:ControlExtensions.IconSpacing" Value="{ThemeResource MaterialButtonXLargeIconSpacing}" />
+	</Style>
+
+	<Style x:Key="MaterialFilledTonalButtonXSmallStyle"
+		   BasedOn="{StaticResource MaterialFilledTonalButtonStyle}"
+		   TargetType="Button">
+		<Setter Property="MinHeight" Value="{ThemeResource MaterialButtonXSmallMinHeight}" />
+		<Setter Property="Padding" Value="{ThemeResource MaterialButtonXSmallPadding}" />
+		<Setter Property="CornerRadius" Value="{ThemeResource MaterialShapeButtonXSmallCornerRadius}" />
+		<Setter Property="ut:ControlExtensions.IconWidth" Value="{ThemeResource MaterialButtonXSmallIconSize}" />
+		<Setter Property="ut:ControlExtensions.IconHeight" Value="{ThemeResource MaterialButtonXSmallIconSize}" />
+		<Setter Property="ut:ControlExtensions.IconSpacing" Value="{ThemeResource MaterialButtonXSmallIconSpacing}" />
+	</Style>
+
+	<Style x:Key="MaterialFilledTonalButtonSmallStyle"
+		   BasedOn="{StaticResource MaterialFilledTonalButtonStyle}"
+		   TargetType="Button" />
+
+	<Style x:Key="MaterialFilledTonalButtonMediumStyle"
+		   BasedOn="{StaticResource MaterialFilledTonalButtonStyle}"
+		   TargetType="Button">
+		<Setter Property="FontFamily" Value="{ThemeResource TitleMediumFontFamily}" />
+		<Setter Property="FontWeight" Value="{ThemeResource TitleMediumFontWeight}" />
+		<Setter Property="FontSize" Value="{ThemeResource TitleMediumFontSize}" />
+		<Setter Property="CharacterSpacing" Value="0" />
+		<Setter Property="MinHeight" Value="{ThemeResource MaterialButtonMediumMinHeight}" />
+		<Setter Property="Padding" Value="{ThemeResource MaterialButtonMediumPadding}" />
+		<Setter Property="CornerRadius" Value="{ThemeResource MaterialShapeButtonMediumCornerRadius}" />
+		<Setter Property="ut:ControlExtensions.IconWidth" Value="{ThemeResource MaterialButtonMediumIconSize}" />
+		<Setter Property="ut:ControlExtensions.IconHeight" Value="{ThemeResource MaterialButtonMediumIconSize}" />
+		<Setter Property="ut:ControlExtensions.IconSpacing" Value="{ThemeResource MaterialButtonMediumIconSpacing}" />
+	</Style>
+
+	<Style x:Key="MaterialFilledTonalButtonLargeStyle"
+		   BasedOn="{StaticResource MaterialFilledTonalButtonStyle}"
+		   TargetType="Button">
+		<Setter Property="FontFamily" Value="{ThemeResource HeadlineSmallFontFamily}" />
+		<Setter Property="FontWeight" Value="{ThemeResource HeadlineSmallFontWeight}" />
+		<Setter Property="FontSize" Value="{ThemeResource HeadlineSmallFontSize}" />
+		<Setter Property="CharacterSpacing" Value="0" />
+		<Setter Property="MinHeight" Value="{ThemeResource MaterialButtonLargeMinHeight}" />
+		<Setter Property="Padding" Value="{ThemeResource MaterialButtonLargePadding}" />
+		<Setter Property="CornerRadius" Value="{ThemeResource MaterialShapeButtonLargeCornerRadius}" />
+		<Setter Property="ut:ControlExtensions.IconWidth" Value="{ThemeResource MaterialButtonLargeIconSize}" />
+		<Setter Property="ut:ControlExtensions.IconHeight" Value="{ThemeResource MaterialButtonLargeIconSize}" />
+		<Setter Property="ut:ControlExtensions.IconSpacing" Value="{ThemeResource MaterialButtonLargeIconSpacing}" />
+	</Style>
+
+	<Style x:Key="MaterialFilledTonalButtonXLargeStyle"
+		   BasedOn="{StaticResource MaterialFilledTonalButtonStyle}"
+		   TargetType="Button">
+		<Setter Property="FontFamily" Value="{ThemeResource HeadlineLargeFontFamily}" />
+		<Setter Property="FontWeight" Value="{ThemeResource HeadlineLargeFontWeight}" />
+		<Setter Property="FontSize" Value="{ThemeResource HeadlineLargeFontSize}" />
+		<Setter Property="CharacterSpacing" Value="0" />
+		<Setter Property="MinHeight" Value="{ThemeResource MaterialButtonXLargeMinHeight}" />
+		<Setter Property="Padding" Value="{ThemeResource MaterialButtonXLargePadding}" />
+		<Setter Property="CornerRadius" Value="{ThemeResource MaterialShapeButtonXLargeCornerRadius}" />
+		<Setter Property="ut:ControlExtensions.IconWidth" Value="{ThemeResource MaterialButtonXLargeIconSize}" />
+		<Setter Property="ut:ControlExtensions.IconHeight" Value="{ThemeResource MaterialButtonXLargeIconSize}" />
+		<Setter Property="ut:ControlExtensions.IconSpacing" Value="{ThemeResource MaterialButtonXLargeIconSpacing}" />
+	</Style>
+
+	<Style x:Key="MaterialOutlinedButtonXSmallStyle"
+		   BasedOn="{StaticResource MaterialOutlinedButtonStyle}"
+		   TargetType="Button">
+		<Setter Property="MinHeight" Value="{ThemeResource MaterialButtonXSmallMinHeight}" />
+		<Setter Property="Padding" Value="{ThemeResource MaterialButtonXSmallPadding}" />
+		<Setter Property="CornerRadius" Value="{ThemeResource MaterialShapeButtonXSmallCornerRadius}" />
+		<Setter Property="BorderThickness" Value="{ThemeResource MaterialOutlinedButtonXSmallBorderThickness}" />
+		<Setter Property="ut:ControlExtensions.IconWidth" Value="{ThemeResource MaterialButtonXSmallIconSize}" />
+		<Setter Property="ut:ControlExtensions.IconHeight" Value="{ThemeResource MaterialButtonXSmallIconSize}" />
+		<Setter Property="ut:ControlExtensions.IconSpacing" Value="{ThemeResource MaterialButtonXSmallIconSpacing}" />
+	</Style>
+
+	<Style x:Key="MaterialOutlinedButtonSmallStyle"
+		   BasedOn="{StaticResource MaterialOutlinedButtonStyle}"
+		   TargetType="Button" />
+
+	<Style x:Key="MaterialOutlinedButtonMediumStyle"
+		   BasedOn="{StaticResource MaterialOutlinedButtonStyle}"
+		   TargetType="Button">
+		<Setter Property="FontFamily" Value="{ThemeResource TitleMediumFontFamily}" />
+		<Setter Property="FontWeight" Value="{ThemeResource TitleMediumFontWeight}" />
+		<Setter Property="FontSize" Value="{ThemeResource TitleMediumFontSize}" />
+		<Setter Property="CharacterSpacing" Value="0" />
+		<Setter Property="MinHeight" Value="{ThemeResource MaterialButtonMediumMinHeight}" />
+		<Setter Property="Padding" Value="{ThemeResource MaterialButtonMediumPadding}" />
+		<Setter Property="CornerRadius" Value="{ThemeResource MaterialShapeButtonMediumCornerRadius}" />
+		<Setter Property="BorderThickness" Value="{ThemeResource MaterialOutlinedButtonMediumBorderThickness}" />
+		<Setter Property="ut:ControlExtensions.IconWidth" Value="{ThemeResource MaterialButtonMediumIconSize}" />
+		<Setter Property="ut:ControlExtensions.IconHeight" Value="{ThemeResource MaterialButtonMediumIconSize}" />
+		<Setter Property="ut:ControlExtensions.IconSpacing" Value="{ThemeResource MaterialButtonMediumIconSpacing}" />
+	</Style>
+
+	<Style x:Key="MaterialOutlinedButtonLargeStyle"
+		   BasedOn="{StaticResource MaterialOutlinedButtonStyle}"
+		   TargetType="Button">
+		<Setter Property="FontFamily" Value="{ThemeResource HeadlineSmallFontFamily}" />
+		<Setter Property="FontWeight" Value="{ThemeResource HeadlineSmallFontWeight}" />
+		<Setter Property="FontSize" Value="{ThemeResource HeadlineSmallFontSize}" />
+		<Setter Property="CharacterSpacing" Value="0" />
+		<Setter Property="MinHeight" Value="{ThemeResource MaterialButtonLargeMinHeight}" />
+		<Setter Property="Padding" Value="{ThemeResource MaterialButtonLargePadding}" />
+		<Setter Property="CornerRadius" Value="{ThemeResource MaterialShapeButtonLargeCornerRadius}" />
+		<Setter Property="BorderThickness" Value="{ThemeResource MaterialOutlinedButtonLargeBorderThickness}" />
+		<Setter Property="ut:ControlExtensions.IconWidth" Value="{ThemeResource MaterialButtonLargeIconSize}" />
+		<Setter Property="ut:ControlExtensions.IconHeight" Value="{ThemeResource MaterialButtonLargeIconSize}" />
+		<Setter Property="ut:ControlExtensions.IconSpacing" Value="{ThemeResource MaterialButtonLargeIconSpacing}" />
+	</Style>
+
+	<Style x:Key="MaterialOutlinedButtonXLargeStyle"
+		   BasedOn="{StaticResource MaterialOutlinedButtonStyle}"
+		   TargetType="Button">
+		<Setter Property="FontFamily" Value="{ThemeResource HeadlineLargeFontFamily}" />
+		<Setter Property="FontWeight" Value="{ThemeResource HeadlineLargeFontWeight}" />
+		<Setter Property="FontSize" Value="{ThemeResource HeadlineLargeFontSize}" />
+		<Setter Property="CharacterSpacing" Value="0" />
+		<Setter Property="MinHeight" Value="{ThemeResource MaterialButtonXLargeMinHeight}" />
+		<Setter Property="Padding" Value="{ThemeResource MaterialButtonXLargePadding}" />
+		<Setter Property="CornerRadius" Value="{ThemeResource MaterialShapeButtonXLargeCornerRadius}" />
+		<Setter Property="BorderThickness" Value="{ThemeResource MaterialOutlinedButtonXLargeBorderThickness}" />
+		<Setter Property="ut:ControlExtensions.IconWidth" Value="{ThemeResource MaterialButtonXLargeIconSize}" />
+		<Setter Property="ut:ControlExtensions.IconHeight" Value="{ThemeResource MaterialButtonXLargeIconSize}" />
+		<Setter Property="ut:ControlExtensions.IconSpacing" Value="{ThemeResource MaterialButtonXLargeIconSpacing}" />
+	</Style>
+
+	<Style x:Key="MaterialTextButtonXSmallStyle"
+		   BasedOn="{StaticResource MaterialTextButtonStyle}"
+		   TargetType="Button">
+		<Setter Property="MinHeight" Value="{ThemeResource MaterialButtonXSmallMinHeight}" />
+		<Setter Property="Padding" Value="{ThemeResource MaterialButtonXSmallPadding}" />
+		<Setter Property="CornerRadius" Value="{ThemeResource MaterialShapeButtonXSmallCornerRadius}" />
+		<Setter Property="ut:ControlExtensions.IconWidth" Value="{ThemeResource MaterialButtonXSmallIconSize}" />
+		<Setter Property="ut:ControlExtensions.IconHeight" Value="{ThemeResource MaterialButtonXSmallIconSize}" />
+		<Setter Property="ut:ControlExtensions.IconSpacing" Value="{ThemeResource MaterialButtonXSmallIconSpacing}" />
+	</Style>
+
+	<Style x:Key="MaterialTextButtonSmallStyle"
+		   BasedOn="{StaticResource MaterialTextButtonStyle}"
+		   TargetType="Button" />
+
+	<Style x:Key="MaterialTextButtonMediumStyle"
+		   BasedOn="{StaticResource MaterialTextButtonStyle}"
+		   TargetType="Button">
+		<Setter Property="FontFamily" Value="{ThemeResource TitleMediumFontFamily}" />
+		<Setter Property="FontWeight" Value="{ThemeResource TitleMediumFontWeight}" />
+		<Setter Property="FontSize" Value="{ThemeResource TitleMediumFontSize}" />
+		<Setter Property="CharacterSpacing" Value="0" />
+		<Setter Property="MinHeight" Value="{ThemeResource MaterialButtonMediumMinHeight}" />
+		<Setter Property="Padding" Value="{ThemeResource MaterialButtonMediumPadding}" />
+		<Setter Property="CornerRadius" Value="{ThemeResource MaterialShapeButtonMediumCornerRadius}" />
+		<Setter Property="ut:ControlExtensions.IconWidth" Value="{ThemeResource MaterialButtonMediumIconSize}" />
+		<Setter Property="ut:ControlExtensions.IconHeight" Value="{ThemeResource MaterialButtonMediumIconSize}" />
+		<Setter Property="ut:ControlExtensions.IconSpacing" Value="{ThemeResource MaterialButtonMediumIconSpacing}" />
+	</Style>
+
+	<Style x:Key="MaterialTextButtonLargeStyle"
+		   BasedOn="{StaticResource MaterialTextButtonStyle}"
+		   TargetType="Button">
+		<Setter Property="FontFamily" Value="{ThemeResource HeadlineSmallFontFamily}" />
+		<Setter Property="FontWeight" Value="{ThemeResource HeadlineSmallFontWeight}" />
+		<Setter Property="FontSize" Value="{ThemeResource HeadlineSmallFontSize}" />
+		<Setter Property="CharacterSpacing" Value="0" />
+		<Setter Property="MinHeight" Value="{ThemeResource MaterialButtonLargeMinHeight}" />
+		<Setter Property="Padding" Value="{ThemeResource MaterialButtonLargePadding}" />
+		<Setter Property="CornerRadius" Value="{ThemeResource MaterialShapeButtonLargeCornerRadius}" />
+		<Setter Property="ut:ControlExtensions.IconWidth" Value="{ThemeResource MaterialButtonLargeIconSize}" />
+		<Setter Property="ut:ControlExtensions.IconHeight" Value="{ThemeResource MaterialButtonLargeIconSize}" />
+		<Setter Property="ut:ControlExtensions.IconSpacing" Value="{ThemeResource MaterialButtonLargeIconSpacing}" />
+	</Style>
+
+	<Style x:Key="MaterialTextButtonXLargeStyle"
+		   BasedOn="{StaticResource MaterialTextButtonStyle}"
+		   TargetType="Button">
+		<Setter Property="FontFamily" Value="{ThemeResource HeadlineLargeFontFamily}" />
+		<Setter Property="FontWeight" Value="{ThemeResource HeadlineLargeFontWeight}" />
+		<Setter Property="FontSize" Value="{ThemeResource HeadlineLargeFontSize}" />
+		<Setter Property="CharacterSpacing" Value="0" />
+		<Setter Property="MinHeight" Value="{ThemeResource MaterialButtonXLargeMinHeight}" />
+		<Setter Property="Padding" Value="{ThemeResource MaterialButtonXLargePadding}" />
+		<Setter Property="CornerRadius" Value="{ThemeResource MaterialShapeButtonXLargeCornerRadius}" />
+		<Setter Property="ut:ControlExtensions.IconWidth" Value="{ThemeResource MaterialButtonXLargeIconSize}" />
+		<Setter Property="ut:ControlExtensions.IconHeight" Value="{ThemeResource MaterialButtonXLargeIconSize}" />
+		<Setter Property="ut:ControlExtensions.IconSpacing" Value="{ThemeResource MaterialButtonXLargeIconSpacing}" />
 	</Style>
 
 	<!-- ICON BUTTON -->

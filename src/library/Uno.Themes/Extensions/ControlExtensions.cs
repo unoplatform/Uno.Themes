@@ -107,6 +107,24 @@ public static class ControlExtensions
 
 	#endregion
 
+	#region DependencyProperty: IconSpacing
+
+	/// <summary>
+	/// Gets or sets the space between the control's icon and its content, for templates that support it.
+	/// </summary>
+	public static DependencyProperty IconSpacingProperty { [DynamicDependency(nameof(GetIconSpacing))] get; } = DependencyProperty.RegisterAttached(
+		"IconSpacing",
+		typeof(double),
+		typeof(ControlExtensions),
+		new PropertyMetadata(0d));
+
+	[DynamicDependency(nameof(SetIconSpacing))]
+	public static double GetIconSpacing(Control obj) => (double)obj.GetValue(IconSpacingProperty);
+
+	[DynamicDependency(nameof(GetIconSpacing))]
+	public static void SetIconSpacing(Control obj, double value) => obj.SetValue(IconSpacingProperty, value);
+	#endregion
+
 	#region DependencyProperty: AlternateContent
 
 	public static DependencyProperty AlternateContentProperty { [DynamicDependency(nameof(GetAlternateContent))] get; } = DependencyProperty.RegisterAttached(
