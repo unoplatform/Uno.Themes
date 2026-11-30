@@ -108,3 +108,17 @@ IsDefaultStyle\*: Styles in this column will be set as the default implicit styl
 The Dark theme uses the same values as Light.
 
 <!-- END GENERATED -->
+
+## Material v3 (preview)
+
+With `MaterialExpressiveTheme`, the filled and outlined TextBox styles show Material 3 **supporting text** from the built-in `Description` property, below the field:
+
+```xml
+<TextBox Style="{StaticResource FilledTextBoxStyle}"
+       Header="Email"
+       Description="We never share your email" />
+```
+
+The supporting text uses Body Small (`TextBoxDescriptionFontFamily`, `…FontWeight`, `…FontSize`, `…CharacterSpacing`), `FilledTextBoxDescriptionForeground` / `OutlinedTextBoxDescriptionForeground` (and their `Disabled` variants), and `TextBoxDescriptionMargin` (`16,4,16,0`). The field keeps its minimum height; the supporting text adds below it.
+
+v3 also draws the filled container in `SurfaceContainerHighestBrush` (on hover too) and the focused outline 3px wide, with a 1px outline on hover.
