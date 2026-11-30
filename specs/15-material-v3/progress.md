@@ -110,7 +110,7 @@ Design, sources, merge rules and mapping forms: [token-pipeline.md](token-pipeli
 
 ### Validation (Phase 1)
 
-- **Unit tests:** `dotnet test build/material-tokens/MaterialTokens.Tests`, 28 passed. Covers:
+- **Unit tests:** `dotnet test build/material-tokens/MaterialTokens.Tests`, 38 passed. Covers:
   - parsers on excerpts of the real files
   - precedence (newer, outdated, stale-file)
   - contexts
@@ -127,3 +127,10 @@ Design, sources, merge rules and mapping forms: [token-pipeline.md](token-pipeli
 - **Generated XAML:** passes `xstyler --passive` as emitted; `check-xaml-resource-keys.ps1` passes.
 - **Runtime:** Material head, Release, desktop, 147/147 passed on both v2 and v3. The new test is `When_ExpressiveThemeCreated_Then_GeneratedMotionTokensResolve`.
 - **Docs:** cSpell and markdownlint pass on `THIRD-PARTY-NOTICES.md`, `AGENTS.md` and `doc/material-getting-started.md`.
+- **Code review:** an agent review found 5 issues; all are fixed, each with a regression test that was seen failing without its fix:
+  1. Generated files were compared byte-for-byte, so CI's LF checkout would have failed `check` on every run. Now the tool generates LF, writes with the file's own line endings, and compares regardless of them. Verified on an LF-only checkout of the branch: `check` passes, 38/38 tests.
+  2. A `ref` could describe the losing value; 5 tokens were affected, such as the light `on-*-container` tones and a button shape. Now the ref travels with the winning value; 0 mismatched refs remain.
+  3. The Kotlin parser dropped trailing text after a value (`2.0.dp * 2`, `1e-3`). It is now an error.
+  4. A Flutter token without its `/// md.*` line vanished. It is now an issue, and extra `///` lines are tolerated.
+  5. A failed `bump` left the lock half-updated. The lock and `tokens.json` are now written only after the upstream read succeeds.
+- Totals after the fixes: 38 unit tests; `tokens.json` unchanged except the 5 refs; 0 issues.
