@@ -134,3 +134,27 @@ Design, sources, merge rules and mapping forms: [token-pipeline.md](token-pipeli
   4. A Flutter token without its `/// md.*` line vanished. It is now an issue, and extra `///` lines are tolerated.
   5. A failed `bump` left the lock half-updated. The lock and `tokens.json` are now written only after the upstream read succeeds.
 - Totals after the fixes: 38 unit tests; `tokens.json` unchanged except the 5 refs; 0 issues.
+
+## Phase S — spike
+
+Goal: prove the v3 approach end to end on foundations plus seven components, then decide go/no-go.
+
+### Foundations: M3 color roles
+
+- [x] 20 new roles in the shared palette, in both themes:
+  - `SurfaceDim`, `SurfaceBright`, `SurfaceContainer{Lowest,Low,,High,Highest}`
+  - `{Primary,Secondary,Tertiary}Fixed`, `…FixedDim`, `On…Fixed`, `On…FixedVariant`
+  - `Scrim`
+- [x] Default values come from Uno's own palette at the M3 tones (not the M3 baseline): the neutral palette is taken from `OnSurface` (`#1C1B1F`), the fixed roles from each key color. Simple uses neutral grays.
+- [x] The new roles are **stateless**: base brush only. `ThemesConstants.StatelessBrushColorKey` became the set `StatelessBrushColorKeys`, and the brush key table now holds one key for those roles, so `Apply` does no extra lookups.
+- [x] `SharedColors.xaml` declares the 20 brushes in all three theme dictionaries (the key-equality test enforces it).
+- [x] Seed generation: containers at neutral tones 87/98/100/96/94/92/90 (light) and 6/24/4/10/12/17/22 (dark); fixed roles at 90/80/10/30 in both themes. Scrim is pinned like Error, so the base value survives a seed.
+- [x] C# Markup: `Theme.Colors` / `Theme.Brushes` accessors (`Surface.ContainerHigh`, `Primary.Fixed`, `OnPrimary.FixedVariant`, `Scrim.Default`, …).
+- [x] Docs: `material-colors.md` (colors, stateless brushes), `seed-colors.md` (Scrim not seeded).
+- Naming: Uno keeps `PrimaryInverse` (M3 `inverse-primary`) and `SurfaceInverse` (M3 `inverse-surface`).
+
+Validation:
+
+- **Runtime, Simple head** (Release, desktop): 435 passed, 0 failed, out of 436 cases. New: `When_SeedIsSet_Then_SurfaceContainersUseTheM3Tones` (7 rows), `When_SeedIsSet_Then_FixedRolesAreTheLightContainerPairInBothThemes` (3 rows), `When_NoSeedIsSet_Then_SimpleSurfaceContainersAndFixedRolesFollowM3`, and `When_SeedIsSet_Then_PinnedRoleBrushesKeepTheBasePalette` (Error, Scrim). The existing role sweep and brush key-equality tests now cover the 20 roles.
+- **Runtime, Material head** (Release, desktop): 148/148 on both v2 and v3. New: `When_NoSeedConfigured_Then_SurfaceContainersAndFixedRolesFollowM3`.
+- **Checks:** `xstyler --passive` and `check-xaml-resource-keys.ps1` pass; markdownlint and cSpell pass on the docs; the Markup project builds.
