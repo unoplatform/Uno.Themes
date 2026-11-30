@@ -26,7 +26,29 @@ public sealed partial class Shell : UserControl
 	private void OnLoaded(object sender, RoutedEventArgs e)
 	{
 		SetDarkLightToggleInitialState();
+		SetThemeVariantToggleInitialState();
 		//MonitorVisualStatesLive(NavigationView);
+	}
+
+	private void SetThemeVariantToggleInitialState()
+	{
+		if (SampleThemeHelper.VariantSwitch is not { } variantSwitch)
+		{
+			return;
+		}
+
+		ThemeVariantLabel.Text = variantSwitch.Label;
+		AutomationProperties.SetName(ThemeVariantToggle, variantSwitch.Label);
+		ThemeVariantToggle.IsOn = variantSwitch.IsOn();
+		ThemeVariantPanel.Visibility = Visibility.Visible;
+	}
+
+	private void ThemeVariantToggle_Toggled(object sender, RoutedEventArgs e)
+	{
+		if (SampleThemeHelper.VariantSwitch is { } variantSwitch && variantSwitch.IsOn() != ThemeVariantToggle.IsOn)
+		{
+			variantSwitch.Apply(ThemeVariantToggle.IsOn);
+		}
 	}
 
 	private void MonitorVisualStatesLive(Control control)

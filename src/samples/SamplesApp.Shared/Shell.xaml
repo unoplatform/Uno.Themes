@@ -23,13 +23,27 @@
 							 IsTabStop="False">
 			<muxc:NavigationView.PaneTitle>Uno.Themes SampleApp</muxc:NavigationView.PaneTitle>
 			<muxc:NavigationView.PaneCustomContent>
-				<ToggleButton x:Name="DarkLightModeToggle"
-							  Content="Light and Dark"
-							  Style="{StaticResource DarkLightToggleTheme}"
-							  Click="ToggleButton_Click"
-							  Margin="0,0,20,16"
-							  HorizontalAlignment="Right"
-							  VerticalAlignment="Bottom" />
+				<StackPanel Margin="0,0,20,16"
+							HorizontalAlignment="Right"
+							VerticalAlignment="Bottom"
+							Spacing="8">
+					<!-- Shown only when the head registers a SampleThemeHelper.VariantSwitch (e.g. Material v2 / v3). -->
+					<StackPanel x:Name="ThemeVariantPanel"
+								Orientation="Horizontal"
+								HorizontalAlignment="Right"
+								Spacing="8"
+								Visibility="Collapsed">
+						<TextBlock x:Name="ThemeVariantLabel"
+								   VerticalAlignment="Center" />
+						<ToggleSwitch x:Name="ThemeVariantToggle"
+									  Toggled="ThemeVariantToggle_Toggled" />
+					</StackPanel>
+					<ToggleButton x:Name="DarkLightModeToggle"
+								  Content="Light and Dark"
+								  Style="{StaticResource DarkLightToggleTheme}"
+								  Click="ToggleButton_Click"
+								  HorizontalAlignment="Right" />
+				</StackPanel>
 			</muxc:NavigationView.PaneCustomContent>
 		</muxc:NavigationView>
 

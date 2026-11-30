@@ -24,6 +24,17 @@ sealed partial class App : Application
 		SamplePageLayout.ActiveDesign = Design.Material;
 
 		this.InitializeComponent();
+
+		MaterialThemeVersion.Apply(this, MaterialThemeVersion.IsExpressive);
+		SampleThemeHelper.VariantSwitch = new(
+			"Material v3",
+			() => MaterialThemeVersion.IsExpressive,
+			isExpressive =>
+			{
+				MaterialThemeVersion.Apply(this, isExpressive);
+				// Deferred: the toggle raising this is part of the shell being replaced.
+				MainWindow.DispatcherQueue.TryEnqueue(RebuildShell);
+			});
 	}
 
 	/// <summary>
@@ -50,6 +61,24 @@ sealed partial class App : Application
 			NavigationHelper.NavigateTo(_shell, sample, trySynchronizeCurrentItem: true);
 
 		MainWindow.Activate();
+	}
+
+	/// <summary>
+	/// Rebuilds the shell so every element re-resolves its implicit style against the current theme,
+	/// keeping the light/dark choice and the open sample.
+	/// </summary>
+	private void RebuildShell()
+	{
+		var openSample = _shell?.NavigationView.Content?.GetType();
+		var requestedTheme = (MainWindow.Content as FrameworkElement)?.RequestedTheme ?? ElementTheme.Default;
+
+		MainWindow.Content = _shell = NavigationHelper.BuildShell();
+		_shell.RequestedTheme = requestedTheme;
+
+		if (NavigationHelper.GetSamples().FirstOrDefault(sample => sample.ViewType == openSample) is { } sample)
+		{
+			NavigationHelper.NavigateTo(_shell, sample, trySynchronizeCurrentItem: true);
+		}
 	}
 
 	public static void InitializeLogging()

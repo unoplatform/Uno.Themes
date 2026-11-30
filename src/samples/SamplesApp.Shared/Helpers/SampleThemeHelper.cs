@@ -31,6 +31,12 @@ internal static class SampleThemeHelper
 	public static Application? CurrentApplication { get; set; }
 
 	/// <summary>
+	/// Gets or sets the switch between two variants of this head's theme, or <c>null</c> when the head
+	/// has a single variant. Per-head (and per-ALC when hosted), like <see cref="CurrentApplication"/>.
+	/// </summary>
+	public static SampleThemeVariantSwitch? VariantSwitch { get; set; }
+
+	/// <summary>
 	/// Gets the <see cref="BaseTheme"/> merged into this head's application resources, or
 	/// <c>null</c> when it merges none.
 	/// </summary>
