@@ -196,3 +196,41 @@ Validation:
 
 - **Runtime, Material head** (Release, desktop): 158/158 on v2 and on v3. New: `When_ExpressiveThemeCreated_Then_GeneratedElevationLevelsResolve` and `When_EmphasizedTextStyleApplied_Then_ItKeepsTheRoleSizeAtTheHeavierWeight` (rendered `TextBlock`; Title Medium 16/700, Body Large 16/500). The rendered test uses a container-scoped theme and passes under the v2 app theme too, since the weight is a `ThemeResource` setter in the same theme rather than an app-scope alias.
 - **Checks:** `MaterialTokens generate`/`check`, `xstyler --passive`, `check-xaml-resource-keys.ps1`.
+
+### Foundations review
+
+A code-review agent read `36645a1d..5f48b671` (the foundations above). It found no bug in the stateless brush keys, the role lists, the palette layering, hot reload or the toolkit inheritance. It found one design issue, fixed below: the dark surface containers clashed with v2's background and surface tones (`SurfaceContainerLow` equal to `Background`, and `Surface` above `SurfaceContainer`), and the ladder tests did not compare the containers with the page.
+
+### Foundations: v3 background and secondary-text tones
+
+- [x] v3 `BackgroundColor` at Material 3's surface tone: neutral 98 (`#FDF8FD`) light, 6 (`#141317`) dark. The ladder is now Lowest < Background < Low < … < Highest in both themes.
+- [x] v3 light `OnSurfaceVariantColor` at neutral variant 30 (`#47464F`). v2's `#8A8494` is tone 56, about 3.6:1 on white, below WCAG AA for text; it showed up on the v3 outlined button labels. Dark `#C9C5D0` is already neutral variant 80.
+- [x] Seeded: `SeedColorPaletteGenerator.Generate(…, material3Background)`, switched on by `BaseTheme.UsesMaterial3BackgroundTones` (`MaterialExpressiveTheme` returns true). The flag is part of the single-entry cache key.
+- [x] The hook became `BaseTheme.PaletteSources` (a list). v3 layers the hand-written `v3/ColorPalette.xaml`, then the generated `Tokens/StateLayers.xaml`, both excluded from the v3 merge.
+- Deferred to Phase 2: v3 `SurfaceColor` stays at v2's tone (light 100, dark ~19), so containers on `Surface` still read as sunk in dark mode. Moving `Surface` to 98 / 6 now would flatten every v3 control that still sits on `Surface` (menus, dialogs, cards); it moves once those controls use the container roles.
+- Validation: `When_ExpressiveTheme_Then_BackgroundSitsBetweenTheLowestAndLowContainers` (unseeded and seeded; also asserts OnSurfaceVariant tone 30) and `When_MaterialTheme_Then_BackgroundKeepsItsV2Tones` (v2 unseeded and seeded). Material 178/178 on v2 and v3; Simple 435 passed, 0 failed.
+
+### Component: Button
+
+- [x] **Sizes:** `Material{Kind}Button{Size}Style` for the five kinds (`Elevated`, `Filled`, `FilledTonal`, `Outlined`, `Text`) and the sizes `XSmall` (32), `Small` (40, the default), `Medium` (56), `Large` (96) and `XLarge` (136). Height, padding (leading = trailing, checked when mapping), icon size, icon-label space and outline width come from `md.comp.button.{size}.*`, generated into `v3/Tokens/ButtonSizes.xaml` as `MaterialButton{Size}*` keys. The label uses the token's type role (Label Large, Title Medium, Headline Small, Headline Large). `Small` is an empty `BasedOn` of the kind style, so the default keeps following density and spacing.
+- [x] **Shapes:** round by default (half the height); square via `CornerRadius="{ThemeResource MaterialShapeButton{Size}SquareCornerRadius}"`. Both are capped radii in `MaterialExpressiveTheme.CappedRadii` (v2's list plus 9 entries), so they scale with `DefaultCornerRadius` and `0` still squares them.
+- [x] **Template (v3 only):** the icon sits in a `Viewbox` sized by `ControlExtensions.IconWidth`/`IconHeight`; a spacer bound to the new `ControlExtensions.IconSpacing` attached property separates it from the label, only when both are present. `ButtonContentMargin` is 0 in v3. Removed from v3 as dead: `ButtonIconMinWidth`, `ButtonIconHorizontalAlignment`, `ButtonIconVerticalAlignment`, `TextButtonIconMargin`, the text-button margin converter. New: `ButtonIconSize` (20), `ButtonIconSpacing` (`Space100`).
+- [x] **Colors (Expressive tokens):** Elevated on `SurfaceContainerLow`; Outlined label and icon `OnSurfaceVariant` on an `OutlineVariant` border (state layers follow), no disabled container; disabled labels and icons on the Low brush (0.38) for every kind; Text button padding 16 like the others.
+- [x] **Bug carried from v2, fixed in v3:** the outlined `Disabled` state set `Root.BorderBrush` from `OutlinedButtonBackgroundDisabled` (documented as a quirk in `doc/styles/Button.md`). v3 now sets background and border from their own keys; v2 is unchanged.
+- [x] Token tool: `Thickness` and `HorizontalThickness` forms, with unit tests.
+- [x] Docs: v3 section in `doc/styles/Button.md` (outside the generated region); preview note in `material-getting-started.md`.
+- New public API (preview, to confirm at the gate): `ControlExtensions.IconSpacing`. A shared template has no other per-instance way to vary the icon gap by size.
+- Deferred, with reasons:
+  - **Pressed shape morph** (8 / 8 / 12 / 16 / 16 corner while pressed, spring). A shared template cannot read a per-size value in a visual state (no bindings in `Setter.Value` on WinUI), so it needs code: proposal is an attached `PressedCornerRadius` plus a small behavior that drives an effective radius from `ButtonBase.IsPressed`, which also allows the spring later.
+  - **Focus ring** (3 dp, 2 dp outset, `Secondary`). The focus state layer stays; the ring is a template addition for the Button and IconButton pass.
+  - **Disabled container 0.10** (Expressive buttons) vs `DisabledOpacity` 0.12, shared with chips and outlines.
+  - **Toggle (selected) shapes and colors** belong with IconButton/toggle buttons.
+  - **Semantic aliases for sizes:** none, like the emphasized type scale; sizes are Material-only.
+
+Validation:
+
+- **Runtime, Material head** (Release, desktop): 178/178 on v2 and on v3. New `Given_MaterialExpressiveButton`: `When_SizeStyleApplied_Then_TheButtonRendersThatSize` (5 sizes; realized height, padding, corner, label size, icon box and spacer width), `When_SquareShapeRequested_Then_EachSizeHasItsM3Corner` (5), `When_ButtonRendered_Then_ItUsesTheVersionColors` (4, version-aware against the app theme), `When_OutlinedButtonIsDisabled_Then_ItKeepsItsOutline`, `When_FilledButtonIsDisabled_Then_ItsLabelUsesTheVersionDisabledContentOpacity`. `Given_SemanticResources.When_LightweightBrushesResolve_Then_ButtonStateValuesArePreserved` now expects the Low brush for v3 disabled labels.
+- **Runtime, Simple head:** 435 passed, 0 failed.
+- **Token tool:** 38 unit tests pass; `check` up to date.
+- **Comparison sheets:** v2 defaults and the v3 defaults, XS–XL rows per kind and square row, Light and Dark, rendered with `RenderTargetBitmap` by a temporary harness (not committed). The first sheet showed the outlined label contrast and the missing disabled outline, both fixed above.
+- **Checks:** `xstyler --passive`, `check-xaml-resource-keys.ps1`, `GenerateStyleDocs --check`, markdownlint, cSpell.

@@ -93,7 +93,7 @@ One PR per layer and component. Each PR is drafted by an agent, then reviewed by
 5. MaterialSampleApp and the Toolkit samples get a theme switch (v2/v3). Runtime test fixtures become parameterized per theme.
 6. `check-xaml-resource-keys.ps1` and `GenerateStyleDocs.cs` learn about the v3 folders.
 7. **`BaseTheme` colour hooks.**
-   - Theme palette layer: **no new hook needed.** The constructor's `colorOverride` is already a layer `BuildColorLayer` feeds to the brushes, merged below the seed palette and the consumer override. v3 merges the consumer's `colorOverride` into its own palette and passes the result, exactly as `SimpleTheme` does. It is wired together with the first v3 palette value (Phase S), so Phase 0 stays visually identical to v2.
+   - Theme palette layer (superseded in Phase S: the constructor-override route lets the palette's own keys beat the consumer's, so v3 uses a `BaseTheme.PaletteSources` hook instead; see progress.md): **no new hook needed.** The constructor's `colorOverride` is already a layer `BuildColorLayer` feeds to the brushes, merged below the seed palette and the consumer override. v3 merges the consumer's `colorOverride` into its own palette and passes the result, exactly as `SimpleTheme` does. It is wired together with the first v3 palette value (Phase S), so Phase 0 stays visually identical to v2.
    - Palette generator (legacy for v2, `DynamicScheme` for v3): a constructor-safe virtual, added in Phase 2 together with the `DynamicScheme` port, its only user.
 
    v2 behaviour stays byte-identical.
