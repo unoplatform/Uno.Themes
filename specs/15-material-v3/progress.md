@@ -84,3 +84,46 @@ Machine: Windows 11, .NET SDK 10.0.401, Skia desktop head (Win32). Baseline: `ma
 
 - v3 doubles the shipped Material XAML (Release `mergedpages.v2.xaml` and `mergedpages.v3.xaml` are both ~700 KB). An app only loads the one it merges; `UnoXamlResourcesTrimming` applies to both. Removing v1 (Phase 9) gives back ~435 KB.
 - Toolkit Phase 0 is done on its branch but cannot pass CI until a Uno.Themes package with `MaterialExpressiveTheme` is published; see the Toolkit checklist.
+
+## Phase 1 — token pipeline
+
+Design, sources, merge rules and mapping forms: [token-pipeline.md](token-pipeline.md).
+
+- [x] `build/material-tokens/MaterialTokens` (console) and `MaterialTokens.Tests` (MSTest), isolated from the repo-root props
+- [x] `upstream.lock.json`: Compose `androidx/androidx@76990c6` (41.1.19) and Flutter `flutter/packages@8dd3f95` (38.2.83), with per-file SHA-256 hashes (132 + 162 files)
+- [x] Parsers for both sources (one expression grammar), with unknown forms reported as `issues`
+- [x] `tokens.json`: 4,667 tokens, md names with `@context`, Compose/Flutter alignment, precedence by token version and outdated markers, 0 issues; the 18 disagreements reviewed (list in token-pipeline.md)
+- [x] `token-map.json` and the XAML emitter (`Double`, `Int32`, `Duration`, `KeySpline`, `CornerRadius`, `String`, `FontWeight`, `CharacterSpacing`, `BrushAlias`, `ColorAlias`; top-level or per-theme with contexts); a missing token, a wrong type or a key generated twice fails the run
+- [x] First slice: `Styles/Application/v3/Tokens/Motion.xaml`, 50 new v3 keys (durations, easings, standard and expressive springs); nothing consumes them yet, so v3 visuals are unchanged
+- [x] Commands: `build`, `generate`, `check`, `check --upstream`, `bump <id> <commit>` (prints the token diff)
+- [x] CI (`build/stage-code-style.yml`): tool formatting, `dotnet test`, offline `check`
+- [x] Attribution: `THIRD-PARTY-NOTICES.md`; license and version in each generated file's header
+- [x] `AGENTS.md`: generated token resources section
+- [ ] `--verify-dsdb`: not implemented (see token-pipeline.md, deviations)
+- [ ] Toolkit: consumes the same pipeline when its first generated output lands (Phase S)
+
+### Notes for Phase S
+
+- Component spring tokens: in Flutter 38.2.83 they reference the *standard* scheme's springs (0.9 / 1400); 38.2.50 referenced the expressive ones (0.6 / 800), and Compose resolves them through `MotionSchemeKeyTokens` at runtime. Map component springs to the scheme-relative keys (`fast.spatial`, …) of the active scheme, not to the literal numbers.
+- The Uno default palette is not the M3 baseline (`#5946D2` vs `#6750A4`), so `md.sys.color.*@light/@dark` values are a reference only; v3 colours come from the palette generator (Phase 2), and component colours map through `BrushAlias`.
+- `md.sys.motion.easing.emphasized` is Compose's cubic approximation; Flutter's true value is an SVG path (`otherValue`).
+
+### Validation (Phase 1)
+
+- **Unit tests:** `dotnet test build/material-tokens/MaterialTokens.Tests`, 28 passed. Covers:
+  - parsers on excerpts of the real files
+  - precedence (newer, outdated, stale-file)
+  - contexts
+  - reference resolution
+  - loose member pairing
+  - typescale comparison
+  - emitter forms, themed output, map errors
+  - `tokens.json` round-trip
+- **Pipeline:**
+  - `build` gives 0 issues.
+  - `check` and `check --upstream` pass.
+  - A bump to the previous Flutter tokens (38.2.50) failed loudly, because the mapped motion tokens do not exist there, and listed every key.
+  - Bumping back printed the token diff (27 added, 104 removed, 40 changed) and restored the pins.
+- **Generated XAML:** passes `xstyler --passive` as emitted; `check-xaml-resource-keys.ps1` passes.
+- **Runtime:** Material head, Release, desktop, 147/147 passed on both v2 and v3. The new test is `When_ExpressiveThemeCreated_Then_GeneratedMotionTokensResolve`.
+- **Docs:** cSpell and markdownlint pass on `THIRD-PARTY-NOTICES.md`, `AGENTS.md` and `doc/material-getting-started.md`.
