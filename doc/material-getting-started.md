@@ -105,7 +105,7 @@ Uno Platform 7.0 builds applications with the `Uno.Sdk` single project only. If 
 ```
 
 > [!NOTE]
-> The v3 style set is in preview and will change between releases until it is complete. So far it differs from v2 in its state-layer and disabled-content opacities (see [Opacities](xref:Uno.Themes.Material.Colors#opacities)), and it adds the Material 3 Expressive emphasized text styles (`MaterialDisplayLargeEmphasized` through `MaterialLabelSmallEmphasized`, one per type role, with `*EmphasizedFontWeight` keys) the elevation levels `MaterialElevationLevel0` to `MaterialElevationLevel5`, the Material 3 background and secondary-text tones (see [Material Colors](xref:Uno.Themes.Material.Colors)), and Expressive buttons in five sizes with round or square shapes (see [Button](xref:Uno.Themes.Styles.Button)). `MaterialTheme` keeps the v2 styles.
+> The v3 style set is in preview and will change between releases until it is complete. So far it differs from v2 in its state-layer and disabled-content opacities (see [Opacities](xref:Uno.Themes.Material.Colors#opacities)), and it adds the Material 3 Expressive emphasized text styles (`MaterialDisplayLargeEmphasized` through `MaterialLabelSmallEmphasized`, one per type role, with `*EmphasizedFontWeight` keys) the elevation levels `MaterialElevationLevel0` to `MaterialElevationLevel5`, the Material 3 background and secondary-text tones (see [Material Colors](xref:Uno.Themes.Material.Colors)), and Expressive buttons and icon buttons (standard, filled, tonal and outlined) in five sizes with round or square shapes (see [Button](xref:Uno.Themes.Styles.Button)). `MaterialTheme` keeps the v2 styles.
 
 ## Customization
 

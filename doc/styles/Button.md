@@ -183,3 +183,17 @@ Buttons are round (a pill) by default. For the square shape, set `CornerRadius` 
 The round and square radii scale with `DefaultCornerRadius` like the rest of the shape scale, capped at the Material values. The space between a button's icon and its label is `ut:ControlExtensions.IconSpacing`, and the icon size is `ut:ControlExtensions.IconWidth` / `IconHeight`.
 
 In v3 the outlined button's disabled border reads `OutlinedButtonBorderBrushDisabled`, and its background reads `OutlinedButtonBackgroundDisabled`.
+
+### Icon buttons
+
+v3 has four icon button kinds: `MaterialIconButtonStyle` (standard, `IconButtonStyle`), `MaterialFilledIconButtonStyle`, `MaterialFilledTonalIconButtonStyle` and `MaterialOutlinedIconButtonStyle`, each in the same five sizes as `Material{Kind}IconButton{Size}Style`. Put the icon in `Content`; it is scaled to the size's icon box:
+
+| Size     | Container | Icon |
+|----------|-----------|------|
+| `XSmall` | 32        | 20   |
+| `Small`  | 40        | 24   |
+| `Medium` | 56        | 24   |
+| `Large`  | 96        | 32   |
+| `XLarge` | 136       | 40   |
+
+They are round by default and take the button's square radii (`MaterialShapeButton{Size}SquareCornerRadius`). The hover, pressed and focus layers use the icon color at the state opacities. Each kind has `{Kind}IconButtonForeground`, `Background` and `BorderBrush` keys, with `Disabled` variants (for example `FilledIconButtonBackgroundDisabled`); `IconButtonIconSize` sets the default icon size. The v2 `IconButtonEllipse*` and `IconButtonOpacity*` keys are not used in v3.

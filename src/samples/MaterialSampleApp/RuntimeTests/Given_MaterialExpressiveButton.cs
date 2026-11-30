@@ -97,6 +97,66 @@ public class Given_MaterialExpressiveButton
 
 	[TestMethod]
 	[RunsOnUIThread]
+	[DataRow("XSmall", 32.0, 20.0, 16.0)]
+	[DataRow("Small", 40.0, 24.0, 20.0)]
+	[DataRow("Medium", 56.0, 24.0, 28.0)]
+	[DataRow("Large", 96.0, 32.0, 48.0)]
+	[DataRow("XLarge", 136.0, 40.0, 68.0)]
+	public async Task When_IconButtonSizeApplied_Then_ItRendersThatSize(string size, double container, double iconSize, double radius)
+	{
+		var host = new StackPanel { HorizontalAlignment = HorizontalAlignment.Left };
+		host.Resources.MergedDictionaries.Add(new MaterialExpressiveTheme());
+		var button = new Button { Content = new SymbolIcon(Symbol.Add), Style = (Style)host.Resources[$"MaterialFilledIconButton{size}Style"] };
+		host.Children.Add(button);
+
+		UnitTestsUIContentHelper.Content = host;
+		await UnitTestsUIContentHelper.WaitForLoaded(button);
+		await UnitTestsUIContentHelper.WaitForIdle();
+
+		Assert.AreEqual(container, button.ActualWidth, 0.5, $"{size} width (default width equals the height)");
+		Assert.AreEqual(container, button.ActualHeight, 0.5, $"{size} height");
+		Assert.AreEqual(new CornerRadius(radius), button.CornerRadius, $"{size} corner radius");
+
+		var icon = button.FindFirstDescendant<Viewbox>(v => v.Name == "IconViewbox");
+		Assert.IsNotNull(icon, "The template should host the icon in IconViewbox");
+		Assert.AreEqual(iconSize, icon.ActualWidth, 0.5, $"{size} icon size");
+	}
+
+	[TestMethod]
+	[RunsOnUIThread]
+	[DataRow("Filled", "PrimaryColor", "OnPrimaryColor", null)]
+	[DataRow("FilledTonal", "SecondaryContainerColor", "OnSecondaryContainerColor", null)]
+	[DataRow("Outlined", null, null, "OutlineVariantColor")]
+	public async Task When_IconButtonKindRendered_Then_ItUsesItsM3Colors(string kind, string? container, string? icon, string? outline)
+	{
+		// These roles have the same values in v2 and v3, so a container-scoped v3 theme is valid on both CI legs.
+		var host = new StackPanel();
+		host.Resources.MergedDictionaries.Add(new MaterialExpressiveTheme());
+		var button = new Button { Content = new SymbolIcon(Symbol.Add), Style = (Style)host.Resources[$"Material{kind}IconButtonStyle"] };
+		host.Children.Add(button);
+
+		UnitTestsUIContentHelper.Content = host;
+		await UnitTestsUIContentHelper.WaitForLoaded(button);
+		await UnitTestsUIContentHelper.WaitForIdle();
+
+		Color Role(string key) => (Color)host.Resources[key];
+		if (container is not null)
+		{
+			Assert.AreEqual(Role(container), ((SolidColorBrush)button.Background).Color, $"{kind} container");
+		}
+		if (icon is not null)
+		{
+			Assert.AreEqual(Role(icon), ((SolidColorBrush)button.Foreground).Color, $"{kind} icon");
+		}
+		if (outline is not null)
+		{
+			Assert.AreEqual(Role(outline), ((SolidColorBrush)button.BorderBrush).Color, $"{kind} outline");
+			Assert.AreEqual(new Thickness(1), button.BorderThickness, $"{kind} outline width");
+		}
+	}
+
+	[TestMethod]
+	[RunsOnUIThread]
 	public async Task When_OutlinedButtonIsDisabled_Then_ItKeepsItsOutline()
 	{
 		var button = new Button { Content = "Label", IsEnabled = false, Style = (Style)Application.Current.Resources["OutlinedButtonStyle"] };

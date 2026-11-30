@@ -987,17 +987,25 @@
 		<Setter Property="ut:ControlExtensions.IconSpacing" Value="{ThemeResource MaterialButtonXLargeIconSpacing}" />
 	</Style>
 
-	<!-- ICON BUTTON -->
-	<Style x:Key="MaterialIconButtonStyle"
+	<!-- ICON BUTTONS (Material 3 Expressive): Standard, Filled, FilledTonal and Outlined, each XSmall to XLarge -->
+	<Style x:Key="MaterialBaseIconButtonStyle"
 		   BasedOn="{StaticResource MaterialBaseButtonStyle}"
 		   TargetType="Button">
+		<Setter Property="ut:ControlExtensions.IconWidth" Value="{ThemeResource IconButtonIconSize}" />
+		<Setter Property="ut:ControlExtensions.IconHeight" Value="{ThemeResource IconButtonIconSize}" />
+	</Style>
+
+	<Style x:Key="MaterialIconButtonStyle"
+		   BasedOn="{StaticResource MaterialBaseIconButtonStyle}"
+		   TargetType="Button">
 		<Setter Property="Foreground" Value="{ThemeResource IconButtonForeground}" />
-		<Setter Property="Background" Value="Transparent" />
+		<Setter Property="Background" Value="{ThemeResource IconButtonBackground}" />
+		<Setter Property="BorderBrush" Value="{ThemeResource IconButtonBorderBrush}" />
 
 		<Setter Property="Template">
 			<Setter.Value>
 				<ControlTemplate TargetType="Button">
-					<Grid x:Name="RootGrid"
+					<Grid x:Name="Root"
 						  Background="{TemplateBinding Background}"
 						  BorderBrush="{TemplateBinding BorderBrush}"
 						  BorderThickness="{TemplateBinding BorderThickness}"
@@ -1007,16 +1015,18 @@
 								<VisualState x:Name="Normal" />
 								<VisualState x:Name="PointerOver">
 									<VisualState.Setters>
-										<Setter Target="HoverOverlay.Opacity" Value="{ThemeResource IconButtonOpacityVisibleState}" />
+										<Setter Target="StateLayer.Opacity" Value="{StaticResource HoverOpacity}" />
 									</VisualState.Setters>
 								</VisualState>
 								<VisualState x:Name="Pressed">
 									<VisualState.Setters>
-										<Setter Target="PressedOverlay.Opacity" Value="{ThemeResource IconButtonOpacityVisibleState}" />
+										<Setter Target="StateLayer.Opacity" Value="{StaticResource PressedOpacity}" />
 									</VisualState.Setters>
 								</VisualState>
 								<VisualState x:Name="Disabled">
 									<VisualState.Setters>
+										<Setter Target="Root.Background" Value="{ThemeResource IconButtonBackgroundDisabled}" />
+										<Setter Target="Root.BorderBrush" Value="{ThemeResource IconButtonBorderBrushDisabled}" />
 										<Setter Target="ContentPresenter.Foreground" Value="{ThemeResource IconButtonForegroundDisabled}" />
 									</VisualState.Setters>
 								</VisualState>
@@ -1025,45 +1035,437 @@
 								<VisualState x:Name="Unfocused" />
 								<VisualState x:Name="Focused">
 									<VisualState.Setters>
-										<Setter Target="FocusedOverlay.Opacity" Value="{ThemeResource IconButtonOpacityVisibleState}" />
+										<Setter Target="FocusStateLayer.Opacity" Value="{StaticResource FocusedOpacity}" />
 									</VisualState.Setters>
 								</VisualState>
 								<VisualState x:Name="PointerFocused" />
 							</VisualStateGroup>
 						</VisualStateManager.VisualStateGroups>
 
-						<!-- Ellipse for PointerOver State -->
-						<Ellipse x:Name="HoverOverlay"
-								 HorizontalAlignment="{StaticResource IconButtonEllipseHorizontalAlignment}"
-								 VerticalAlignment="{StaticResource IconButtonEllipseVerticalAlignment}"
-								 Fill="{ThemeResource IconButtonEllipseFillPointerOver}"
-								 Opacity="{ThemeResource IconButtonOpacityHiddenState}" />
+						<!-- State layers, in the icon color -->
+						<Border x:Name="StateLayer"
+								Background="{TemplateBinding Foreground}"
+								CornerRadius="{TemplateBinding CornerRadius}"
+								Opacity="0" />
+						<Border x:Name="FocusStateLayer"
+								Background="{TemplateBinding Foreground}"
+								CornerRadius="{TemplateBinding CornerRadius}"
+								Opacity="0" />
 
-						<!-- Ellipse for Pressed State -->
-						<Ellipse x:Name="PressedOverlay"
-								 HorizontalAlignment="{StaticResource IconButtonEllipseHorizontalAlignment}"
-								 VerticalAlignment="{StaticResource IconButtonEllipseVerticalAlignment}"
-								 Fill="{ThemeResource IconButtonEllipseFillPressed}"
-								 Opacity="{ThemeResource IconButtonOpacityHiddenState}" />
-
-						<!-- Ellipse for Focused State -->
-						<Ellipse x:Name="FocusedOverlay"
-								 HorizontalAlignment="{StaticResource IconButtonEllipseHorizontalAlignment}"
-								 VerticalAlignment="{StaticResource IconButtonEllipseVerticalAlignment}"
-								 Fill="{ThemeResource IconButtonEllipseFillFocused}"
-								 Opacity="{ThemeResource IconButtonOpacityHiddenState}" />
-
-						<!-- Content -->
-						<ContentPresenter x:Name="ContentPresenter"
-										  AutomationProperties.AccessibilityView="Raw"
-										  Content="{TemplateBinding Content}"
-										  ContentTemplate="{TemplateBinding ContentTemplate}"
-										  HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}"
-										  VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}" />
+						<Viewbox x:Name="IconViewbox"
+								 Width="{Binding Path=(ut:ControlExtensions.IconWidth), RelativeSource={RelativeSource TemplatedParent}}"
+								 Height="{Binding Path=(ut:ControlExtensions.IconHeight), RelativeSource={RelativeSource TemplatedParent}}"
+								 HorizontalAlignment="Center"
+								 VerticalAlignment="Center">
+							<ContentPresenter x:Name="ContentPresenter"
+											  AutomationProperties.AccessibilityView="Raw"
+											  Content="{TemplateBinding Content}"
+											  ContentTemplate="{TemplateBinding ContentTemplate}" />
+						</Viewbox>
 					</Grid>
 				</ControlTemplate>
 			</Setter.Value>
 		</Setter>
+	</Style>
+
+	<Style x:Key="MaterialFilledIconButtonStyle"
+		   BasedOn="{StaticResource MaterialBaseIconButtonStyle}"
+		   TargetType="Button">
+		<Setter Property="Foreground" Value="{ThemeResource FilledIconButtonForeground}" />
+		<Setter Property="Background" Value="{ThemeResource FilledIconButtonBackground}" />
+		<Setter Property="BorderBrush" Value="{ThemeResource FilledIconButtonBorderBrush}" />
+
+		<Setter Property="Template">
+			<Setter.Value>
+				<ControlTemplate TargetType="Button">
+					<Grid x:Name="Root"
+						  Background="{TemplateBinding Background}"
+						  BorderBrush="{TemplateBinding BorderBrush}"
+						  BorderThickness="{TemplateBinding BorderThickness}"
+						  CornerRadius="{TemplateBinding CornerRadius}">
+						<VisualStateManager.VisualStateGroups>
+							<VisualStateGroup x:Name="CommonStates">
+								<VisualState x:Name="Normal" />
+								<VisualState x:Name="PointerOver">
+									<VisualState.Setters>
+										<Setter Target="StateLayer.Opacity" Value="{StaticResource HoverOpacity}" />
+									</VisualState.Setters>
+								</VisualState>
+								<VisualState x:Name="Pressed">
+									<VisualState.Setters>
+										<Setter Target="StateLayer.Opacity" Value="{StaticResource PressedOpacity}" />
+									</VisualState.Setters>
+								</VisualState>
+								<VisualState x:Name="Disabled">
+									<VisualState.Setters>
+										<Setter Target="Root.Background" Value="{ThemeResource FilledIconButtonBackgroundDisabled}" />
+										<Setter Target="Root.BorderBrush" Value="{ThemeResource FilledIconButtonBorderBrushDisabled}" />
+										<Setter Target="ContentPresenter.Foreground" Value="{ThemeResource FilledIconButtonForegroundDisabled}" />
+									</VisualState.Setters>
+								</VisualState>
+							</VisualStateGroup>
+							<VisualStateGroup x:Name="FocusStates">
+								<VisualState x:Name="Unfocused" />
+								<VisualState x:Name="Focused">
+									<VisualState.Setters>
+										<Setter Target="FocusStateLayer.Opacity" Value="{StaticResource FocusedOpacity}" />
+									</VisualState.Setters>
+								</VisualState>
+								<VisualState x:Name="PointerFocused" />
+							</VisualStateGroup>
+						</VisualStateManager.VisualStateGroups>
+
+						<!-- State layers, in the icon color -->
+						<Border x:Name="StateLayer"
+								Background="{TemplateBinding Foreground}"
+								CornerRadius="{TemplateBinding CornerRadius}"
+								Opacity="0" />
+						<Border x:Name="FocusStateLayer"
+								Background="{TemplateBinding Foreground}"
+								CornerRadius="{TemplateBinding CornerRadius}"
+								Opacity="0" />
+
+						<Viewbox x:Name="IconViewbox"
+								 Width="{Binding Path=(ut:ControlExtensions.IconWidth), RelativeSource={RelativeSource TemplatedParent}}"
+								 Height="{Binding Path=(ut:ControlExtensions.IconHeight), RelativeSource={RelativeSource TemplatedParent}}"
+								 HorizontalAlignment="Center"
+								 VerticalAlignment="Center">
+							<ContentPresenter x:Name="ContentPresenter"
+											  AutomationProperties.AccessibilityView="Raw"
+											  Content="{TemplateBinding Content}"
+											  ContentTemplate="{TemplateBinding ContentTemplate}" />
+						</Viewbox>
+					</Grid>
+				</ControlTemplate>
+			</Setter.Value>
+		</Setter>
+	</Style>
+
+	<Style x:Key="MaterialFilledTonalIconButtonStyle"
+		   BasedOn="{StaticResource MaterialBaseIconButtonStyle}"
+		   TargetType="Button">
+		<Setter Property="Foreground" Value="{ThemeResource FilledTonalIconButtonForeground}" />
+		<Setter Property="Background" Value="{ThemeResource FilledTonalIconButtonBackground}" />
+		<Setter Property="BorderBrush" Value="{ThemeResource FilledTonalIconButtonBorderBrush}" />
+
+		<Setter Property="Template">
+			<Setter.Value>
+				<ControlTemplate TargetType="Button">
+					<Grid x:Name="Root"
+						  Background="{TemplateBinding Background}"
+						  BorderBrush="{TemplateBinding BorderBrush}"
+						  BorderThickness="{TemplateBinding BorderThickness}"
+						  CornerRadius="{TemplateBinding CornerRadius}">
+						<VisualStateManager.VisualStateGroups>
+							<VisualStateGroup x:Name="CommonStates">
+								<VisualState x:Name="Normal" />
+								<VisualState x:Name="PointerOver">
+									<VisualState.Setters>
+										<Setter Target="StateLayer.Opacity" Value="{StaticResource HoverOpacity}" />
+									</VisualState.Setters>
+								</VisualState>
+								<VisualState x:Name="Pressed">
+									<VisualState.Setters>
+										<Setter Target="StateLayer.Opacity" Value="{StaticResource PressedOpacity}" />
+									</VisualState.Setters>
+								</VisualState>
+								<VisualState x:Name="Disabled">
+									<VisualState.Setters>
+										<Setter Target="Root.Background" Value="{ThemeResource FilledTonalIconButtonBackgroundDisabled}" />
+										<Setter Target="Root.BorderBrush" Value="{ThemeResource FilledTonalIconButtonBorderBrushDisabled}" />
+										<Setter Target="ContentPresenter.Foreground" Value="{ThemeResource FilledTonalIconButtonForegroundDisabled}" />
+									</VisualState.Setters>
+								</VisualState>
+							</VisualStateGroup>
+							<VisualStateGroup x:Name="FocusStates">
+								<VisualState x:Name="Unfocused" />
+								<VisualState x:Name="Focused">
+									<VisualState.Setters>
+										<Setter Target="FocusStateLayer.Opacity" Value="{StaticResource FocusedOpacity}" />
+									</VisualState.Setters>
+								</VisualState>
+								<VisualState x:Name="PointerFocused" />
+							</VisualStateGroup>
+						</VisualStateManager.VisualStateGroups>
+
+						<!-- State layers, in the icon color -->
+						<Border x:Name="StateLayer"
+								Background="{TemplateBinding Foreground}"
+								CornerRadius="{TemplateBinding CornerRadius}"
+								Opacity="0" />
+						<Border x:Name="FocusStateLayer"
+								Background="{TemplateBinding Foreground}"
+								CornerRadius="{TemplateBinding CornerRadius}"
+								Opacity="0" />
+
+						<Viewbox x:Name="IconViewbox"
+								 Width="{Binding Path=(ut:ControlExtensions.IconWidth), RelativeSource={RelativeSource TemplatedParent}}"
+								 Height="{Binding Path=(ut:ControlExtensions.IconHeight), RelativeSource={RelativeSource TemplatedParent}}"
+								 HorizontalAlignment="Center"
+								 VerticalAlignment="Center">
+							<ContentPresenter x:Name="ContentPresenter"
+											  AutomationProperties.AccessibilityView="Raw"
+											  Content="{TemplateBinding Content}"
+											  ContentTemplate="{TemplateBinding ContentTemplate}" />
+						</Viewbox>
+					</Grid>
+				</ControlTemplate>
+			</Setter.Value>
+		</Setter>
+	</Style>
+
+	<Style x:Key="MaterialOutlinedIconButtonStyle"
+		   BasedOn="{StaticResource MaterialBaseIconButtonStyle}"
+		   TargetType="Button">
+		<Setter Property="Foreground" Value="{ThemeResource OutlinedIconButtonForeground}" />
+		<Setter Property="Background" Value="{ThemeResource OutlinedIconButtonBackground}" />
+		<Setter Property="BorderBrush" Value="{ThemeResource OutlinedIconButtonBorderBrush}" />
+		<Setter Property="BorderThickness" Value="{ThemeResource OutlinedIconButtonBorderThickness}" />
+
+		<Setter Property="Template">
+			<Setter.Value>
+				<ControlTemplate TargetType="Button">
+					<Grid x:Name="Root"
+						  Background="{TemplateBinding Background}"
+						  BorderBrush="{TemplateBinding BorderBrush}"
+						  BorderThickness="{TemplateBinding BorderThickness}"
+						  CornerRadius="{TemplateBinding CornerRadius}">
+						<VisualStateManager.VisualStateGroups>
+							<VisualStateGroup x:Name="CommonStates">
+								<VisualState x:Name="Normal" />
+								<VisualState x:Name="PointerOver">
+									<VisualState.Setters>
+										<Setter Target="StateLayer.Opacity" Value="{StaticResource HoverOpacity}" />
+									</VisualState.Setters>
+								</VisualState>
+								<VisualState x:Name="Pressed">
+									<VisualState.Setters>
+										<Setter Target="StateLayer.Opacity" Value="{StaticResource PressedOpacity}" />
+									</VisualState.Setters>
+								</VisualState>
+								<VisualState x:Name="Disabled">
+									<VisualState.Setters>
+										<Setter Target="Root.Background" Value="{ThemeResource OutlinedIconButtonBackgroundDisabled}" />
+										<Setter Target="Root.BorderBrush" Value="{ThemeResource OutlinedIconButtonBorderBrushDisabled}" />
+										<Setter Target="ContentPresenter.Foreground" Value="{ThemeResource OutlinedIconButtonForegroundDisabled}" />
+									</VisualState.Setters>
+								</VisualState>
+							</VisualStateGroup>
+							<VisualStateGroup x:Name="FocusStates">
+								<VisualState x:Name="Unfocused" />
+								<VisualState x:Name="Focused">
+									<VisualState.Setters>
+										<Setter Target="FocusStateLayer.Opacity" Value="{StaticResource FocusedOpacity}" />
+									</VisualState.Setters>
+								</VisualState>
+								<VisualState x:Name="PointerFocused" />
+							</VisualStateGroup>
+						</VisualStateManager.VisualStateGroups>
+
+						<!-- State layers, in the icon color -->
+						<Border x:Name="StateLayer"
+								Background="{TemplateBinding Foreground}"
+								CornerRadius="{TemplateBinding CornerRadius}"
+								Opacity="0" />
+						<Border x:Name="FocusStateLayer"
+								Background="{TemplateBinding Foreground}"
+								CornerRadius="{TemplateBinding CornerRadius}"
+								Opacity="0" />
+
+						<Viewbox x:Name="IconViewbox"
+								 Width="{Binding Path=(ut:ControlExtensions.IconWidth), RelativeSource={RelativeSource TemplatedParent}}"
+								 Height="{Binding Path=(ut:ControlExtensions.IconHeight), RelativeSource={RelativeSource TemplatedParent}}"
+								 HorizontalAlignment="Center"
+								 VerticalAlignment="Center">
+							<ContentPresenter x:Name="ContentPresenter"
+											  AutomationProperties.AccessibilityView="Raw"
+											  Content="{TemplateBinding Content}"
+											  ContentTemplate="{TemplateBinding ContentTemplate}" />
+						</Viewbox>
+					</Grid>
+				</ControlTemplate>
+			</Setter.Value>
+		</Setter>
+	</Style>
+
+	<Style x:Key="MaterialIconButtonXSmallStyle"
+		   BasedOn="{StaticResource MaterialIconButtonStyle}"
+		   TargetType="Button">
+		<Setter Property="MinWidth" Value="{ThemeResource MaterialIconButtonXSmallContainerSize}" />
+		<Setter Property="MinHeight" Value="{ThemeResource MaterialIconButtonXSmallContainerSize}" />
+		<Setter Property="CornerRadius" Value="{ThemeResource MaterialShapeButtonXSmallCornerRadius}" />
+		<Setter Property="ut:ControlExtensions.IconWidth" Value="{ThemeResource MaterialIconButtonXSmallIconSize}" />
+		<Setter Property="ut:ControlExtensions.IconHeight" Value="{ThemeResource MaterialIconButtonXSmallIconSize}" />
+	</Style>
+
+	<Style x:Key="MaterialIconButtonSmallStyle"
+		   BasedOn="{StaticResource MaterialIconButtonStyle}"
+		   TargetType="Button" />
+
+	<Style x:Key="MaterialIconButtonMediumStyle"
+		   BasedOn="{StaticResource MaterialIconButtonStyle}"
+		   TargetType="Button">
+		<Setter Property="MinWidth" Value="{ThemeResource MaterialIconButtonMediumContainerSize}" />
+		<Setter Property="MinHeight" Value="{ThemeResource MaterialIconButtonMediumContainerSize}" />
+		<Setter Property="CornerRadius" Value="{ThemeResource MaterialShapeButtonMediumCornerRadius}" />
+		<Setter Property="ut:ControlExtensions.IconWidth" Value="{ThemeResource MaterialIconButtonMediumIconSize}" />
+		<Setter Property="ut:ControlExtensions.IconHeight" Value="{ThemeResource MaterialIconButtonMediumIconSize}" />
+	</Style>
+
+	<Style x:Key="MaterialIconButtonLargeStyle"
+		   BasedOn="{StaticResource MaterialIconButtonStyle}"
+		   TargetType="Button">
+		<Setter Property="MinWidth" Value="{ThemeResource MaterialIconButtonLargeContainerSize}" />
+		<Setter Property="MinHeight" Value="{ThemeResource MaterialIconButtonLargeContainerSize}" />
+		<Setter Property="CornerRadius" Value="{ThemeResource MaterialShapeButtonLargeCornerRadius}" />
+		<Setter Property="ut:ControlExtensions.IconWidth" Value="{ThemeResource MaterialIconButtonLargeIconSize}" />
+		<Setter Property="ut:ControlExtensions.IconHeight" Value="{ThemeResource MaterialIconButtonLargeIconSize}" />
+	</Style>
+
+	<Style x:Key="MaterialIconButtonXLargeStyle"
+		   BasedOn="{StaticResource MaterialIconButtonStyle}"
+		   TargetType="Button">
+		<Setter Property="MinWidth" Value="{ThemeResource MaterialIconButtonXLargeContainerSize}" />
+		<Setter Property="MinHeight" Value="{ThemeResource MaterialIconButtonXLargeContainerSize}" />
+		<Setter Property="CornerRadius" Value="{ThemeResource MaterialShapeButtonXLargeCornerRadius}" />
+		<Setter Property="ut:ControlExtensions.IconWidth" Value="{ThemeResource MaterialIconButtonXLargeIconSize}" />
+		<Setter Property="ut:ControlExtensions.IconHeight" Value="{ThemeResource MaterialIconButtonXLargeIconSize}" />
+	</Style>
+
+	<Style x:Key="MaterialFilledIconButtonXSmallStyle"
+		   BasedOn="{StaticResource MaterialFilledIconButtonStyle}"
+		   TargetType="Button">
+		<Setter Property="MinWidth" Value="{ThemeResource MaterialIconButtonXSmallContainerSize}" />
+		<Setter Property="MinHeight" Value="{ThemeResource MaterialIconButtonXSmallContainerSize}" />
+		<Setter Property="CornerRadius" Value="{ThemeResource MaterialShapeButtonXSmallCornerRadius}" />
+		<Setter Property="ut:ControlExtensions.IconWidth" Value="{ThemeResource MaterialIconButtonXSmallIconSize}" />
+		<Setter Property="ut:ControlExtensions.IconHeight" Value="{ThemeResource MaterialIconButtonXSmallIconSize}" />
+	</Style>
+
+	<Style x:Key="MaterialFilledIconButtonSmallStyle"
+		   BasedOn="{StaticResource MaterialFilledIconButtonStyle}"
+		   TargetType="Button" />
+
+	<Style x:Key="MaterialFilledIconButtonMediumStyle"
+		   BasedOn="{StaticResource MaterialFilledIconButtonStyle}"
+		   TargetType="Button">
+		<Setter Property="MinWidth" Value="{ThemeResource MaterialIconButtonMediumContainerSize}" />
+		<Setter Property="MinHeight" Value="{ThemeResource MaterialIconButtonMediumContainerSize}" />
+		<Setter Property="CornerRadius" Value="{ThemeResource MaterialShapeButtonMediumCornerRadius}" />
+		<Setter Property="ut:ControlExtensions.IconWidth" Value="{ThemeResource MaterialIconButtonMediumIconSize}" />
+		<Setter Property="ut:ControlExtensions.IconHeight" Value="{ThemeResource MaterialIconButtonMediumIconSize}" />
+	</Style>
+
+	<Style x:Key="MaterialFilledIconButtonLargeStyle"
+		   BasedOn="{StaticResource MaterialFilledIconButtonStyle}"
+		   TargetType="Button">
+		<Setter Property="MinWidth" Value="{ThemeResource MaterialIconButtonLargeContainerSize}" />
+		<Setter Property="MinHeight" Value="{ThemeResource MaterialIconButtonLargeContainerSize}" />
+		<Setter Property="CornerRadius" Value="{ThemeResource MaterialShapeButtonLargeCornerRadius}" />
+		<Setter Property="ut:ControlExtensions.IconWidth" Value="{ThemeResource MaterialIconButtonLargeIconSize}" />
+		<Setter Property="ut:ControlExtensions.IconHeight" Value="{ThemeResource MaterialIconButtonLargeIconSize}" />
+	</Style>
+
+	<Style x:Key="MaterialFilledIconButtonXLargeStyle"
+		   BasedOn="{StaticResource MaterialFilledIconButtonStyle}"
+		   TargetType="Button">
+		<Setter Property="MinWidth" Value="{ThemeResource MaterialIconButtonXLargeContainerSize}" />
+		<Setter Property="MinHeight" Value="{ThemeResource MaterialIconButtonXLargeContainerSize}" />
+		<Setter Property="CornerRadius" Value="{ThemeResource MaterialShapeButtonXLargeCornerRadius}" />
+		<Setter Property="ut:ControlExtensions.IconWidth" Value="{ThemeResource MaterialIconButtonXLargeIconSize}" />
+		<Setter Property="ut:ControlExtensions.IconHeight" Value="{ThemeResource MaterialIconButtonXLargeIconSize}" />
+	</Style>
+
+	<Style x:Key="MaterialFilledTonalIconButtonXSmallStyle"
+		   BasedOn="{StaticResource MaterialFilledTonalIconButtonStyle}"
+		   TargetType="Button">
+		<Setter Property="MinWidth" Value="{ThemeResource MaterialIconButtonXSmallContainerSize}" />
+		<Setter Property="MinHeight" Value="{ThemeResource MaterialIconButtonXSmallContainerSize}" />
+		<Setter Property="CornerRadius" Value="{ThemeResource MaterialShapeButtonXSmallCornerRadius}" />
+		<Setter Property="ut:ControlExtensions.IconWidth" Value="{ThemeResource MaterialIconButtonXSmallIconSize}" />
+		<Setter Property="ut:ControlExtensions.IconHeight" Value="{ThemeResource MaterialIconButtonXSmallIconSize}" />
+	</Style>
+
+	<Style x:Key="MaterialFilledTonalIconButtonSmallStyle"
+		   BasedOn="{StaticResource MaterialFilledTonalIconButtonStyle}"
+		   TargetType="Button" />
+
+	<Style x:Key="MaterialFilledTonalIconButtonMediumStyle"
+		   BasedOn="{StaticResource MaterialFilledTonalIconButtonStyle}"
+		   TargetType="Button">
+		<Setter Property="MinWidth" Value="{ThemeResource MaterialIconButtonMediumContainerSize}" />
+		<Setter Property="MinHeight" Value="{ThemeResource MaterialIconButtonMediumContainerSize}" />
+		<Setter Property="CornerRadius" Value="{ThemeResource MaterialShapeButtonMediumCornerRadius}" />
+		<Setter Property="ut:ControlExtensions.IconWidth" Value="{ThemeResource MaterialIconButtonMediumIconSize}" />
+		<Setter Property="ut:ControlExtensions.IconHeight" Value="{ThemeResource MaterialIconButtonMediumIconSize}" />
+	</Style>
+
+	<Style x:Key="MaterialFilledTonalIconButtonLargeStyle"
+		   BasedOn="{StaticResource MaterialFilledTonalIconButtonStyle}"
+		   TargetType="Button">
+		<Setter Property="MinWidth" Value="{ThemeResource MaterialIconButtonLargeContainerSize}" />
+		<Setter Property="MinHeight" Value="{ThemeResource MaterialIconButtonLargeContainerSize}" />
+		<Setter Property="CornerRadius" Value="{ThemeResource MaterialShapeButtonLargeCornerRadius}" />
+		<Setter Property="ut:ControlExtensions.IconWidth" Value="{ThemeResource MaterialIconButtonLargeIconSize}" />
+		<Setter Property="ut:ControlExtensions.IconHeight" Value="{ThemeResource MaterialIconButtonLargeIconSize}" />
+	</Style>
+
+	<Style x:Key="MaterialFilledTonalIconButtonXLargeStyle"
+		   BasedOn="{StaticResource MaterialFilledTonalIconButtonStyle}"
+		   TargetType="Button">
+		<Setter Property="MinWidth" Value="{ThemeResource MaterialIconButtonXLargeContainerSize}" />
+		<Setter Property="MinHeight" Value="{ThemeResource MaterialIconButtonXLargeContainerSize}" />
+		<Setter Property="CornerRadius" Value="{ThemeResource MaterialShapeButtonXLargeCornerRadius}" />
+		<Setter Property="ut:ControlExtensions.IconWidth" Value="{ThemeResource MaterialIconButtonXLargeIconSize}" />
+		<Setter Property="ut:ControlExtensions.IconHeight" Value="{ThemeResource MaterialIconButtonXLargeIconSize}" />
+	</Style>
+
+	<Style x:Key="MaterialOutlinedIconButtonXSmallStyle"
+		   BasedOn="{StaticResource MaterialOutlinedIconButtonStyle}"
+		   TargetType="Button">
+		<Setter Property="MinWidth" Value="{ThemeResource MaterialIconButtonXSmallContainerSize}" />
+		<Setter Property="MinHeight" Value="{ThemeResource MaterialIconButtonXSmallContainerSize}" />
+		<Setter Property="CornerRadius" Value="{ThemeResource MaterialShapeButtonXSmallCornerRadius}" />
+		<Setter Property="BorderThickness" Value="{ThemeResource MaterialOutlinedIconButtonXSmallBorderThickness}" />
+		<Setter Property="ut:ControlExtensions.IconWidth" Value="{ThemeResource MaterialIconButtonXSmallIconSize}" />
+		<Setter Property="ut:ControlExtensions.IconHeight" Value="{ThemeResource MaterialIconButtonXSmallIconSize}" />
+	</Style>
+
+	<Style x:Key="MaterialOutlinedIconButtonSmallStyle"
+		   BasedOn="{StaticResource MaterialOutlinedIconButtonStyle}"
+		   TargetType="Button" />
+
+	<Style x:Key="MaterialOutlinedIconButtonMediumStyle"
+		   BasedOn="{StaticResource MaterialOutlinedIconButtonStyle}"
+		   TargetType="Button">
+		<Setter Property="MinWidth" Value="{ThemeResource MaterialIconButtonMediumContainerSize}" />
+		<Setter Property="MinHeight" Value="{ThemeResource MaterialIconButtonMediumContainerSize}" />
+		<Setter Property="CornerRadius" Value="{ThemeResource MaterialShapeButtonMediumCornerRadius}" />
+		<Setter Property="BorderThickness" Value="{ThemeResource MaterialOutlinedIconButtonMediumBorderThickness}" />
+		<Setter Property="ut:ControlExtensions.IconWidth" Value="{ThemeResource MaterialIconButtonMediumIconSize}" />
+		<Setter Property="ut:ControlExtensions.IconHeight" Value="{ThemeResource MaterialIconButtonMediumIconSize}" />
+	</Style>
+
+	<Style x:Key="MaterialOutlinedIconButtonLargeStyle"
+		   BasedOn="{StaticResource MaterialOutlinedIconButtonStyle}"
+		   TargetType="Button">
+		<Setter Property="MinWidth" Value="{ThemeResource MaterialIconButtonLargeContainerSize}" />
+		<Setter Property="MinHeight" Value="{ThemeResource MaterialIconButtonLargeContainerSize}" />
+		<Setter Property="CornerRadius" Value="{ThemeResource MaterialShapeButtonLargeCornerRadius}" />
+		<Setter Property="BorderThickness" Value="{ThemeResource MaterialOutlinedIconButtonLargeBorderThickness}" />
+		<Setter Property="ut:ControlExtensions.IconWidth" Value="{ThemeResource MaterialIconButtonLargeIconSize}" />
+		<Setter Property="ut:ControlExtensions.IconHeight" Value="{ThemeResource MaterialIconButtonLargeIconSize}" />
+	</Style>
+
+	<Style x:Key="MaterialOutlinedIconButtonXLargeStyle"
+		   BasedOn="{StaticResource MaterialOutlinedIconButtonStyle}"
+		   TargetType="Button">
+		<Setter Property="MinWidth" Value="{ThemeResource MaterialIconButtonXLargeContainerSize}" />
+		<Setter Property="MinHeight" Value="{ThemeResource MaterialIconButtonXLargeContainerSize}" />
+		<Setter Property="CornerRadius" Value="{ThemeResource MaterialShapeButtonXLargeCornerRadius}" />
+		<Setter Property="BorderThickness" Value="{ThemeResource MaterialOutlinedIconButtonXLargeBorderThickness}" />
+		<Setter Property="ut:ControlExtensions.IconWidth" Value="{ThemeResource MaterialIconButtonXLargeIconSize}" />
+		<Setter Property="ut:ControlExtensions.IconHeight" Value="{ThemeResource MaterialIconButtonXLargeIconSize}" />
 	</Style>
 
 	<Style x:Key="MaterialDefaultButtonStyle"

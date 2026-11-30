@@ -540,6 +540,77 @@
 					"as": "Thickness"
 				}
 			]
+		},
+		{
+			"file": "src/library/Uno.Material/Styles/Application/v3/Tokens/IconButtonSizes.xaml",
+			"description": "Material 3 Expressive icon button sizes other than the default (Small): container size (the default width, icon plus leading and trailing space, equals the height), icon size and outline width. Corner radii are the button's capped radii.",
+			"themes": {
+				"Default": null,
+				"Light": null,
+				"HighContrast": null
+			},
+			"resources": [
+				{
+					"key": "MaterialIconButtonXSmallContainerSize",
+					"token": "md.comp.icon-button.xsmall.container.height",
+					"as": "Double"
+				},
+				{
+					"key": "MaterialIconButtonXSmallIconSize",
+					"token": "md.comp.icon-button.xsmall.icon.size",
+					"as": "Double"
+				},
+				{
+					"key": "MaterialOutlinedIconButtonXSmallBorderThickness",
+					"token": "md.comp.icon-button.xsmall.outlined.outline.width",
+					"as": "Thickness"
+				},
+				{
+					"key": "MaterialIconButtonMediumContainerSize",
+					"token": "md.comp.icon-button.medium.container.height",
+					"as": "Double"
+				},
+				{
+					"key": "MaterialIconButtonMediumIconSize",
+					"token": "md.comp.icon-button.medium.icon.size",
+					"as": "Double"
+				},
+				{
+					"key": "MaterialOutlinedIconButtonMediumBorderThickness",
+					"token": "md.comp.icon-button.medium.outlined.outline.width",
+					"as": "Thickness"
+				},
+				{
+					"key": "MaterialIconButtonLargeContainerSize",
+					"token": "md.comp.icon-button.large.container.height",
+					"as": "Double"
+				},
+				{
+					"key": "MaterialIconButtonLargeIconSize",
+					"token": "md.comp.icon-button.large.icon.size",
+					"as": "Double"
+				},
+				{
+					"key": "MaterialOutlinedIconButtonLargeBorderThickness",
+					"token": "md.comp.icon-button.large.outlined.outline.width",
+					"as": "Thickness"
+				},
+				{
+					"key": "MaterialIconButtonXLargeContainerSize",
+					"token": "md.comp.icon-button.xlarge.container.height",
+					"as": "Double"
+				},
+				{
+					"key": "MaterialIconButtonXLargeIconSize",
+					"token": "md.comp.icon-button.xlarge.icon.size",
+					"as": "Double"
+				},
+				{
+					"key": "MaterialOutlinedIconButtonXLargeBorderThickness",
+					"token": "md.comp.icon-button.xlarge.outlined.outline.width",
+					"as": "Thickness"
+				}
+			]
 		}
 	]
 }

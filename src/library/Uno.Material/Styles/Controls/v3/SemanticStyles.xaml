@@ -92,8 +92,6 @@
 	<!-- Button.xaml lightweight resources -->
 	<x:String x:Key="ButtonVerticalContentAlignment">Center</x:String>
 	<x:String x:Key="ButtonHorizontalContentAlignment">Center</x:String>
-	<x:String x:Key="IconButtonEllipseVerticalAlignment">Stretch</x:String>
-	<x:String x:Key="IconButtonEllipseHorizontalAlignment">Stretch</x:String>
 
 	<!-- ComboBox.xaml lightweight resources -->
 	<x:String x:Key="ComboBoxUpArrowPathData">M0 0L-5 -5L-10 0H0Z</x:String>
@@ -201,16 +199,35 @@
 			<StaticResource x:Key="TextButtonStateLayerBackgroundPressed" ResourceKey="PrimaryPressedBrush" />
 			<StaticResource x:Key="IconButtonForeground" ResourceKey="OnSurfaceVariantBrush" />
 			<StaticResource x:Key="IconButtonForegroundDisabled" ResourceKey="OnSurfaceLowBrush" />
-			<StaticResource x:Key="IconButtonEllipseFillPointerOver" ResourceKey="PrimaryHoverBrush" />
-			<StaticResource x:Key="IconButtonEllipseFillPressed" ResourceKey="PrimaryPressedBrush" />
-			<StaticResource x:Key="IconButtonEllipseFillFocused" ResourceKey="PrimaryFocusedBrush" />
+			<StaticResource x:Key="IconButtonBackground" ResourceKey="SystemControlTransparentBrush" />
+			<StaticResource x:Key="IconButtonBackgroundDisabled" ResourceKey="SystemControlTransparentBrush" />
+			<StaticResource x:Key="IconButtonBorderBrush" ResourceKey="SystemControlTransparentBrush" />
+			<StaticResource x:Key="IconButtonBorderBrushDisabled" ResourceKey="SystemControlTransparentBrush" />
+			<StaticResource x:Key="FilledIconButtonForeground" ResourceKey="OnPrimaryBrush" />
+			<StaticResource x:Key="FilledIconButtonForegroundDisabled" ResourceKey="OnSurfaceLowBrush" />
+			<StaticResource x:Key="FilledIconButtonBackground" ResourceKey="PrimaryBrush" />
+			<StaticResource x:Key="FilledIconButtonBackgroundDisabled" ResourceKey="OnSurfaceDisabledBrush" />
+			<StaticResource x:Key="FilledIconButtonBorderBrush" ResourceKey="SystemControlTransparentBrush" />
+			<StaticResource x:Key="FilledIconButtonBorderBrushDisabled" ResourceKey="SystemControlTransparentBrush" />
+			<StaticResource x:Key="FilledTonalIconButtonForeground" ResourceKey="OnSecondaryContainerBrush" />
+			<StaticResource x:Key="FilledTonalIconButtonForegroundDisabled" ResourceKey="OnSurfaceLowBrush" />
+			<StaticResource x:Key="FilledTonalIconButtonBackground" ResourceKey="SecondaryContainerBrush" />
+			<StaticResource x:Key="FilledTonalIconButtonBackgroundDisabled" ResourceKey="OnSurfaceDisabledBrush" />
+			<StaticResource x:Key="FilledTonalIconButtonBorderBrush" ResourceKey="SystemControlTransparentBrush" />
+			<StaticResource x:Key="FilledTonalIconButtonBorderBrushDisabled" ResourceKey="SystemControlTransparentBrush" />
+			<StaticResource x:Key="OutlinedIconButtonForeground" ResourceKey="OnSurfaceVariantBrush" />
+			<StaticResource x:Key="OutlinedIconButtonForegroundDisabled" ResourceKey="OnSurfaceLowBrush" />
+			<StaticResource x:Key="OutlinedIconButtonBackground" ResourceKey="SystemControlTransparentBrush" />
+			<StaticResource x:Key="OutlinedIconButtonBackgroundDisabled" ResourceKey="SystemControlTransparentBrush" />
+			<StaticResource x:Key="OutlinedIconButtonBorderBrush" ResourceKey="OutlineVariantBrush" />
+			<StaticResource x:Key="OutlinedIconButtonBorderBrushDisabled" ResourceKey="OutlineVariantBrush" />
+			<x:Double x:Key="IconButtonIconSize">24</x:Double>
+			<Thickness x:Key="OutlinedIconButtonBorderThickness">1</Thickness>
 			<StaticResource x:Key="ButtonMinHeight" ResourceKey="ControlHeightMedium" />
 			<StaticResource x:Key="ButtonMinWidth" ResourceKey="ControlHeightMedium" />
 			<x:Double x:Key="ElevatedButtonElevation">1</x:Double>
 			<x:Double x:Key="ElevatedButtonElevationDisabled">0</x:Double>
 			<x:Double x:Key="ButtonElevation">0</x:Double>
-			<x:Double x:Key="IconButtonOpacityVisibleState">1</x:Double>
-			<x:Double x:Key="IconButtonOpacityHiddenState">0</x:Double>
 			<StaticResource x:Key="ButtonPadding" ResourceKey="Space200HorizontalThickness" />
 			<StaticResource x:Key="TextButtonPadding" ResourceKey="Space200HorizontalThickness" />
 			<Thickness x:Key="ButtonBorderThickness">0</Thickness>
@@ -1247,16 +1264,35 @@
 			<StaticResource x:Key="TextButtonStateLayerBackgroundPressed" ResourceKey="PrimaryPressedBrush" />
 			<StaticResource x:Key="IconButtonForeground" ResourceKey="OnSurfaceVariantBrush" />
 			<StaticResource x:Key="IconButtonForegroundDisabled" ResourceKey="OnSurfaceLowBrush" />
-			<StaticResource x:Key="IconButtonEllipseFillPointerOver" ResourceKey="PrimaryHoverBrush" />
-			<StaticResource x:Key="IconButtonEllipseFillPressed" ResourceKey="PrimaryPressedBrush" />
-			<StaticResource x:Key="IconButtonEllipseFillFocused" ResourceKey="PrimaryFocusedBrush" />
+			<StaticResource x:Key="IconButtonBackground" ResourceKey="SystemControlTransparentBrush" />
+			<StaticResource x:Key="IconButtonBackgroundDisabled" ResourceKey="SystemControlTransparentBrush" />
+			<StaticResource x:Key="IconButtonBorderBrush" ResourceKey="SystemControlTransparentBrush" />
+			<StaticResource x:Key="IconButtonBorderBrushDisabled" ResourceKey="SystemControlTransparentBrush" />
+			<StaticResource x:Key="FilledIconButtonForeground" ResourceKey="OnPrimaryBrush" />
+			<StaticResource x:Key="FilledIconButtonForegroundDisabled" ResourceKey="OnSurfaceLowBrush" />
+			<StaticResource x:Key="FilledIconButtonBackground" ResourceKey="PrimaryBrush" />
+			<StaticResource x:Key="FilledIconButtonBackgroundDisabled" ResourceKey="OnSurfaceDisabledBrush" />
+			<StaticResource x:Key="FilledIconButtonBorderBrush" ResourceKey="SystemControlTransparentBrush" />
+			<StaticResource x:Key="FilledIconButtonBorderBrushDisabled" ResourceKey="SystemControlTransparentBrush" />
+			<StaticResource x:Key="FilledTonalIconButtonForeground" ResourceKey="OnSecondaryContainerBrush" />
+			<StaticResource x:Key="FilledTonalIconButtonForegroundDisabled" ResourceKey="OnSurfaceLowBrush" />
+			<StaticResource x:Key="FilledTonalIconButtonBackground" ResourceKey="SecondaryContainerBrush" />
+			<StaticResource x:Key="FilledTonalIconButtonBackgroundDisabled" ResourceKey="OnSurfaceDisabledBrush" />
+			<StaticResource x:Key="FilledTonalIconButtonBorderBrush" ResourceKey="SystemControlTransparentBrush" />
+			<StaticResource x:Key="FilledTonalIconButtonBorderBrushDisabled" ResourceKey="SystemControlTransparentBrush" />
+			<StaticResource x:Key="OutlinedIconButtonForeground" ResourceKey="OnSurfaceVariantBrush" />
+			<StaticResource x:Key="OutlinedIconButtonForegroundDisabled" ResourceKey="OnSurfaceLowBrush" />
+			<StaticResource x:Key="OutlinedIconButtonBackground" ResourceKey="SystemControlTransparentBrush" />
+			<StaticResource x:Key="OutlinedIconButtonBackgroundDisabled" ResourceKey="SystemControlTransparentBrush" />
+			<StaticResource x:Key="OutlinedIconButtonBorderBrush" ResourceKey="OutlineVariantBrush" />
+			<StaticResource x:Key="OutlinedIconButtonBorderBrushDisabled" ResourceKey="OutlineVariantBrush" />
+			<x:Double x:Key="IconButtonIconSize">24</x:Double>
+			<Thickness x:Key="OutlinedIconButtonBorderThickness">1</Thickness>
 			<StaticResource x:Key="ButtonMinHeight" ResourceKey="ControlHeightMedium" />
 			<StaticResource x:Key="ButtonMinWidth" ResourceKey="ControlHeightMedium" />
 			<x:Double x:Key="ElevatedButtonElevation">1</x:Double>
 			<x:Double x:Key="ElevatedButtonElevationDisabled">0</x:Double>
 			<x:Double x:Key="ButtonElevation">0</x:Double>
-			<x:Double x:Key="IconButtonOpacityVisibleState">1</x:Double>
-			<x:Double x:Key="IconButtonOpacityHiddenState">0</x:Double>
 			<StaticResource x:Key="ButtonPadding" ResourceKey="Space200HorizontalThickness" />
 			<StaticResource x:Key="TextButtonPadding" ResourceKey="Space200HorizontalThickness" />
 			<Thickness x:Key="ButtonBorderThickness">0</Thickness>
