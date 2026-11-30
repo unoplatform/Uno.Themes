@@ -19,6 +19,12 @@
 			<Color x:Key="PrimaryContainerColor">#E5DEFF</Color>
 			<Color x:Key="OnPrimaryContainerColor">#170065</Color>
 
+			<!-- Primary Fixed: identical in Light and Dark -->
+			<Color x:Key="PrimaryFixedColor">#E4DFFF</Color>
+			<Color x:Key="PrimaryFixedDimColor">#C7BFFF</Color>
+			<Color x:Key="OnPrimaryFixedColor">#170065</Color>
+			<Color x:Key="OnPrimaryFixedVariantColor">#4129BA</Color>
+
 			<!-- Primary Variant Legacy Colors -->
 			<Color x:Key="PrimaryVariantDarkColor">#0021C1</Color>
 			<Color x:Key="PrimaryVariantLightColor">#9679FF</Color>
@@ -29,6 +35,12 @@
 			<Color x:Key="SecondaryContainerColor">#EBDDFF</Color>
 			<Color x:Key="OnSecondaryContainerColor">#220555</Color>
 
+			<!-- Secondary Fixed: identical in Light and Dark -->
+			<Color x:Key="SecondaryFixedColor">#EBDDFF</Color>
+			<Color x:Key="SecondaryFixedDimColor">#D3BBFF</Color>
+			<Color x:Key="OnSecondaryFixedColor">#260059</Color>
+			<Color x:Key="OnSecondaryFixedVariantColor">#533689</Color>
+
 			<!-- Secondary Variant Legacy Colors -->
 			<Color x:Key="SecondaryVariantDarkColor">#3B2574</Color>
 			<Color x:Key="SecondaryVariantLightColor">#9B7BD5</Color>
@@ -38,6 +50,12 @@
 			<Color x:Key="OnTertiaryColor">#FFFFFF</Color>
 			<Color x:Key="TertiaryContainerColor">#CFE4FF</Color>
 			<Color x:Key="OnTertiaryContainerColor">#001D36</Color>
+
+			<!-- Tertiary Fixed: identical in Light and Dark -->
+			<Color x:Key="TertiaryFixedColor">#D1E4FF</Color>
+			<Color x:Key="TertiaryFixedDimColor">#9FCAFF</Color>
+			<Color x:Key="OnTertiaryFixedColor">#001D36</Color>
+			<Color x:Key="OnTertiaryFixedVariantColor">#00497D</Color>
 
 			<!-- Error -->
 			<Color x:Key="ErrorColor">#B3261E</Color>
@@ -58,12 +76,24 @@
 			<Color x:Key="OnSurfaceInverseColor">#F4EFF4</Color>
 			<Color x:Key="SurfaceTintColor">#5946D2</Color>
 
+			<!-- Surface Containers -->
+			<Color x:Key="SurfaceDimColor">#DDD9DE</Color>
+			<Color x:Key="SurfaceBrightColor">#FDF8FD</Color>
+			<Color x:Key="SurfaceContainerLowestColor">#FFFFFF</Color>
+			<Color x:Key="SurfaceContainerLowColor">#F7F2F8</Color>
+			<Color x:Key="SurfaceContainerColor">#F1ECF2</Color>
+			<Color x:Key="SurfaceContainerHighColor">#EBE7EC</Color>
+			<Color x:Key="SurfaceContainerHighestColor">#E5E1E7</Color>
+
 			<!-- Outline -->
 			<Color x:Key="OutlineColor">#79747E</Color>
 			<Color x:Key="OutlineVariantColor">#C9C5D0</Color>
 
 			<!-- Shadow -->
 			<Color x:Key="ShadowColor">#33000000</Color>
+
+			<!-- Scrim -->
+			<Color x:Key="ScrimColor">#000000</Color>
 		</ResourceDictionary>
 
 		<!-- Dark Theme -->
@@ -75,6 +105,12 @@
 			<Color x:Key="OnPrimaryContainerColor">#E4DFFF</Color>
 			<Color x:Key="PrimaryInverseColor">#2A009F</Color>
 
+			<!-- Primary Fixed: identical in Light and Dark -->
+			<Color x:Key="PrimaryFixedColor">#E4DFFF</Color>
+			<Color x:Key="PrimaryFixedDimColor">#C7BFFF</Color>
+			<Color x:Key="OnPrimaryFixedColor">#170065</Color>
+			<Color x:Key="OnPrimaryFixedVariantColor">#4129BA</Color>
+
 			<!-- Primary Variant Legacy Colors -->
 			<Color x:Key="PrimaryVariantDarkColor">#4128BA</Color>
 			<Color x:Key="PrimaryVariantLightColor">#C8BFFF</Color>
@@ -85,6 +121,12 @@
 			<Color x:Key="SecondaryContainerColor">#433C52</Color>
 			<Color x:Key="OnSecondaryContainerColor">#EDDFFF</Color>
 
+			<!-- Secondary Fixed: identical in Light and Dark -->
+			<Color x:Key="SecondaryFixedColor">#EBDDFF</Color>
+			<Color x:Key="SecondaryFixedDimColor">#D3BBFF</Color>
+			<Color x:Key="OnSecondaryFixedColor">#260059</Color>
+			<Color x:Key="OnSecondaryFixedVariantColor">#533689</Color>
+
 			<!-- Secondary Variant Legacy Colors -->
 			<Color x:Key="SecondaryVariantDarkColor">#441F8A</Color>
 			<Color x:Key="SecondaryVariantLightColor">#EBE6F1</Color>
@@ -94,6 +136,12 @@
 			<Color x:Key="OnTertiaryColor">#003258</Color>
 			<Color x:Key="TertiaryContainerColor">#00497D</Color>
 			<Color x:Key="OnTertiaryContainerColor">#D1E4FF</Color>
+
+			<!-- Tertiary Fixed: identical in Light and Dark -->
+			<Color x:Key="TertiaryFixedColor">#D1E4FF</Color>
+			<Color x:Key="TertiaryFixedDimColor">#9FCAFF</Color>
+			<Color x:Key="OnTertiaryFixedColor">#001D36</Color>
+			<Color x:Key="OnTertiaryFixedVariantColor">#00497D</Color>
 
 			<!-- Error -->
 			<Color x:Key="ErrorColor">#FFB4AB</Color>
@@ -114,12 +162,24 @@
 			<Color x:Key="OnSurfaceInverseColor">#1C1B1F</Color>
 			<Color x:Key="SurfaceTintColor">#C7BFFF</Color>
 
+			<!-- Surface Containers -->
+			<Color x:Key="SurfaceDimColor">#141317</Color>
+			<Color x:Key="SurfaceBrightColor">#3A383D</Color>
+			<Color x:Key="SurfaceContainerLowestColor">#0E0E11</Color>
+			<Color x:Key="SurfaceContainerLowColor">#1C1B1F</Color>
+			<Color x:Key="SurfaceContainerColor">#201F23</Color>
+			<Color x:Key="SurfaceContainerHighColor">#2B292D</Color>
+			<Color x:Key="SurfaceContainerHighestColor">#353438</Color>
+
 			<!-- Outline -->
 			<Color x:Key="OutlineColor">#928F99</Color>
 			<Color x:Key="OutlineVariantColor">#57545D</Color>
 
 			<!-- Shadow -->
 			<Color x:Key="ShadowColor">#33000000</Color>
+
+			<!-- Scrim -->
+			<Color x:Key="ScrimColor">#000000</Color>
 		</ResourceDictionary>
 	</ResourceDictionary.ThemeDictionaries>
 

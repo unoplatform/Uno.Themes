@@ -126,6 +126,7 @@ internal sealed class SeedColorPaletteGenerator
 		// Error palette is intentionally omitted — it uses fixed values (hue=25, chroma=84)
 		// independent of the seed color, matching the Material Theme Builder behavior.
 		// The built-in SharedColorPalette.xaml already defines the correct Error colors.
+		// Scrim is not seed-derived either (M3 pins it to black), so the base palette keeps it.
 
 		// Build the resource dictionary
 		var lightDict = new ResourceDictionary();
@@ -159,6 +160,10 @@ internal sealed class SeedColorPaletteGenerator
 		SetColor(lightDict, darkDict, "TertiaryContainerColor", tertiary, 90, 30);
 		SetColor(lightDict, darkDict, "OnTertiaryContainerColor", tertiary, 10, 90);
 
+		SetFixedColors(lightDict, darkDict, "Primary", primary);
+		SetFixedColors(lightDict, darkDict, "Secondary", secondary);
+		SetFixedColors(lightDict, darkDict, "Tertiary", tertiary);
+
 		// Background
 		SetColor(lightDict, darkDict, "BackgroundColor", neutral, 99, 10);
 		SetColor(lightDict, darkDict, "OnBackgroundColor", neutral, 10, 90);
@@ -173,6 +178,15 @@ internal sealed class SeedColorPaletteGenerator
 		// SurfaceTint is M3's alias of Primary, so it follows the pinned value.
 		lightDict["SurfaceTintColor"] = ArgbToColor(lightPrimary);
 		darkDict["SurfaceTintColor"] = ArgbToColor(primary.GetArgb(80));
+
+		// Surface containers, at the M3 tones.
+		SetColor(lightDict, darkDict, "SurfaceDimColor", neutral, 87, 6);
+		SetColor(lightDict, darkDict, "SurfaceBrightColor", neutral, 98, 24);
+		SetColor(lightDict, darkDict, "SurfaceContainerLowestColor", neutral, 100, 4);
+		SetColor(lightDict, darkDict, "SurfaceContainerLowColor", neutral, 96, 10);
+		SetColor(lightDict, darkDict, "SurfaceContainerColor", neutral, 94, 12);
+		SetColor(lightDict, darkDict, "SurfaceContainerHighColor", neutral, 92, 17);
+		SetColor(lightDict, darkDict, "SurfaceContainerHighestColor", neutral, 90, 22);
 
 		// Outline
 		SetColor(lightDict, darkDict, "OutlineColor", neutralVariant, 50, 60);
@@ -242,6 +256,19 @@ internal sealed class SeedColorPaletteGenerator
 	{
 		lightDict[key] = ArgbToColor(palette.GetArgb(lightTone));
 		darkDict[key] = ArgbToColor(palette.GetArgb(darkTone));
+	}
+
+	/// <summary>
+	/// Writes M3's fixed roles for one key palette. They keep the same tone in Light and Dark, so
+	/// a fixed container looks identical in both themes.
+	/// </summary>
+	private static void SetFixedColors(
+		ResourceDictionary lightDict, ResourceDictionary darkDict, string role, TonalPalette palette)
+	{
+		SetColor(lightDict, darkDict, role + "FixedColor", palette, 90, 90);
+		SetColor(lightDict, darkDict, role + "FixedDimColor", palette, 80, 80);
+		SetColor(lightDict, darkDict, "On" + role + "FixedColor", palette, 10, 10);
+		SetColor(lightDict, darkDict, "On" + role + "FixedVariantColor", palette, 30, 30);
 	}
 
 	private static Color WithOpaqueAlpha(Color color) =>

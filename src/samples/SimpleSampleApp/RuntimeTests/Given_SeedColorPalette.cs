@@ -699,20 +699,99 @@ public class Given_SeedColorPalette
 
 	[TestMethod]
 	[RunsOnUIThread]
-	public void When_SeedIsSet_Then_ErrorBrushesKeepTheBasePalette()
+	[DataRow("Error")]
+	[DataRow("Scrim")]
+	public void When_SeedIsSet_Then_PinnedRoleBrushesKeepTheBasePalette(string role)
 	{
-		// Error is deliberately not generated from the seed (M3 pins it), so its brushes must
-		// not drift when a seed is applied.
+		// Error and Scrim are deliberately not generated from the seed (M3 pins them), so their
+		// brushes must not drift when a seed is applied.
 		var container = CreateThemedContainer(out var theme);
 
-		var error = GetBrush(container, "ErrorBrush");
-		var baseError = error.Color;
+		var brush = GetBrush(container, role + "Brush");
+		var baseColor = brush.Color;
 
 		theme.Colors = new ThemeColors { PrimarySeed = ToColor(unchecked((int)0xFF006495)) };
 
-		Assert.AreEqual(baseError, error.Color, "ErrorBrush must not follow the seed.");
-		Assert.AreEqual(GetColor(container, "ErrorColor"), error.Color,
-			"ErrorBrush should still match the theme's ErrorColor.");
+		Assert.AreEqual(baseColor, brush.Color, $"{role}Brush must not follow the seed.");
+		Assert.AreEqual(GetColor(container, role + "Color"), brush.Color,
+			$"{role}Brush should still match the theme's {role}Color.");
+	}
+
+	// ─────────────────────────────────────────────────────────────────────
+	// M3 surface-container and fixed roles.
+	// ─────────────────────────────────────────────────────────────────────
+
+	[TestMethod]
+	[RunsOnUIThread]
+	[DataRow("SurfaceDimColor", 87, 6)]
+	[DataRow("SurfaceBrightColor", 98, 24)]
+	[DataRow("SurfaceContainerLowestColor", 100, 4)]
+	[DataRow("SurfaceContainerLowColor", 96, 10)]
+	[DataRow("SurfaceContainerColor", 94, 12)]
+	[DataRow("SurfaceContainerHighColor", 92, 17)]
+	[DataRow("SurfaceContainerHighestColor", 90, 22)]
+	public void When_SeedIsSet_Then_SurfaceContainersUseTheM3Tones(string key, int lightTone, int darkTone)
+	{
+		var seed = ToColor(unchecked((int)0xFF006495));
+
+		foreach (var (themeKey, tone) in new[] { ("Light", lightTone), ("Default", darkTone) })
+		{
+			var actual = HctColor.FromArgb(ToArgb(GetGeneratedColor(seed, themeKey, key))).Tone;
+			Assert.AreEqual(tone, actual, 1.0, $"{themeKey}/{key} should sit at M3 tone {tone}, got {actual:F1}.");
+		}
+	}
+
+	[TestMethod]
+	[RunsOnUIThread]
+	[DataRow("Primary")]
+	[DataRow("Secondary")]
+	[DataRow("Tertiary")]
+	public void When_SeedIsSet_Then_FixedRolesAreTheLightContainerPairInBothThemes(string role)
+	{
+		// M3 defines the fixed roles as the Light theme's container tones (90 / 10, with 80 / 30 for
+		// the dim and variant steps), held constant across themes. Comparing against the container
+		// roles also proves each fixed role reads from its own key palette.
+		var seed = ToColor(unchecked((int)0xFF006495));
+		Color Generated(string themeKey, string key) => GetGeneratedColor(seed, themeKey, key);
+
+		foreach (var themeKey in new[] { "Light", "Default" })
+		{
+			Assert.AreEqual(Generated("Light", $"{role}ContainerColor"), Generated(themeKey, $"{role}FixedColor"),
+				$"{themeKey}/{role}FixedColor");
+			Assert.AreEqual(Generated("Light", $"On{role}ContainerColor"), Generated(themeKey, $"On{role}FixedColor"),
+				$"{themeKey}/On{role}FixedColor");
+			Assert.AreEqual(Generated("Default", $"{role}Color"), Generated(themeKey, $"{role}FixedDimColor"),
+				$"{themeKey}/{role}FixedDimColor");
+			Assert.AreEqual(Generated("Default", $"{role}ContainerColor"), Generated(themeKey, $"On{role}FixedVariantColor"),
+				$"{themeKey}/On{role}FixedVariantColor");
+		}
+	}
+
+	[TestMethod]
+	[RunsOnUIThread]
+	public void When_NoSeedIsSet_Then_SimpleSurfaceContainersAndFixedRolesFollowM3()
+	{
+		var theme = new SimpleTheme();
+
+		// Light containers darken toward OnSurface, Dark ones lighten; Dim and Bright bracket them.
+		foreach (var (themeKey, direction) in new[] { ("Light", -1), ("Default", 1) })
+		{
+			double Tone(string key) => HctColor.FromArgb(ToArgb(GetThemeColor(theme, themeKey, key))).Tone;
+
+			for (int i = 1; i < SurfaceContainerLadder.Length; i++)
+			{
+				Assert.IsTrue(direction * (Tone(SurfaceContainerLadder[i]) - Tone(SurfaceContainerLadder[i - 1])) > 0,
+					$"{themeKey}: {SurfaceContainerLadder[i]} should step further from Surface than {SurfaceContainerLadder[i - 1]}.");
+			}
+
+			Assert.IsTrue(Tone("SurfaceDimColor") < Tone("SurfaceBrightColor"), $"{themeKey}: SurfaceDim should be darker than SurfaceBright.");
+		}
+
+		foreach (var key in SemanticColorKeys.Where(k => k.Contains("Fixed")))
+		{
+			Assert.AreEqual(GetThemeColor(theme, "Light", key), GetThemeColor(theme, "Default", key),
+				$"{key} is a fixed role and must not change with the theme.");
+		}
 	}
 
 	[TestMethod]
@@ -943,6 +1022,20 @@ public class Given_SeedColorPalette
 		"SurfaceColor", "OnSurfaceColor", "SurfaceVariantColor", "OnSurfaceVariantColor",
 		"SurfaceInverseColor", "OnSurfaceInverseColor", "SurfaceTintColor",
 		"OutlineColor", "OutlineVariantColor",
+		"PrimaryFixedColor", "PrimaryFixedDimColor", "OnPrimaryFixedColor", "OnPrimaryFixedVariantColor",
+		"SecondaryFixedColor", "SecondaryFixedDimColor", "OnSecondaryFixedColor", "OnSecondaryFixedVariantColor",
+		"TertiaryFixedColor", "TertiaryFixedDimColor", "OnTertiaryFixedColor", "OnTertiaryFixedVariantColor",
+		"SurfaceDimColor", "SurfaceBrightColor",
+		"SurfaceContainerLowestColor", "SurfaceContainerLowColor", "SurfaceContainerColor",
+		"SurfaceContainerHighColor", "SurfaceContainerHighestColor",
+		"ScrimColor",
+	};
+
+	/// <summary>M3's surface containers, ordered from the one nearest <c>Surface</c> to the one nearest <c>OnSurface</c>.</summary>
+	private static readonly string[] SurfaceContainerLadder =
+	{
+		"SurfaceContainerLowestColor", "SurfaceContainerLowColor", "SurfaceContainerColor",
+		"SurfaceContainerHighColor", "SurfaceContainerHighestColor",
 	};
 
 	/// <summary>
@@ -1027,11 +1120,19 @@ public class Given_SeedColorPalette
 		configure?.Invoke(colors);
 
 		var theme = new SimpleTheme { Colors = colors };
+		return GetThemeColor(theme, themeKey, colorKey);
+	}
 
+	/// <summary>
+	/// Reads one color for an explicit theme: the last match in the theme's merge tree, which is the
+	/// highest-precedence color layer (see <see cref="GetGeneratedColor"/> for why the indexer won't do).
+	/// </summary>
+	private static Color GetThemeColor(ResourceDictionary theme, string themeKey, string colorKey)
+	{
 		object? found = null;
 		Visit(theme);
 
-		Assert.IsNotNull(found, $"{colorKey} was not generated into the '{themeKey}' theme dictionary");
+		Assert.IsNotNull(found, $"{colorKey} was not found in the '{themeKey}' theme dictionary");
 		return (Color)found;
 
 		void Visit(ResourceDictionary dictionary)

@@ -37,6 +37,12 @@ partial class Theme
 			[ResourceKeyDefinition(typeof(Brush), "PrimaryDisabledBrush")]
 			public static ThemeResourceKey<Brush> Disabled => new("PrimaryDisabledBrush");
 
+			[ResourceKeyDefinition(typeof(Brush), "PrimaryFixedBrush")]
+			public static ThemeResourceKey<Brush> Fixed => new("PrimaryFixedBrush");
+
+			[ResourceKeyDefinition(typeof(Brush), "PrimaryFixedDimBrush")]
+			public static ThemeResourceKey<Brush> FixedDim => new("PrimaryFixedDimBrush");
+
 			public static class Inverse
 			{
 				[ResourceKeyDefinition(typeof(Brush), "PrimaryInverseBrush")]
@@ -187,6 +193,12 @@ partial class Theme
 			[ResourceKeyDefinition(typeof(Brush), "OnPrimaryDisabledBrush")]
 			public static ThemeResourceKey<Brush> Disabled => new("OnPrimaryDisabledBrush");
 
+			[ResourceKeyDefinition(typeof(Brush), "OnPrimaryFixedBrush")]
+			public static ThemeResourceKey<Brush> Fixed => new("OnPrimaryFixedBrush");
+
+			[ResourceKeyDefinition(typeof(Brush), "OnPrimaryFixedVariantBrush")]
+			public static ThemeResourceKey<Brush> FixedVariant => new("OnPrimaryFixedVariantBrush");
+
 			public static class Container
 			{
 				[ResourceKeyDefinition(typeof(Brush), "OnPrimaryContainerBrush")]
@@ -246,6 +258,12 @@ partial class Theme
 
 			[ResourceKeyDefinition(typeof(Brush), "SecondaryDisabledBrush")]
 			public static ThemeResourceKey<Brush> Disabled => new("SecondaryDisabledBrush");
+
+			[ResourceKeyDefinition(typeof(Brush), "SecondaryFixedBrush")]
+			public static ThemeResourceKey<Brush> Fixed => new("SecondaryFixedBrush");
+
+			[ResourceKeyDefinition(typeof(Brush), "SecondaryFixedDimBrush")]
+			public static ThemeResourceKey<Brush> FixedDim => new("SecondaryFixedDimBrush");
 
 			public static class Container
 			{
@@ -367,6 +385,12 @@ partial class Theme
 			[ResourceKeyDefinition(typeof(Brush), "OnSecondaryDisabledBrush")]
 			public static ThemeResourceKey<Brush> Disabled => new("OnSecondaryDisabledBrush");
 
+			[ResourceKeyDefinition(typeof(Brush), "OnSecondaryFixedBrush")]
+			public static ThemeResourceKey<Brush> Fixed => new("OnSecondaryFixedBrush");
+
+			[ResourceKeyDefinition(typeof(Brush), "OnSecondaryFixedVariantBrush")]
+			public static ThemeResourceKey<Brush> FixedVariant => new("OnSecondaryFixedVariantBrush");
+
 			public static class Container
 			{
 				[ResourceKeyDefinition(typeof(Brush), "OnSecondaryContainerBrush")]
@@ -425,6 +449,12 @@ partial class Theme
 
 			[ResourceKeyDefinition(typeof(Brush), "TertiaryDisabledBrush")]
 			public static ThemeResourceKey<Brush> Disabled => new("TertiaryDisabledBrush");
+
+			[ResourceKeyDefinition(typeof(Brush), "TertiaryFixedBrush")]
+			public static ThemeResourceKey<Brush> Fixed => new("TertiaryFixedBrush");
+
+			[ResourceKeyDefinition(typeof(Brush), "TertiaryFixedDimBrush")]
+			public static ThemeResourceKey<Brush> FixedDim => new("TertiaryFixedDimBrush");
 
 			public static class Container
 			{
@@ -485,6 +515,12 @@ partial class Theme
 
 			[ResourceKeyDefinition(typeof(Brush), "OnTertiaryDisabledBrush")]
 			public static ThemeResourceKey<Brush> Disabled => new("OnTertiaryDisabledBrush");
+
+			[ResourceKeyDefinition(typeof(Brush), "OnTertiaryFixedBrush")]
+			public static ThemeResourceKey<Brush> Fixed => new("OnTertiaryFixedBrush");
+
+			[ResourceKeyDefinition(typeof(Brush), "OnTertiaryFixedVariantBrush")]
+			public static ThemeResourceKey<Brush> FixedVariant => new("OnTertiaryFixedVariantBrush");
 
 			public static class Container
 			{
@@ -726,6 +762,27 @@ partial class Theme
 			[ResourceKeyDefinition(typeof(Brush), "SurfaceDisabledBrush")]
 			public static ThemeResourceKey<Brush> Disabled => new("SurfaceDisabledBrush");
 
+			[ResourceKeyDefinition(typeof(Brush), "SurfaceDimBrush")]
+			public static ThemeResourceKey<Brush> Dim => new("SurfaceDimBrush");
+
+			[ResourceKeyDefinition(typeof(Brush), "SurfaceBrightBrush")]
+			public static ThemeResourceKey<Brush> Bright => new("SurfaceBrightBrush");
+
+			[ResourceKeyDefinition(typeof(Brush), "SurfaceContainerLowestBrush")]
+			public static ThemeResourceKey<Brush> ContainerLowest => new("SurfaceContainerLowestBrush");
+
+			[ResourceKeyDefinition(typeof(Brush), "SurfaceContainerLowBrush")]
+			public static ThemeResourceKey<Brush> ContainerLow => new("SurfaceContainerLowBrush");
+
+			[ResourceKeyDefinition(typeof(Brush), "SurfaceContainerBrush")]
+			public static ThemeResourceKey<Brush> Container => new("SurfaceContainerBrush");
+
+			[ResourceKeyDefinition(typeof(Brush), "SurfaceContainerHighBrush")]
+			public static ThemeResourceKey<Brush> ContainerHigh => new("SurfaceContainerHighBrush");
+
+			[ResourceKeyDefinition(typeof(Brush), "SurfaceContainerHighestBrush")]
+			public static ThemeResourceKey<Brush> ContainerHighest => new("SurfaceContainerHighestBrush");
+
 			public static class Variant
 			{
 				[ResourceKeyDefinition(typeof(Brush), "SurfaceVariantBrush")]
@@ -935,6 +992,12 @@ partial class Theme
 				[ResourceKeyDefinition(typeof(Brush), "OutlineVariantDisabledBrush")]
 				public static ThemeResourceKey<Brush> Disabled => new("OutlineVariantDisabledBrush");
 			}
+		}
+
+		public static class Scrim
+		{
+			[ResourceKeyDefinition(typeof(Brush), "ScrimBrush")]
+			public static ThemeResourceKey<Brush> Default => new("ScrimBrush");
 		}
 	}
 }

@@ -47,9 +47,10 @@ internal static class SemanticBrushUpdater
 	// The base (state-less) brush declares no Opacity in XAML, so it keeps the default.
 	private const double OpaqueOpacity = 1.0;
 
-	// role index -> brush keys for that role, one per interaction state. Precomputed because
-	// Apply runs on every theme rebuild — including once per frame while a color picker is
-	// dragged — and building ~288 key strings each pass would be pure garbage on WASM.
+	// role index -> brush keys for that role, one per interaction state (only the base key for a
+	// stateless role). Precomputed because Apply runs on every theme rebuild — including once per
+	// frame while a color picker is dragged — and building the key strings each pass would be pure
+	// garbage on WASM.
 	private static readonly string[][] _brushKeys = BuildBrushKeys();
 
 	// Opacity token per interaction state, parallel to ThemesConstants.BrushStateSuffixes.
@@ -65,8 +66,11 @@ internal static class SemanticBrushUpdater
 		for (int i = 0; i < colorKeys.Length; i++)
 		{
 			var role = colorKeys[i].Substring(0, colorKeys[i].Length - ColorSuffix.Length);
-			keys[i] = new string[states.Length];
-			for (int j = 0; j < states.Length; j++)
+
+			// States are ordered base-first (BrushStateSuffixes), so a stateless role keeps only the first.
+			var count = ThemesConstants.StatelessBrushColorKeys.Contains(colorKeys[i]) ? 1 : states.Length;
+			keys[i] = new string[count];
+			for (int j = 0; j < count; j++)
 			{
 				keys[i][j] = role + states[j] + BrushSuffix;
 			}
@@ -107,13 +111,9 @@ internal static class SemanticBrushUpdater
 
 			for (int i = 0; i < colorKeys.Length; i++)
 			{
-				var roleBrushKeys = _brushKeys[i];
-
-				// States are ordered base-first (BrushStateSuffixes), so a stateless role keeps only its first key.
-				var count = colorKeys[i] == ThemesConstants.StatelessBrushColorKey ? 1 : roleBrushKeys.Length;
-				for (int j = 0; j < count; j++)
+				foreach (var brushKey in _brushKeys[i])
 				{
-					themed[roleBrushKeys[j]] = new SolidColorBrush();
+					themed[brushKey] = new SolidColorBrush();
 				}
 			}
 

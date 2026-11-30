@@ -132,7 +132,7 @@ Seed colors can be changed at runtime — for example from a settings page or a 
 This works because the semantic brushes are updated in place rather than replaced, and it covers the state variants too (`PrimaryHoverBrush`, `PrimaryDisabledBrush`, …) along with their opacities — so overriding a token such as `HoverOpacity` in your override dictionary reaches those brushes as well.
 
 > [!NOTE]
-> Roles that are not generated from the seed — the four `Error*` keys — keep their base-palette values, and a `*Brush` key you define yourself in an override dictionary still wins over the generated one.
+> Roles that are not generated from the seed — the four `Error*` keys and `ScrimColor` — keep their base-palette values, and a `*Brush` key you define yourself in an override dictionary still wins over the generated one.
 
 ### Using `SemanticThemeHelper`
 

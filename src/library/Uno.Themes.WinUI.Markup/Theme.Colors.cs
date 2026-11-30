@@ -24,6 +24,12 @@ partial class Theme
 
 			[ResourceKeyDefinition(typeof(Color), "PrimaryVariantLightColor")]
 			public static ThemeResourceKey<Color> VariantLight => new("PrimaryVariantLightColor");
+
+			[ResourceKeyDefinition(typeof(Color), "PrimaryFixedColor")]
+			public static ThemeResourceKey<Color> Fixed => new("PrimaryFixedColor");
+
+			[ResourceKeyDefinition(typeof(Color), "PrimaryFixedDimColor")]
+			public static ThemeResourceKey<Color> FixedDim => new("PrimaryFixedDimColor");
 		}
 
 		public static class OnPrimary
@@ -33,6 +39,12 @@ partial class Theme
 
 			[ResourceKeyDefinition(typeof(Color), "OnPrimaryContainerColor")]
 			public static ThemeResourceKey<Color> Container => new("OnPrimaryContainerColor");
+
+			[ResourceKeyDefinition(typeof(Color), "OnPrimaryFixedColor")]
+			public static ThemeResourceKey<Color> Fixed => new("OnPrimaryFixedColor");
+
+			[ResourceKeyDefinition(typeof(Color), "OnPrimaryFixedVariantColor")]
+			public static ThemeResourceKey<Color> FixedVariant => new("OnPrimaryFixedVariantColor");
 		}
 
 		public static class Secondary
@@ -48,6 +60,12 @@ partial class Theme
 
 			[ResourceKeyDefinition(typeof(Color), "SecondaryVariantLightColor")]
 			public static ThemeResourceKey<Color> VariantLight => new("SecondaryVariantLightColor");
+
+			[ResourceKeyDefinition(typeof(Color), "SecondaryFixedColor")]
+			public static ThemeResourceKey<Color> Fixed => new("SecondaryFixedColor");
+
+			[ResourceKeyDefinition(typeof(Color), "SecondaryFixedDimColor")]
+			public static ThemeResourceKey<Color> FixedDim => new("SecondaryFixedDimColor");
 		}
 
 		public static class OnSecondary
@@ -57,6 +75,12 @@ partial class Theme
 
 			[ResourceKeyDefinition(typeof(Color), "OnSecondaryContainerColor")]
 			public static ThemeResourceKey<Color> Container => new("OnSecondaryContainerColor");
+
+			[ResourceKeyDefinition(typeof(Color), "OnSecondaryFixedColor")]
+			public static ThemeResourceKey<Color> Fixed => new("OnSecondaryFixedColor");
+
+			[ResourceKeyDefinition(typeof(Color), "OnSecondaryFixedVariantColor")]
+			public static ThemeResourceKey<Color> FixedVariant => new("OnSecondaryFixedVariantColor");
 		}
 
 		public static class Tertiary
@@ -66,6 +90,12 @@ partial class Theme
 
 			[ResourceKeyDefinition(typeof(Color), "TertiaryContainerColor")]
 			public static ThemeResourceKey<Color> Container => new("TertiaryContainerColor");
+
+			[ResourceKeyDefinition(typeof(Color), "TertiaryFixedColor")]
+			public static ThemeResourceKey<Color> Fixed => new("TertiaryFixedColor");
+
+			[ResourceKeyDefinition(typeof(Color), "TertiaryFixedDimColor")]
+			public static ThemeResourceKey<Color> FixedDim => new("TertiaryFixedDimColor");
 		}
 
 		public static class OnTertiary
@@ -75,6 +105,12 @@ partial class Theme
 
 			[ResourceKeyDefinition(typeof(Color), "OnTertiaryContainerColor")]
 			public static ThemeResourceKey<Color> Container => new("OnTertiaryContainerColor");
+
+			[ResourceKeyDefinition(typeof(Color), "OnTertiaryFixedColor")]
+			public static ThemeResourceKey<Color> Fixed => new("OnTertiaryFixedColor");
+
+			[ResourceKeyDefinition(typeof(Color), "OnTertiaryFixedVariantColor")]
+			public static ThemeResourceKey<Color> FixedVariant => new("OnTertiaryFixedVariantColor");
 		}
 
 		public static class Error
@@ -120,6 +156,27 @@ partial class Theme
 
 			[ResourceKeyDefinition(typeof(Color), "SurfaceTintColor")]
 			public static ThemeResourceKey<Color> Tint => new("SurfaceTintColor");
+
+			[ResourceKeyDefinition(typeof(Color), "SurfaceDimColor")]
+			public static ThemeResourceKey<Color> Dim => new("SurfaceDimColor");
+
+			[ResourceKeyDefinition(typeof(Color), "SurfaceBrightColor")]
+			public static ThemeResourceKey<Color> Bright => new("SurfaceBrightColor");
+
+			[ResourceKeyDefinition(typeof(Color), "SurfaceContainerLowestColor")]
+			public static ThemeResourceKey<Color> ContainerLowest => new("SurfaceContainerLowestColor");
+
+			[ResourceKeyDefinition(typeof(Color), "SurfaceContainerLowColor")]
+			public static ThemeResourceKey<Color> ContainerLow => new("SurfaceContainerLowColor");
+
+			[ResourceKeyDefinition(typeof(Color), "SurfaceContainerColor")]
+			public static ThemeResourceKey<Color> Container => new("SurfaceContainerColor");
+
+			[ResourceKeyDefinition(typeof(Color), "SurfaceContainerHighColor")]
+			public static ThemeResourceKey<Color> ContainerHigh => new("SurfaceContainerHighColor");
+
+			[ResourceKeyDefinition(typeof(Color), "SurfaceContainerHighestColor")]
+			public static ThemeResourceKey<Color> ContainerHighest => new("SurfaceContainerHighestColor");
 		}
 
 		public static class OnSurface
@@ -141,6 +198,12 @@ partial class Theme
 
 			[ResourceKeyDefinition(typeof(Color), "OutlineVariantColor")]
 			public static ThemeResourceKey<Color> Variant => new("OutlineVariantColor");
+		}
+
+		public static class Scrim
+		{
+			[ResourceKeyDefinition(typeof(Color), "ScrimColor")]
+			public static ThemeResourceKey<Color> Default => new("ScrimColor");
 		}
 
 	}

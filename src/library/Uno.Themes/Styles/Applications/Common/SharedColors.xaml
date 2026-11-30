@@ -877,6 +877,49 @@
 			<SolidColorBrush x:Key="SurfaceTintBrush"
 							 Color="{StaticResource SurfaceTintColor}" />
 
+			<!--#region Stateless M3 roles-->
+			<SolidColorBrush x:Key="PrimaryFixedBrush"
+							 Color="{StaticResource PrimaryFixedColor}" />
+			<SolidColorBrush x:Key="PrimaryFixedDimBrush"
+							 Color="{StaticResource PrimaryFixedDimColor}" />
+			<SolidColorBrush x:Key="OnPrimaryFixedBrush"
+							 Color="{StaticResource OnPrimaryFixedColor}" />
+			<SolidColorBrush x:Key="OnPrimaryFixedVariantBrush"
+							 Color="{StaticResource OnPrimaryFixedVariantColor}" />
+			<SolidColorBrush x:Key="SecondaryFixedBrush"
+							 Color="{StaticResource SecondaryFixedColor}" />
+			<SolidColorBrush x:Key="SecondaryFixedDimBrush"
+							 Color="{StaticResource SecondaryFixedDimColor}" />
+			<SolidColorBrush x:Key="OnSecondaryFixedBrush"
+							 Color="{StaticResource OnSecondaryFixedColor}" />
+			<SolidColorBrush x:Key="OnSecondaryFixedVariantBrush"
+							 Color="{StaticResource OnSecondaryFixedVariantColor}" />
+			<SolidColorBrush x:Key="TertiaryFixedBrush"
+							 Color="{StaticResource TertiaryFixedColor}" />
+			<SolidColorBrush x:Key="TertiaryFixedDimBrush"
+							 Color="{StaticResource TertiaryFixedDimColor}" />
+			<SolidColorBrush x:Key="OnTertiaryFixedBrush"
+							 Color="{StaticResource OnTertiaryFixedColor}" />
+			<SolidColorBrush x:Key="OnTertiaryFixedVariantBrush"
+							 Color="{StaticResource OnTertiaryFixedVariantColor}" />
+			<SolidColorBrush x:Key="SurfaceDimBrush"
+							 Color="{StaticResource SurfaceDimColor}" />
+			<SolidColorBrush x:Key="SurfaceBrightBrush"
+							 Color="{StaticResource SurfaceBrightColor}" />
+			<SolidColorBrush x:Key="SurfaceContainerLowestBrush"
+							 Color="{StaticResource SurfaceContainerLowestColor}" />
+			<SolidColorBrush x:Key="SurfaceContainerLowBrush"
+							 Color="{StaticResource SurfaceContainerLowColor}" />
+			<SolidColorBrush x:Key="SurfaceContainerBrush"
+							 Color="{StaticResource SurfaceContainerColor}" />
+			<SolidColorBrush x:Key="SurfaceContainerHighBrush"
+							 Color="{StaticResource SurfaceContainerHighColor}" />
+			<SolidColorBrush x:Key="SurfaceContainerHighestBrush"
+							 Color="{StaticResource SurfaceContainerHighestColor}" />
+			<SolidColorBrush x:Key="ScrimBrush"
+							 Color="{StaticResource ScrimColor}" />
+			<!--#endregion Stateless M3 roles-->
+
 		</ResourceDictionary>
 		<ResourceDictionary x:Key="Light">
 
@@ -1753,6 +1796,49 @@
 			<!--#region SurfaceTintColor-->
 			<SolidColorBrush x:Key="SurfaceTintBrush"
 							 Color="{StaticResource SurfaceTintColor}" />
+
+			<!--#region Stateless M3 roles-->
+			<SolidColorBrush x:Key="PrimaryFixedBrush"
+							 Color="{StaticResource PrimaryFixedColor}" />
+			<SolidColorBrush x:Key="PrimaryFixedDimBrush"
+							 Color="{StaticResource PrimaryFixedDimColor}" />
+			<SolidColorBrush x:Key="OnPrimaryFixedBrush"
+							 Color="{StaticResource OnPrimaryFixedColor}" />
+			<SolidColorBrush x:Key="OnPrimaryFixedVariantBrush"
+							 Color="{StaticResource OnPrimaryFixedVariantColor}" />
+			<SolidColorBrush x:Key="SecondaryFixedBrush"
+							 Color="{StaticResource SecondaryFixedColor}" />
+			<SolidColorBrush x:Key="SecondaryFixedDimBrush"
+							 Color="{StaticResource SecondaryFixedDimColor}" />
+			<SolidColorBrush x:Key="OnSecondaryFixedBrush"
+							 Color="{StaticResource OnSecondaryFixedColor}" />
+			<SolidColorBrush x:Key="OnSecondaryFixedVariantBrush"
+							 Color="{StaticResource OnSecondaryFixedVariantColor}" />
+			<SolidColorBrush x:Key="TertiaryFixedBrush"
+							 Color="{StaticResource TertiaryFixedColor}" />
+			<SolidColorBrush x:Key="TertiaryFixedDimBrush"
+							 Color="{StaticResource TertiaryFixedDimColor}" />
+			<SolidColorBrush x:Key="OnTertiaryFixedBrush"
+							 Color="{StaticResource OnTertiaryFixedColor}" />
+			<SolidColorBrush x:Key="OnTertiaryFixedVariantBrush"
+							 Color="{StaticResource OnTertiaryFixedVariantColor}" />
+			<SolidColorBrush x:Key="SurfaceDimBrush"
+							 Color="{StaticResource SurfaceDimColor}" />
+			<SolidColorBrush x:Key="SurfaceBrightBrush"
+							 Color="{StaticResource SurfaceBrightColor}" />
+			<SolidColorBrush x:Key="SurfaceContainerLowestBrush"
+							 Color="{StaticResource SurfaceContainerLowestColor}" />
+			<SolidColorBrush x:Key="SurfaceContainerLowBrush"
+							 Color="{StaticResource SurfaceContainerLowColor}" />
+			<SolidColorBrush x:Key="SurfaceContainerBrush"
+							 Color="{StaticResource SurfaceContainerColor}" />
+			<SolidColorBrush x:Key="SurfaceContainerHighBrush"
+							 Color="{StaticResource SurfaceContainerHighColor}" />
+			<SolidColorBrush x:Key="SurfaceContainerHighestBrush"
+							 Color="{StaticResource SurfaceContainerHighestColor}" />
+			<SolidColorBrush x:Key="ScrimBrush"
+							 Color="{StaticResource ScrimColor}" />
+			<!--#endregion Stateless M3 roles-->
 			<!--#endregion SurfaceTintColor-->
 		</ResourceDictionary>
 		<ResourceDictionary x:Key="HighContrast">
@@ -2630,6 +2716,49 @@
 			<!--#region SurfaceTintColor-->
 			<SolidColorBrush x:Key="SurfaceTintBrush"
 							 Color="{StaticResource SurfaceTintColor}" />
+
+			<!--#region Stateless M3 roles-->
+			<SolidColorBrush x:Key="PrimaryFixedBrush"
+							 Color="{StaticResource PrimaryFixedColor}" />
+			<SolidColorBrush x:Key="PrimaryFixedDimBrush"
+							 Color="{StaticResource PrimaryFixedDimColor}" />
+			<SolidColorBrush x:Key="OnPrimaryFixedBrush"
+							 Color="{StaticResource OnPrimaryFixedColor}" />
+			<SolidColorBrush x:Key="OnPrimaryFixedVariantBrush"
+							 Color="{StaticResource OnPrimaryFixedVariantColor}" />
+			<SolidColorBrush x:Key="SecondaryFixedBrush"
+							 Color="{StaticResource SecondaryFixedColor}" />
+			<SolidColorBrush x:Key="SecondaryFixedDimBrush"
+							 Color="{StaticResource SecondaryFixedDimColor}" />
+			<SolidColorBrush x:Key="OnSecondaryFixedBrush"
+							 Color="{StaticResource OnSecondaryFixedColor}" />
+			<SolidColorBrush x:Key="OnSecondaryFixedVariantBrush"
+							 Color="{StaticResource OnSecondaryFixedVariantColor}" />
+			<SolidColorBrush x:Key="TertiaryFixedBrush"
+							 Color="{StaticResource TertiaryFixedColor}" />
+			<SolidColorBrush x:Key="TertiaryFixedDimBrush"
+							 Color="{StaticResource TertiaryFixedDimColor}" />
+			<SolidColorBrush x:Key="OnTertiaryFixedBrush"
+							 Color="{StaticResource OnTertiaryFixedColor}" />
+			<SolidColorBrush x:Key="OnTertiaryFixedVariantBrush"
+							 Color="{StaticResource OnTertiaryFixedVariantColor}" />
+			<SolidColorBrush x:Key="SurfaceDimBrush"
+							 Color="{StaticResource SurfaceDimColor}" />
+			<SolidColorBrush x:Key="SurfaceBrightBrush"
+							 Color="{StaticResource SurfaceBrightColor}" />
+			<SolidColorBrush x:Key="SurfaceContainerLowestBrush"
+							 Color="{StaticResource SurfaceContainerLowestColor}" />
+			<SolidColorBrush x:Key="SurfaceContainerLowBrush"
+							 Color="{StaticResource SurfaceContainerLowColor}" />
+			<SolidColorBrush x:Key="SurfaceContainerBrush"
+							 Color="{StaticResource SurfaceContainerColor}" />
+			<SolidColorBrush x:Key="SurfaceContainerHighBrush"
+							 Color="{StaticResource SurfaceContainerHighColor}" />
+			<SolidColorBrush x:Key="SurfaceContainerHighestBrush"
+							 Color="{StaticResource SurfaceContainerHighestColor}" />
+			<SolidColorBrush x:Key="ScrimBrush"
+							 Color="{StaticResource ScrimColor}" />
+			<!--#endregion Stateless M3 roles-->
 			<!--#endregion SurfaceTintColor-->
 		</ResourceDictionary>
 	</ResourceDictionary.ThemeDictionaries>

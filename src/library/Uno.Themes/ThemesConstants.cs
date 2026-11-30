@@ -108,6 +108,13 @@ internal static class ThemesConstants
 		"SurfaceColor", "OnSurfaceColor", "SurfaceVariantColor", "OnSurfaceVariantColor",
 		"SurfaceInverseColor", "OnSurfaceInverseColor", "SurfaceTintColor",
 		"OutlineColor", "OutlineVariantColor",
+		"PrimaryFixedColor", "PrimaryFixedDimColor", "OnPrimaryFixedColor", "OnPrimaryFixedVariantColor",
+		"SecondaryFixedColor", "SecondaryFixedDimColor", "OnSecondaryFixedColor", "OnSecondaryFixedVariantColor",
+		"TertiaryFixedColor", "TertiaryFixedDimColor", "OnTertiaryFixedColor", "OnTertiaryFixedVariantColor",
+		"SurfaceDimColor", "SurfaceBrightColor",
+		"SurfaceContainerLowestColor", "SurfaceContainerLowColor", "SurfaceContainerColor",
+		"SurfaceContainerHighColor", "SurfaceContainerHighestColor",
+		"ScrimColor",
 	};
 
 	/// <summary>
@@ -120,8 +127,19 @@ internal static class ThemesConstants
 	};
 
 	/// <summary>
-	/// The one role in <see cref="SemanticColorKeys"/> with only the base brush: it has none of the
-	/// <see cref="BrushStateSuffixes"/> variants.
+	/// The roles in <see cref="SemanticColorKeys"/> with only the base brush: they have none of the
+	/// <see cref="BrushStateSuffixes"/> variants. M3 draws state layers with the content color, never
+	/// with these container, fixed or scrim roles, so their state brushes would only cost rebuild time.
 	/// </summary>
-	public const string StatelessBrushColorKey = "SurfaceTintColor";
+	public static readonly System.Collections.Generic.HashSet<string> StatelessBrushColorKeys = new(System.StringComparer.Ordinal)
+	{
+		"SurfaceTintColor",
+		"PrimaryFixedColor", "PrimaryFixedDimColor", "OnPrimaryFixedColor", "OnPrimaryFixedVariantColor",
+		"SecondaryFixedColor", "SecondaryFixedDimColor", "OnSecondaryFixedColor", "OnSecondaryFixedVariantColor",
+		"TertiaryFixedColor", "TertiaryFixedDimColor", "OnTertiaryFixedColor", "OnTertiaryFixedVariantColor",
+		"SurfaceDimColor", "SurfaceBrightColor",
+		"SurfaceContainerLowestColor", "SurfaceContainerLowColor", "SurfaceContainerColor",
+		"SurfaceContainerHighColor", "SurfaceContainerHighestColor",
+		"ScrimColor",
+	};
 }
