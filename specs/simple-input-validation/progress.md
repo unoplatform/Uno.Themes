@@ -170,6 +170,10 @@ No bump needed: master's Uno already ships unoplatform/uno#24838. The framework'
       is itself a `FrameworkElement`, so the gain there is the Border's brushes and bindings, not the element. The
       AutoSuggestBox's inner TextBox keeps its pair loaded: a binding drives them, and only a state setter loads a
       deferred part. Guarded by `When_FirstErrorAfterThemeSwitch_Then_ErrorPartsLoadInTheCurrentTheme` (red before)
+- [x] RP11 — deferred to unoplatform/uno#26881: in Inline mode the ComboBox's reserved error row shifts its drop-down
+      (20px gap with `Below`, 10px off with `Centered`), because Uno places the drop-down against the whole control
+      where WinUI uses the template's `Background` part. A `Header` or `Description` shifts the Fluent ComboBox the
+      same way, so the fix is the framework's; the Simple ComboBox will then need a `Background` part. Noted in the PR
 - [x] RP13 — the six templates' `ErrorPresenter.Foreground="{ThemeResource ErrorBrush}"` is removed: a probe showed
       the framework's loaded error content doesn't inherit it (a custom `ErrorTemplate` with no `Foreground` took the
       control's), so it did nothing; the Simple list and icon set `ErrorBrush` themselves. The doc's custom
@@ -298,8 +302,11 @@ After RP12:
 - Renders were not compared again: the change only defers parts that are collapsed until an error state shows them,
   and the size and error-look tests pass unchanged.
 
-After RP13:
+After RP11 and RP13:
 
+- RP11: a temporary runtime-test probe measured the drop-down against the field (Simple Inline: 20 / 10 / 20px for
+  `Below` / `Centered` / `Auto` with the last item; Fluent with a `Header`: 28px up with `Auto`, covering the header,
+  13px with `Centered`). A throwaway app on stock Uno.Sdk 7.0.22 reproduces it, `Description` included (20px gap).
 - RP13: a temporary probe (Inline, TextBox and ComboBox, own `ErrorTemplate` with no `Foreground`) found the
   presenter's `Foreground` at `ErrorBrush` and the error text at the control's `Foreground`. The new assertion passes
   without the setter, as expected.
