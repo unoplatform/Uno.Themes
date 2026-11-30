@@ -386,8 +386,10 @@ public class Given_DesignTokens
 		Assert.AreEqual(new CornerRadius(4, 4, 0, 0), await ResolveCornerRadius(4.0, "FilledPasswordBoxCornerRadius"));
 		Assert.AreEqual(new CornerRadius(4, 4, 0, 0), await ResolveCornerRadius(4.0, "DatePickerCornerRadius"));
 		Assert.AreEqual(new CornerRadius(4, 4, 0, 0), await ResolveCornerRadius(4.0, "CalendarDatePickerBackgroundCornerRadius"));
-		Assert.AreEqual(new CornerRadius(4, 0, 0, 4), await ResolveCornerRadius(4.0, "SliderHorizontalFillCornerRadius"));
-		Assert.AreEqual(new CornerRadius(0, 0, 4, 4), await ResolveCornerRadius(4.0, "SliderVerticalFillCornerRadius"));
+		// v3 slider tracks are 16px thick, with a radius of half that (capped at 8); v2 tracks keep 4.
+		var sliderRadius = MaterialThemeVersion.IsExpressive ? 8 : 4;
+		Assert.AreEqual(new CornerRadius(sliderRadius, 0, 0, sliderRadius), await ResolveCornerRadius(4.0, "SliderHorizontalFillCornerRadius"));
+		Assert.AreEqual(new CornerRadius(0, 0, sliderRadius, sliderRadius), await ResolveCornerRadius(4.0, "SliderVerticalFillCornerRadius"));
 		Assert.AreEqual(new CornerRadius(8, 0, 0, 0), await ResolveCornerRadius(4.0, "NavigationViewContentGridCornerRadius"));
 		Assert.AreEqual(new CornerRadius(28, 0, 0, 28), await ResolveCornerRadius(4.0, "MaterialNavigationViewItemCornerRadiusLeftOnly"));
 		Assert.AreEqual(16.0, await ResolveRadius(4.0, "SwitchKnobRadius"), 0.001);
@@ -399,7 +401,8 @@ public class Given_DesignTokens
 		Assert.AreEqual(new CornerRadius(28, 0, 0, 28), await ResolveCornerRadius(16.0, "MaterialNavigationViewItemCornerRadiusLeftOnly"),
 			"The left-only radius is capped at half the 56px item, like the full one.");
 		Assert.AreEqual(16.0, await ResolveRadius(16.0, "SwitchKnobRadius"), 0.001);
-		Assert.AreEqual(new CornerRadius(4, 0, 0, 4), await ResolveCornerRadius(16.0, "SliderHorizontalFillCornerRadius"),
+		Assert.AreEqual(new CornerRadius(0), await ResolveCornerRadius(0.0, "SliderHorizontalFillCornerRadius"));
+		Assert.AreEqual(new CornerRadius(sliderRadius, 0, 0, sliderRadius), await ResolveCornerRadius(16.0, "SliderHorizontalFillCornerRadius"),
 			"The slider fill keeps its rounded end: its radius does not grow past the literal it replaced.");
 		Assert.AreEqual(2.0, await ResolveRadius(16.0, "NavigationViewSelectionIndicatorRadius"), 0.001);
 		Assert.AreEqual(2.0, await ResolveRadius(4.0, "NavigationViewSelectionIndicatorRadius"), 0.001);
@@ -586,6 +589,12 @@ public class Given_DesignTokens
 	[DataRow("SwitchKnobRadius", 16.0)]
 	public void When_DefaultSpacingChanges_Then_ControlSizeKeysStayFixed(string key, double expected)
 	{
+		// The v3 slider follows md.comp.slider (16px tracks); the key must still ignore DefaultSpacing.
+		if (key == "SliderFillThickness" && MaterialThemeVersion.IsExpressive)
+		{
+			expected = 16.0;
+		}
+
 		foreach (var spacing in new[] { 0.0, double.NaN, 64.0 })
 		{
 			var theme = MaterialThemeVersion.Create();

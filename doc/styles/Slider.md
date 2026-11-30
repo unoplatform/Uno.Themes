@@ -62,3 +62,9 @@ IsDefaultStyle\*: Styles in this column will be set as the default implicit styl
 | `SliderVerticalWidth`                 | `Double`          | `ControlHeightSmall`                           | `ControlHeightSmall`                           |
 
 <!-- END GENERATED -->
+
+## Material v3 (preview)
+
+With `MaterialExpressiveTheme`, the slider is the Material 3 Expressive slider (`md.comp.slider`): 16px active and inactive tracks (`SliderFillThickness`, `SliderTrackThickness`), a 4 × 44 bar handle that narrows to 2px while dragged (`SliderHandleThickness`, `SliderHandleThicknessPressed`), a 6px gap on each side of the handle, and a 4px stop indicator at the end of the inactive track (`SliderStopIndicatorSize`, `SliderStopIndicatorFill`). The inactive track uses `SecondaryContainerBrush`. The track ends are rounded with the `MaterialShapeSliderTrack` radius, which follows `DefaultCornerRadius` up to half the track.
+
+The template parts are `HorizontalActiveTrack` / `HorizontalInactiveTrack` (and their vertical counterparts) instead of v2's `HorizontalTrackRect`; the thumb is still `HorizontalThumb` / `VerticalThumb`.

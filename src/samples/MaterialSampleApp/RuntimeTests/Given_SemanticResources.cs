@@ -239,7 +239,8 @@ public class Given_SemanticResources
 		await UnitTestsUIContentHelper.WaitForLoaded(probe);
 		await UnitTestsUIContentHelper.WaitForIdle();
 
-		Assert.AreEqual(20.0, probe.Width, 0.001, $"SliderThumbWidth under {appearance}");
+		// v3: the 4px handle plus its 6px gap on each side.
+		Assert.AreEqual(MaterialThemeVersion.IsExpressive ? 16.0 : 20.0, probe.Width, 0.001, $"SliderThumbWidth under {appearance}");
 	}
 
 	private static Button CreateResourceProbe(string background, string foreground)

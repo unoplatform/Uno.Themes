@@ -84,5 +84,7 @@ public class MaterialExpressiveTheme : MaterialTheme
 		new("MaterialShapeButtonXLargeSquare", 7, 28),
 		// 80px medium FAB (md.comp.fab.medium, 20): 0.3 x the side, like v2's FABs.
 		new("MaterialShapeFabMedium", 5, 24),
+		// 16px slider tracks (md.comp.slider): half the thickness, so the outer ends stay round.
+		new("MaterialShapeSliderTrack", 2, 8),
 	};
 }

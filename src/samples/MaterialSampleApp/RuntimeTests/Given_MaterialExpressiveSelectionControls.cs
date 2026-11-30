@@ -6,6 +6,7 @@ using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Media;
 using Microsoft.UI.Xaml.Shapes;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
+using Uno.Material;
 using Uno.Themes.Samples.Helpers;
 using Uno.UI.RuntimeTests;
 using Windows.UI;
@@ -62,6 +63,43 @@ public class Given_MaterialExpressiveSelectionControls
 		Assert.IsNotNull(box, "The template should have a BackgroundBorder");
 		Assert.AreEqual(18, box.ActualWidth, 0.5, "box size");
 		Assert.AreEqual(new CornerRadius(2), checkBox.CornerRadius, "box corner");
+	}
+
+	[TestMethod]
+	[RunsOnUIThread]
+	public async Task When_SliderRendered_Then_ItIsTheExpressiveSlider()
+	{
+		// md.comp.slider: 16px tracks, a 4 x 44 handle with a 6px gap on each side, a 4px stop indicator.
+		var host = new StackPanel { Width = 300 };
+		host.Resources.MergedDictionaries.Add(new MaterialExpressiveTheme());
+		var slider = new Slider { Minimum = 0, Maximum = 100, Value = 50, Style = (Style)host.Resources["MaterialSliderStyle"] };
+		host.Children.Add(slider);
+
+		UnitTestsUIContentHelper.Content = host;
+		await UnitTestsUIContentHelper.WaitForLoaded(slider);
+		await UnitTestsUIContentHelper.WaitForIdle();
+
+		FrameworkElement Part(string name) => slider.FindFirstDescendant<FrameworkElement>(e => e.Name == name)
+			?? throw new AssertFailedException($"The Slider template should have a {name} part");
+		double Left(FrameworkElement e) => e.TransformToVisual(slider).TransformPoint(default).X;
+
+		var active = Part("HorizontalActiveTrack");
+		var inactive = Part("HorizontalInactiveTrack");
+		var thumb = Part("HorizontalThumb");
+		var handle = thumb.FindFirstDescendant<Border>(b => b.Name == "Handle");
+		Assert.IsNotNull(handle, "The thumb template should have a Handle");
+
+		Assert.AreEqual(44, Part("HorizontalTemplate").ActualHeight, 0.5, "slider height");
+		Assert.AreEqual(16, active.ActualHeight, 0.5, "active track height");
+		Assert.AreEqual(16, inactive.ActualHeight, 0.5, "inactive track height");
+		Assert.AreEqual(4, handle.ActualWidth, 0.5, "handle width");
+		Assert.AreEqual(44, handle.ActualHeight, 0.5, "handle height");
+		Assert.AreEqual(6, Left(handle) - (Left(active) + active.ActualWidth), 0.5, "gap before the handle");
+		Assert.AreEqual(6, Left(inactive) - (Left(handle) + handle.ActualWidth), 0.5, "gap after the handle");
+		Assert.AreEqual(4, Part("HorizontalStopIndicator").ActualWidth, 0.5, "stop indicator size");
+
+		// SecondaryContainer has the same value in v2 and v3, so a container-scoped v3 theme is valid on both CI legs.
+		Assert.AreEqual((Color)host.Resources["SecondaryContainerColor"], ((SolidColorBrush)((Border)inactive).Background).Color, "inactive track");
 	}
 
 	private static void AssertColor(string roleKey, Brush? actual, string what)

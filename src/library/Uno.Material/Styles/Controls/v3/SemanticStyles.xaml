@@ -918,17 +918,20 @@
 			<StaticResource x:Key="SliderFontFamily" ResourceKey="DefaultFontFamily" />
 			<StaticResource x:Key="SliderFontSize" ResourceKey="LabelMediumFontSize" />
 			<StaticResource x:Key="SliderTrackFill" ResourceKey="SecondaryContainerBrush" />
-			<StaticResource x:Key="SliderTrackFillDisabled" ResourceKey="OnSurfaceSelectedBrush" />
+			<StaticResource x:Key="SliderTrackFillDisabled" ResourceKey="OnSurfaceDisabledBrush" />
 			<StaticResource x:Key="SliderTrackValueFill" ResourceKey="PrimaryBrush" />
-			<StaticResource x:Key="SliderTrackValueFillDisabled" ResourceKey="SystemControlDisabledChromeDisabledHighBrush" />
-			<StaticResource x:Key="SliderHorizontalFillCornerRadius" ResourceKey="MaterialShapeSliderFillLeftCornerRadius" />
-			<StaticResource x:Key="SliderVerticalFillCornerRadius" ResourceKey="MaterialShapeSliderFillBottomCornerRadius" />
-			<x:Double x:Key="SliderTrackThickness">4</x:Double>
-			<x:Double x:Key="SliderFillThickness">6</x:Double>
+			<StaticResource x:Key="SliderTrackValueFillDisabled" ResourceKey="OnSurfaceLowBrush" />
+			<!-- md.comp.slider: rounded outer ends (M3's 2px inner corners stay square, so the corners can follow DefaultCornerRadius) -->
+			<StaticResource x:Key="SliderHorizontalFillCornerRadius" ResourceKey="MaterialShapeSliderTrackLeftCornerRadius" />
+			<StaticResource x:Key="SliderHorizontalInactiveTrackCornerRadius" ResourceKey="MaterialShapeSliderTrackRightCornerRadius" />
+			<StaticResource x:Key="SliderVerticalFillCornerRadius" ResourceKey="MaterialShapeSliderTrackBottomCornerRadius" />
+			<StaticResource x:Key="SliderVerticalInactiveTrackCornerRadius" ResourceKey="MaterialShapeSliderTrackTopCornerRadius" />
+			<x:Double x:Key="SliderTrackThickness">16</x:Double>
+			<x:Double x:Key="SliderFillThickness">16</x:Double>
 			<x:Double x:Key="SliderPreContentMargin">14</x:Double>
 			<x:Double x:Key="SliderPostContentMargin">14</x:Double>
-			<StaticResource x:Key="SliderHorizontalHeight" ResourceKey="ControlHeightSmall" />
-			<StaticResource x:Key="SliderVerticalWidth" ResourceKey="ControlHeightSmall" />
+			<x:Double x:Key="SliderHorizontalHeight">44</x:Double>
+			<x:Double x:Key="SliderVerticalWidth">44</x:Double>
 			<StaticResource x:Key="SliderTickBarFill" ResourceKey="OnSurfaceVariantBrush" />
 			<StaticResource x:Key="SliderTickBarFillDisabled" ResourceKey="SystemControlDisabledChromeDisabledHighBrush" />
 			<StaticResource x:Key="SliderInlineTickBarFill" ResourceKey="OnSurfaceVariantBrush" />
@@ -943,13 +946,21 @@
 			<Thickness x:Key="SliderLeftTickBarMargin">0,0,4,0</Thickness>
 			<Thickness x:Key="SliderRightTickBarMargin">4,0,0,0</Thickness>
 			<StaticResource x:Key="SliderThumbBackground" ResourceKey="PrimaryBrush" />
-			<StaticResource x:Key="SliderThumbBackgroundDisabled" ResourceKey="MaterialSliderThumbDisabledBrush" />
-			<x:Double x:Key="SliderThumbWidth">20</x:Double>
-			<x:Double x:Key="SliderThumbHeight">20</x:Double>
-			<x:Double x:Key="SliderThumbCornerRadius">10</x:Double>
+			<StaticResource x:Key="SliderThumbBackgroundDisabled" ResourceKey="OnSurfaceLowBrush" />
+			<!-- The thumb is the 4px handle plus its 6px gap on each side; it is as tall as the handle. -->
+			<x:Double x:Key="SliderThumbWidth">16</x:Double>
+			<x:Double x:Key="SliderThumbHeight">44</x:Double>
+			<x:Double x:Key="SliderHandleThickness">4</x:Double>
+			<x:Double x:Key="SliderHandleThicknessPressed">2</x:Double>
+			<CornerRadius x:Key="SliderHandleCornerRadius">2</CornerRadius>
+			<x:Double x:Key="SliderStopIndicatorSize">4</x:Double>
+			<Thickness x:Key="SliderHorizontalStopIndicatorMargin">0,0,4,0</Thickness>
+			<Thickness x:Key="SliderVerticalStopIndicatorMargin">0,4,0,0</Thickness>
+			<StaticResource x:Key="SliderStopIndicatorFill" ResourceKey="OnSecondaryContainerBrush" />
+			<StaticResource x:Key="SliderStopIndicatorFillDisabled" ResourceKey="OnSurfaceLowBrush" />
 			<StaticResource x:Key="SliderTrackCornerRadius" ResourceKey="ControlCornerRadius" />
-			<Thickness x:Key="SliderHorizontalFocusVisualMargin">-14,-6,-14,-6</Thickness>
-			<Thickness x:Key="SliderVerticalFocusVisualMargin">-6,-14,-6,-14</Thickness>
+			<Thickness x:Key="SliderHorizontalFocusVisualMargin">-2,0,-2,0</Thickness>
+			<Thickness x:Key="SliderVerticalFocusVisualMargin">0,-2,0,-2</Thickness>
 
 			<!-- TextBox.xaml lightweight resources -->
 			<StaticResource x:Key="TextBoxDeleteButtonForeground" ResourceKey="OnSurfaceVariantBrush" />
@@ -1996,17 +2007,20 @@
 			<StaticResource x:Key="SliderFontFamily" ResourceKey="DefaultFontFamily" />
 			<StaticResource x:Key="SliderFontSize" ResourceKey="LabelMediumFontSize" />
 			<StaticResource x:Key="SliderTrackFill" ResourceKey="SecondaryContainerBrush" />
-			<StaticResource x:Key="SliderTrackFillDisabled" ResourceKey="OnSurfaceSelectedBrush" />
+			<StaticResource x:Key="SliderTrackFillDisabled" ResourceKey="OnSurfaceDisabledBrush" />
 			<StaticResource x:Key="SliderTrackValueFill" ResourceKey="PrimaryBrush" />
-			<StaticResource x:Key="SliderTrackValueFillDisabled" ResourceKey="SystemControlDisabledChromeDisabledHighBrush" />
-			<StaticResource x:Key="SliderHorizontalFillCornerRadius" ResourceKey="MaterialShapeSliderFillLeftCornerRadius" />
-			<StaticResource x:Key="SliderVerticalFillCornerRadius" ResourceKey="MaterialShapeSliderFillBottomCornerRadius" />
-			<x:Double x:Key="SliderTrackThickness">4</x:Double>
-			<x:Double x:Key="SliderFillThickness">6</x:Double>
+			<StaticResource x:Key="SliderTrackValueFillDisabled" ResourceKey="OnSurfaceLowBrush" />
+			<!-- md.comp.slider: rounded outer ends (M3's 2px inner corners stay square, so the corners can follow DefaultCornerRadius) -->
+			<StaticResource x:Key="SliderHorizontalFillCornerRadius" ResourceKey="MaterialShapeSliderTrackLeftCornerRadius" />
+			<StaticResource x:Key="SliderHorizontalInactiveTrackCornerRadius" ResourceKey="MaterialShapeSliderTrackRightCornerRadius" />
+			<StaticResource x:Key="SliderVerticalFillCornerRadius" ResourceKey="MaterialShapeSliderTrackBottomCornerRadius" />
+			<StaticResource x:Key="SliderVerticalInactiveTrackCornerRadius" ResourceKey="MaterialShapeSliderTrackTopCornerRadius" />
+			<x:Double x:Key="SliderTrackThickness">16</x:Double>
+			<x:Double x:Key="SliderFillThickness">16</x:Double>
 			<x:Double x:Key="SliderPreContentMargin">14</x:Double>
 			<x:Double x:Key="SliderPostContentMargin">14</x:Double>
-			<StaticResource x:Key="SliderHorizontalHeight" ResourceKey="ControlHeightSmall" />
-			<StaticResource x:Key="SliderVerticalWidth" ResourceKey="ControlHeightSmall" />
+			<x:Double x:Key="SliderHorizontalHeight">44</x:Double>
+			<x:Double x:Key="SliderVerticalWidth">44</x:Double>
 			<StaticResource x:Key="SliderTickBarFill" ResourceKey="OnSurfaceVariantBrush" />
 			<StaticResource x:Key="SliderTickBarFillDisabled" ResourceKey="SystemControlDisabledChromeDisabledHighBrush" />
 			<StaticResource x:Key="SliderInlineTickBarFill" ResourceKey="OnSurfaceVariantBrush" />
@@ -2021,12 +2035,20 @@
 			<Thickness x:Key="SliderLeftTickBarMargin">0,0,4,0</Thickness>
 			<Thickness x:Key="SliderRightTickBarMargin">4,0,0,0</Thickness>
 			<StaticResource x:Key="SliderThumbBackground" ResourceKey="PrimaryBrush" />
-			<StaticResource x:Key="SliderThumbBackgroundDisabled" ResourceKey="MaterialSliderThumbDisabledBrush" />
-			<x:Double x:Key="SliderThumbWidth">20</x:Double>
-			<x:Double x:Key="SliderThumbHeight">20</x:Double>
-			<x:Double x:Key="SliderThumbCornerRadius">10</x:Double>
-			<Thickness x:Key="SliderHorizontalFocusVisualMargin">-14,-6,-14,-6</Thickness>
-			<Thickness x:Key="SliderVerticalFocusVisualMargin">-6,-14,-6,-14</Thickness>
+			<StaticResource x:Key="SliderThumbBackgroundDisabled" ResourceKey="OnSurfaceLowBrush" />
+			<!-- The thumb is the 4px handle plus its 6px gap on each side; it is as tall as the handle. -->
+			<x:Double x:Key="SliderThumbWidth">16</x:Double>
+			<x:Double x:Key="SliderThumbHeight">44</x:Double>
+			<x:Double x:Key="SliderHandleThickness">4</x:Double>
+			<x:Double x:Key="SliderHandleThicknessPressed">2</x:Double>
+			<CornerRadius x:Key="SliderHandleCornerRadius">2</CornerRadius>
+			<x:Double x:Key="SliderStopIndicatorSize">4</x:Double>
+			<Thickness x:Key="SliderHorizontalStopIndicatorMargin">0,0,4,0</Thickness>
+			<Thickness x:Key="SliderVerticalStopIndicatorMargin">0,4,0,0</Thickness>
+			<StaticResource x:Key="SliderStopIndicatorFill" ResourceKey="OnSecondaryContainerBrush" />
+			<StaticResource x:Key="SliderStopIndicatorFillDisabled" ResourceKey="OnSurfaceLowBrush" />
+			<Thickness x:Key="SliderHorizontalFocusVisualMargin">-2,0,-2,0</Thickness>
+			<Thickness x:Key="SliderVerticalFocusVisualMargin">0,-2,0,-2</Thickness>
 			<StaticResource x:Key="SliderTrackCornerRadius" ResourceKey="ControlCornerRadius" />
 
 			<!-- TextBox.xaml lightweight resources -->
