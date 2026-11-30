@@ -264,11 +264,20 @@ To list the errors your own way, set `input:Validation.ErrorTemplate` on the con
          Text="{Binding UserName, Mode=TwoWay}">
     <input:Validation.ErrorTemplate>
         <DataTemplate>
-            <ItemsControl ItemsSource="{Binding (input:Validation.Errors)}" />
+            <ItemsControl ItemsSource="{Binding (input:Validation.Errors)}">
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                        <TextBlock Text="{Binding ErrorMessage}"
+                                   Foreground="{ThemeResource ErrorBrush}" />
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
         </DataTemplate>
     </input:Validation.ErrorTemplate>
 </TextBox>
 ```
+
+Set the text's `Foreground` in the template itself: the field doesn't pass one on to its errors, so text without one takes the field's text color.
 
 `DefaultCompactErrorIconTemplate` is app-wide:
 

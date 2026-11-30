@@ -170,6 +170,11 @@ No bump needed: master's Uno already ships unoplatform/uno#24838. The framework'
       is itself a `FrameworkElement`, so the gain there is the Border's brushes and bindings, not the element. The
       AutoSuggestBox's inner TextBox keeps its pair loaded: a binding drives them, and only a state setter loads a
       deferred part. Guarded by `When_FirstErrorAfterThemeSwitch_Then_ErrorPartsLoadInTheCurrentTheme` (red before)
+- [x] RP13 — the six templates' `ErrorPresenter.Foreground="{ThemeResource ErrorBrush}"` is removed: a probe showed
+      the framework's loaded error content doesn't inherit it (a custom `ErrorTemplate` with no `Foreground` took the
+      control's), so it did nothing; the Simple list and icon set `ErrorBrush` themselves. The doc's custom
+      `ErrorTemplate` example now sets its own `Foreground`. Guarded by an inline error text color assertion in
+      `When_SourceReportsErrors_Then_ErrorStateShowsAndClears`
 
 ## Known limitations
 
@@ -292,3 +297,12 @@ After RP12:
   `check-xaml-resource-keys.ps1` are clean.
 - Renders were not compared again: the change only defers parts that are collapsed until an error state shows them,
   and the size and error-look tests pass unchanged.
+
+After RP13:
+
+- RP13: a temporary probe (Inline, TextBox and ComboBox, own `ErrorTemplate` with no `Foreground`) found the
+  presenter's `Foreground` at `ErrorBrush` and the error text at the control's `Foreground`. The new assertion passes
+  without the setter, as expected.
+- Full SimpleSampleApp suite, desktop Debug: 472 pass, 1 skipped. XAML Styler, `dotnet format whitespace`,
+  `GenerateStyleDocs.cs --check` and cSpell are clean. The WinAppSDK head was not rebuilt for RP13 (attribute
+  removals only).
