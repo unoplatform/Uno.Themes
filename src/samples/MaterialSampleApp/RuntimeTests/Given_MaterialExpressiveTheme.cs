@@ -110,6 +110,37 @@ public class Given_MaterialExpressiveTheme
 
 	[TestMethod]
 	[RunsOnUIThread]
+	public void When_ExpressiveThemeCreated_Then_GeneratedElevationLevelsResolve()
+	{
+		var theme = new MaterialExpressiveTheme();
+
+		foreach (var (level, dp) in new[] { (0, 0.0), (1, 1.0), (2, 3.0), (3, 6.0), (4, 8.0), (5, 12.0) })
+		{
+			Assert.IsTrue(theme.TryGetValue($"MaterialElevationLevel{level}", out var value), $"MaterialElevationLevel{level} should resolve");
+			Assert.AreEqual(dp, (double)value, 1e-9, $"MaterialElevationLevel{level}");
+		}
+	}
+
+	[TestMethod]
+	[RunsOnUIThread]
+	[DataRow("MaterialTitleMediumEmphasized", 16.0, 700)]
+	[DataRow("MaterialBodyLargeEmphasized", 16.0, 500)]
+	public async Task When_EmphasizedTextStyleApplied_Then_ItKeepsTheRoleSizeAtTheHeavierWeight(string styleKey, double size, int weight)
+	{
+		var container = new Grid();
+		container.Resources.MergedDictionaries.Add(new MaterialExpressiveTheme());
+		var text = new TextBlock { Text = "Emphasized", Style = (Style)container.Resources[styleKey] };
+		container.Children.Add(text);
+
+		UnitTestsUIContentHelper.Content = container;
+		await UnitTestsUIContentHelper.WaitForLoaded(text);
+
+		Assert.AreEqual(size, text.FontSize, 1e-9, $"{styleKey} FontSize");
+		Assert.AreEqual(weight, (int)text.FontWeight.Weight, $"{styleKey} FontWeight");
+	}
+
+	[TestMethod]
+	[RunsOnUIThread]
 	public void When_HeadStarted_Then_AppThemeMatchesSelectedVersion()
 	{
 		// Guards the CI leg that runs this suite on v3: if the version selection stopped reaching the

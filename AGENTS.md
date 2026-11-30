@@ -442,6 +442,7 @@ dotnet test build/material-tokens/MaterialTokens.Tests
 
 🚫 **Never hand-edit a generated token file or `tokens.json`** — change `token-map.json` (which key a token feeds) and regenerate, or move a pin with `-- bump <compose|flutter> <commit>`.
 ✅ A key belongs to exactly one file: when a generated key replaces a hand-written one, delete the hand-written declaration in the same change.
+✅ Generated files are merged into `mergedpages.v3.xaml` by the folder glob. The exception is `StateLayers.xaml` (opacities): it is excluded from the merge and loaded as `MaterialExpressiveTheme.PaletteSource`, because the code-built semantic brushes only read the color layers. Any new color or opacity output needs the same treatment.
 
 ### Generated per-control style pages (`doc/styles/**`)
 

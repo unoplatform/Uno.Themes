@@ -217,6 +217,98 @@
 		<Setter Property="CharacterSpacing" Value="{ThemeResource CaptionSmallCharacterSpacing}" />
 	</Style>
 
+	<!-- EMPHASIZED (Material 3 Expressive): the baseline role at a heavier weight -->
+
+	<Style x:Key="MaterialDisplayLargeEmphasized"
+		   BasedOn="{StaticResource MaterialDisplayLarge}"
+		   TargetType="TextBlock">
+		<Setter Property="FontWeight" Value="{ThemeResource DisplayLargeEmphasizedFontWeight}" />
+	</Style>
+
+	<Style x:Key="MaterialDisplayMediumEmphasized"
+		   BasedOn="{StaticResource MaterialDisplayMedium}"
+		   TargetType="TextBlock">
+		<Setter Property="FontWeight" Value="{ThemeResource DisplayMediumEmphasizedFontWeight}" />
+	</Style>
+
+	<Style x:Key="MaterialDisplaySmallEmphasized"
+		   BasedOn="{StaticResource MaterialDisplaySmall}"
+		   TargetType="TextBlock">
+		<Setter Property="FontWeight" Value="{ThemeResource DisplaySmallEmphasizedFontWeight}" />
+	</Style>
+
+	<Style x:Key="MaterialHeadlineLargeEmphasized"
+		   BasedOn="{StaticResource MaterialHeadlineLarge}"
+		   TargetType="TextBlock">
+		<Setter Property="FontWeight" Value="{ThemeResource HeadlineLargeEmphasizedFontWeight}" />
+	</Style>
+
+	<Style x:Key="MaterialHeadlineMediumEmphasized"
+		   BasedOn="{StaticResource MaterialHeadlineMedium}"
+		   TargetType="TextBlock">
+		<Setter Property="FontWeight" Value="{ThemeResource HeadlineMediumEmphasizedFontWeight}" />
+	</Style>
+
+	<Style x:Key="MaterialHeadlineSmallEmphasized"
+		   BasedOn="{StaticResource MaterialHeadlineSmall}"
+		   TargetType="TextBlock">
+		<Setter Property="FontWeight" Value="{ThemeResource HeadlineSmallEmphasizedFontWeight}" />
+	</Style>
+
+	<Style x:Key="MaterialTitleLargeEmphasized"
+		   BasedOn="{StaticResource MaterialTitleLarge}"
+		   TargetType="TextBlock">
+		<Setter Property="FontWeight" Value="{ThemeResource TitleLargeEmphasizedFontWeight}" />
+	</Style>
+
+	<Style x:Key="MaterialTitleMediumEmphasized"
+		   BasedOn="{StaticResource MaterialTitleMedium}"
+		   TargetType="TextBlock">
+		<Setter Property="FontWeight" Value="{ThemeResource TitleMediumEmphasizedFontWeight}" />
+	</Style>
+
+	<Style x:Key="MaterialTitleSmallEmphasized"
+		   BasedOn="{StaticResource MaterialTitleSmall}"
+		   TargetType="TextBlock">
+		<Setter Property="FontWeight" Value="{ThemeResource TitleSmallEmphasizedFontWeight}" />
+	</Style>
+
+	<Style x:Key="MaterialBodyLargeEmphasized"
+		   BasedOn="{StaticResource MaterialBodyLarge}"
+		   TargetType="TextBlock">
+		<Setter Property="FontWeight" Value="{ThemeResource BodyLargeEmphasizedFontWeight}" />
+	</Style>
+
+	<Style x:Key="MaterialBodyMediumEmphasized"
+		   BasedOn="{StaticResource MaterialBodyMedium}"
+		   TargetType="TextBlock">
+		<Setter Property="FontWeight" Value="{ThemeResource BodyMediumEmphasizedFontWeight}" />
+	</Style>
+
+	<Style x:Key="MaterialBodySmallEmphasized"
+		   BasedOn="{StaticResource MaterialBodySmall}"
+		   TargetType="TextBlock">
+		<Setter Property="FontWeight" Value="{ThemeResource BodySmallEmphasizedFontWeight}" />
+	</Style>
+
+	<Style x:Key="MaterialLabelLargeEmphasized"
+		   BasedOn="{StaticResource MaterialLabelLarge}"
+		   TargetType="TextBlock">
+		<Setter Property="FontWeight" Value="{ThemeResource LabelLargeEmphasizedFontWeight}" />
+	</Style>
+
+	<Style x:Key="MaterialLabelMediumEmphasized"
+		   BasedOn="{StaticResource MaterialLabelMedium}"
+		   TargetType="TextBlock">
+		<Setter Property="FontWeight" Value="{ThemeResource LabelMediumEmphasizedFontWeight}" />
+	</Style>
+
+	<Style x:Key="MaterialLabelSmallEmphasized"
+		   BasedOn="{StaticResource MaterialLabelSmall}"
+		   TargetType="TextBlock">
+		<Setter Property="FontWeight" Value="{ThemeResource LabelSmallEmphasizedFontWeight}" />
+	</Style>
+
 	<Style x:Key="MaterialDefaultTextBlockStyle"
 		   TargetType="TextBlock"
 		   BasedOn="{StaticResource MaterialBodyMedium}" />
