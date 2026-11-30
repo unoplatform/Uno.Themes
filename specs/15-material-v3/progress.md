@@ -346,3 +346,5 @@ State at handoff (2026-11-30): everything is committed and pushed on `dev/doti/t
 5. **Visual check**: render v2 vs v3 comparison sheets (Light/Dark) for buttons, icon buttons, FABs, fields, selection controls, slider, progress bar; the capture harness used is not committed (a `[TestMethod]` that renders rows of controls with `RenderTargetBitmap` when `UNO_THEMES_CAPTURE_DIR` is set).
 
 Open items after verification: go/no-go gate record (Phase S), pressed shape morph and focus ring (Button/IconButton), toggle icon buttons, RadioButton, ProgressRing, top app bar sizes, ListView, NavigationView rail, chips (toolkit), the remaining Phase 2 waves in plan.md.
+
+Last-minute additions (compile/key-check only, not run): v3 `ProgressRingBackground` → `SecondaryContainerBrush` (M3 circular track; check it renders on the Lottie ring and on WinUI), and toolkit v3 `DividerSubHeaderForeground` → `OnSurfaceVariantBrush`. Build note: `-p:PackageIcon=uno.png` works for the sample heads, but a library project that packs on build then fails with NU5046; build libraries with `-p:GeneratePackageOnBuild=false` instead.
