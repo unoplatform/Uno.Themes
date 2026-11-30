@@ -11,7 +11,7 @@ token update is a reviewable diff instead of hand-copied values.
 | `build/material-tokens/tokens.json` | The normalized token database, one token per line | `build` only |
 | `build/material-tokens/token-map.json` | Which token feeds which Uno resource key, as which XAML form, in which file | Hand |
 | `build/material-tokens/.cache/` | Downloaded upstream files (gitignored) | `build`, `check --upstream` |
-| `src/library/Uno.Material/Styles/Application/v3/Tokens/*.xaml` | Generated resources, merged into `mergedpages.v3.xaml` by the existing glob | `generate` only — never by hand |
+| `src/library/Uno.Material/Styles/Application/v3/Tokens/*.xaml` | Generated resources, merged into `mergedpages.v3.xaml` by the existing glob. Exception: `StateLayers.xaml` is excluded from the merge and loaded as `MaterialExpressiveTheme`'s palette layer, because opacities must reach the code-built semantic brushes | `generate` only — never by hand |
 | `build/material-tokens/MaterialTokens` | The tool | |
 | `build/material-tokens/MaterialTokens.Tests` | Its unit tests (MSTest) | |
 

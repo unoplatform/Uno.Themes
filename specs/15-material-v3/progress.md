@@ -164,3 +164,22 @@ Validation:
 - [x] `Radius800` (32, *extra-large increased*) and `Radius1200` (48, *extra-extra-large*) in the shared shape scale, multipliers 8 and 12, with the usual `CornerRadius` and directional companions. Values match `md.sys.shape.corner-value.*` in `tokens.json`. They scale with `DefaultCornerRadius` like every other step; nothing consumes them yet.
 - [x] Docs: `design-tokens.md` shape table.
 - Validation: Material head (Release, desktop, v2), 151/151, with new rows in `When_CornerRadiusSet_Then_RadiusTokenHasCorrectValue` and companion asserts.
+
+### Foundations: v3 palette layer (state-layer opacities)
+
+- [x] Generated `Styles/Application/v3/Tokens/StateLayers.xaml` from `md.sys.state.*`: `HoverOpacity` 0.08, `FocusedOpacity` 0.10, `PressedOpacity` 0.10, `DraggedOpacity` 0.16, and `LowOpacity` 0.38 (`md.sys.state.disabled.state-layer-opacity`).
+- [x] `BaseTheme.PaletteSource` (internal virtual, like `CappedRadii`): a color/opacity layer over the shared palette and under the constructor override, seed and `Colors.OverrideDictionary`. `MaterialExpressiveTheme` points it at `StateLayers.xaml`; the file is excluded from the v3 XamlMerge.
+- Deviation from the plan, which said the v3 palette could ride on the constructor `colorOverride` like `SimpleTheme`: `SafeMerge` nests the consumer override *under* the palette, so the palette's own opacities would beat the consumer's, and the consumer's themed colors would fall to the plain lookup that resolves against the app theme. A separate layer keeps the precedence right; a test pins it.
+- Decision, disabled opacities in v3:
+  - Disabled **content** is 0.38 in 87 component tokens. v2 splits it: CheckBox, RadioButton, IconButton, text inputs and pickers use `OnSurfaceLowBrush` (0.32), buttons and FABs `OnSurfaceDisabledBrush` (0.12). v3 maps M3's 0.38 to `LowOpacity`, which fixes the first group now; the Button/FAB refresh moves their disabled labels to the Low brush.
+  - `LowOpacity` has 19 non-disabled uses in v3 (placeholders, date-picker borders, the dialog smoke layer, rating). They are v2 stand-ins for M3 roles (`OnSurfaceVariant`, `Outline`, `Scrim`) and move to those roles in their component phase; until then they render at 0.38 instead of 0.32.
+  - Disabled **containers** stay at `DisabledOpacity` 0.12, the value of chips, cards' outlines and text-field outlines. The Expressive buttons and icon buttons use 0.10; that difference is left as a recorded approximation.
+  - `SelectedOpacity` and `MediumOpacity` have no M3 counterpart and keep their v2 values.
+- [x] Docs: `material-colors.md` opacity table with the v3 column; the v3 preview note in `material-getting-started.md`; `token-pipeline.md`.
+
+Validation:
+
+- **Runtime, Material head** (Release, desktop): 155/155 on v2 and on v3. New in `Given_MaterialExpressiveTheme`: `When_ThemeCreated_Then_StateOpacitiesFollowItsVersion` (v2 and v3 rows; resources and brushes), `When_ExpressiveThemeHasColorOverride_Then_ItBeatsTheV3Opacities`, and `When_CheckBoxIsDisabled_Then_ItsLabelUsesTheVersionDisabledContentOpacity` (rendered; asserts the version the head runs, since the alias resolves against the app theme).
+- **Negative check:** with `PaletteSource` returning `null`, the v3 run of `Given_MaterialExpressiveTheme` failed exactly those 3 tests (8 cases, 5 passed).
+- **Runtime, Simple head:** 435 passed, 0 failed (unchanged).
+- **Checks:** `MaterialTokens check`, `xstyler --passive`, `check-xaml-resource-keys.ps1`, `dotnet format whitespace`, markdownlint and cSpell pass. The merged `mergedpages.v3.xaml` does not contain the opacities.
