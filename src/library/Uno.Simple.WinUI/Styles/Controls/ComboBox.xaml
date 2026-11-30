@@ -212,6 +212,7 @@
 
 								<!-- Error tint: translucent ErrorBrush, over the fill and under the content so the item stays legible. -->
 								<Border x:Name="ErrorBackgroundElement"
+										x:Load="False"
 										Grid.ColumnSpan="2"
 										Background="{ThemeResource ErrorBrush}"
 										Opacity="{ThemeResource SimpleInputValidationErrorBackgroundOpacity}"
@@ -246,6 +247,7 @@
 
 						<!-- Error ring: covers BorderElement at the heaviest stroke the theme paints on it, so nothing peeks out. -->
 						<Border x:Name="ErrorBorderElement"
+								x:Load="False"
 								BorderBrush="{ThemeResource ErrorBrush}"
 								BorderThickness="{StaticResource SimpleComboBoxFocusedBorderThickness}"
 								CornerRadius="{TemplateBinding CornerRadius}"

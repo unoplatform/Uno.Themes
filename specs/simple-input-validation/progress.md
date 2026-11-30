@@ -164,6 +164,12 @@ No bump needed: master's Uno already ships unoplatform/uno#24838. The framework'
       TextBox ring moved from the raw token to `SimpleTextBoxFocusedBorderThickness`. ComboBox keeps
       `{StaticResource SimpleComboBoxFocusedBorderThickness}`, matching its own focused states, which the ring must cover.
       Guarded by `When_ValidationResourcesOverridden_Then_TemplatesUseThem` and the resolution test
+- [x] RP12 — the error ring and tint of the TextBox, PasswordBox and ComboBox styles are `x:Load="False"`, like the
+      `ErrorPresenter`: the error states' setters load them (Uno's `Setter` materializes the stub), so a control that is
+      never in error doesn't build them, and on WinAppSDK, where validation is inert, they never load. On Uno the stub
+      is itself a `FrameworkElement`, so the gain there is the Border's brushes and bindings, not the element. The
+      AutoSuggestBox's inner TextBox keeps its pair loaded: a binding drives them, and only a state setter loads a
+      deferred part. Guarded by `When_FirstErrorAfterThemeSwitch_Then_ErrorPartsLoadInTheCurrentTheme` (red before)
 
 ## Known limitations
 
@@ -276,3 +282,13 @@ After RP10:
 - Full SimpleSampleApp suite, desktop Debug: 467 pass, 1 skipped (pre-existing `[Ignore]`). XAML Styler,
   `dotnet format whitespace`, `GenerateStyleDocs.cs --check`, `check-xaml-resource-keys.ps1`, cSpell and markdownlint
   are clean.
+
+After RP12:
+
+- The new test failed on all 5 styles with the previous templates (the parts were loaded up front) and passes now.
+- Full SimpleSampleApp suite, desktop Debug: 472 pass, 1 skipped (pre-existing `[Ignore]`).
+- Simple WinAppSDK head (MSBuild, x64 Debug) builds with no warnings from the styles; packaged, `Given_AllSamplePages`
+  and `Given_AutoSuggestBox` pass. XAML Styler, `dotnet format whitespace`, `GenerateStyleDocs.cs --check` and
+  `check-xaml-resource-keys.ps1` are clean.
+- Renders were not compared again: the change only defers parts that are collapsed until an error state shows them,
+  and the size and error-look tests pass unchanged.

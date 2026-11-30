@@ -258,6 +258,7 @@
 
 							<!-- Error tint: translucent ErrorBrush, over the fill and under the content so the text stays legible. -->
 							<Border x:Name="ErrorBackgroundElement"
+									x:Load="False"
 									Background="{ThemeResource ErrorBrush}"
 									Opacity="{ThemeResource SimpleInputValidationErrorBackgroundOpacity}"
 									CornerRadius="{TemplateBinding CornerRadius}"
@@ -306,6 +307,7 @@
 								the TextBox focus ring thickness.
 							-->
 							<Border x:Name="ErrorBorderElement"
+									x:Load="False"
 									BorderBrush="{ThemeResource ErrorBrush}"
 									BorderThickness="{ThemeResource SimpleTextBoxFocusedBorderThickness}"
 									CornerRadius="{TemplateBinding CornerRadius}"
@@ -494,6 +496,7 @@
 
 							<!-- Error tint: translucent ErrorBrush, over the fill and under the content so the text stays legible. -->
 							<Border x:Name="ErrorBackgroundElement"
+									x:Load="False"
 									Background="{ThemeResource ErrorBrush}"
 									Opacity="{ThemeResource SimpleInputValidationErrorBackgroundOpacity}"
 									CornerRadius="{TemplateBinding CornerRadius}"
@@ -534,6 +537,7 @@
 
 							<!-- Error ring: drawn instead of BorderElement, which the error states collapse. -->
 							<Border x:Name="ErrorBorderElement"
+									x:Load="False"
 									BorderBrush="{ThemeResource ErrorBrush}"
 									BorderThickness="{ThemeResource OutlinedTextBoxBorderThicknessFocused}"
 									CornerRadius="{TemplateBinding CornerRadius}"

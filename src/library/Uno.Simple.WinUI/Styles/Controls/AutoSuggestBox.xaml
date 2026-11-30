@@ -263,7 +263,8 @@
 							Error look. ControlExtensions.IsInError shows the tint and the error ring and hides the
 							stroke; the outer AutoSuggestBox template, which cannot reach this namescope, sets it while
 							in error. Drawn here, they cover the field exactly, whatever the header. Visibility is
-							written by no state here, so hover and focus cannot bring the stroke back.
+							written by no state here, so hover and focus cannot bring the stroke back. Unlike the other
+							input styles' error parts they are not x:Load deferred: only a state setter would load them.
 						-->
 						<Border x:Name="ErrorBackgroundElement"
 								Grid.Row="1"

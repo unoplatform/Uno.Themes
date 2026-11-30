@@ -521,6 +521,63 @@ public class Given_InputValidation
 		AssertErrorLook("after switching to Dark");
 	}
 
+	[TestMethod]
+	[RunsOnUIThread]
+	[DataRow("SimpleOutlinedTextBoxStyle")]
+	[DataRow("SimpleFilledTextBoxStyle")]
+	[DataRow("SimpleOutlinedPasswordBoxStyle")]
+	[DataRow("SimpleFilledPasswordBoxStyle")]
+	[DataRow("SimpleComboBoxStyle")]
+	public async Task When_FirstErrorAfterThemeSwitch_Then_ErrorPartsLoadInTheCurrentTheme(string styleKey)
+	{
+		// Arrange: a clean control in Light, next to a probe that tracks the theme's ErrorBrush.
+		// (Not the AutoSuggestBox: its inner TextBox draws the error look from a binding, so it always loads it.)
+		var container = CreateThemedContainer(ElementTheme.Light);
+		var control = CreateControl(styleKey, container.Resources);
+		var source = new ErrorSource();
+		Validation.SetMode(control, InputValidationMode.Auto);
+		BindValidatedProperty(control, source);
+		var probe = (Border)XamlReader.Load("""
+			<Border xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+					Width="1"
+					Height="1"
+					Background="{ThemeResource ErrorBrush}" />
+			""");
+		var panel = new StackPanel();
+		panel.Children.Add(control);
+		panel.Children.Add(probe);
+		container.Children.Add(panel);
+
+		UnitTestsUIContentHelper.Content = container;
+		await UnitTestsUIContentHelper.WaitForLoaded(control);
+		await UnitTestsUIContentHelper.WaitForIdle();
+
+		// Assert: a control that has never been in error has not loaded its error ring and tint
+		Assert.IsNull(FindLoadedPart(control, "ErrorBorderElement"), "A clean control should not load the error ring");
+		Assert.IsNull(FindLoadedPart(control, "ErrorBackgroundElement"), "A clean control should not load the error tint");
+
+		// Act: the theme switches, then the first error arrives
+		container.RequestedTheme = ElementTheme.Dark;
+		await UnitTestsUIContentHelper.WaitForIdle();
+		source.SetErrors(ErrorMessage);
+		await UnitTestsUIContentHelper.WaitForIdle();
+
+		// Assert: the error state loaded both parts, painted with the Dark ErrorBrush
+		var darkError = (probe.Background as SolidColorBrush)?.Color;
+		var ring = FindLoadedPart(control, "ErrorBorderElement") as Border;
+		var tint = FindLoadedPart(control, "ErrorBackgroundElement") as Border;
+		Assert.IsNotNull(ring, "The error state should load the error ring");
+		Assert.IsNotNull(tint, "The error state should load the error tint");
+		Assert.AreEqual(Visibility.Visible, ring.Visibility, "The error ring should show");
+		Assert.AreEqual(Visibility.Visible, tint.Visibility, "The error tint should show");
+		Assert.AreEqual(darkError, (ring.BorderBrush as SolidColorBrush)?.Color, "The error ring should use the Dark ErrorBrush");
+		Assert.AreEqual(darkError, (tint.Background as SolidColorBrush)?.Color, "The error tint should use the Dark ErrorBrush");
+	}
+
+	/// <summary>Finds a template part that is loaded: not there at all, or still an x:Load placeholder, gives null.</summary>
+	private static FrameworkElement? FindLoadedPart(Control control, string name) =>
+		FindPart(control, name) is { } part and not ElementStub ? part : null;
+
 	private static void SetHeader(Control control, object header)
 	{
 		switch (control)
