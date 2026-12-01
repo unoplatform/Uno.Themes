@@ -175,7 +175,7 @@ Set `DefaultCornerRadius` (shape) or `DefaultSpacing` (spacing) on the theme to 
 
 This generates all `Radius*` / `Space*` tokens as multiples of the base value. The same properties are available on `SimpleTheme` and `FluentTheme`. Fluent's native templates do not consume `Space*`, so changing `DefaultSpacing` or `DefaultDensity` changes semantic resources and app content that uses them, but does not resize stock Fluent control padding.
 
-Use finite, non-negative values. Negative, NaN, and infinite values for either `DefaultSpacing` or `DefaultCornerRadius` fall back to the default base of 4. Corner-radius inputs that would overflow the largest scale token also fall back to 4. The semantic shape scale and Fluent's native-radius mapping use the same normalized radius. Zero is valid: it produces square corners for scaled radius tokens; `RadiusFull` remains 9999.
+Use finite, non-negative values. A negative, NaN, or infinite `DefaultCornerRadius` falls back to its default base of 4, as does a radius that would overflow the largest scale token. An invalid `DefaultSpacing` falls back to its default base of 8 (see below). The semantic shape scale and Fluent's native-radius mapping use the same normalized radius. Zero is valid: it produces square corners for scaled radius tokens; `RadiusFull` remains 9999.
 
 For spacing, the [density mode](#density-modes) (`DefaultDensity`) composes with the base unit rather than replacing it: the effective spacing base is `DefaultSpacing × density factor` (`Compact` ×0.75, `Regular` ×1, `Comfy` ×1.25). With the default base of 8, the modes yield 6 / 8 / 10. A non-finite (`NaN`, infinity) or negative `DefaultSpacing` is treated as unset and falls back to the default base of 8.
 
