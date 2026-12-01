@@ -163,22 +163,32 @@ public partial class FluentTheme : BaseTheme
 
 	private void ObserveSystemAccent(DispatcherQueue dispatcher)
 	{
-		// Windows can keep a subscribed UISettings alive past the theme, so the handler only holds the
-		// theme weakly and unsubscribes once it is gone. The event can fire on any thread (WinUI).
-		_uiSettings = new UISettings();
-		var weakTheme = new WeakReference<FluentTheme>(this);
-		TypedEventHandler<UISettings, object>? handler = null;
-		handler = (sender, args) =>
+		try
 		{
-			if (!weakTheme.TryGetTarget(out var theme))
+			// Windows can keep a subscribed UISettings alive past the theme, so the handler only holds the
+			// theme weakly and unsubscribes once it is gone. The event can fire on any thread (WinUI).
+			var uiSettings = new UISettings();
+			var weakTheme = new WeakReference<FluentTheme>(this);
+			TypedEventHandler<UISettings, object>? handler = null;
+			handler = (sender, args) =>
 			{
-				sender.ColorValuesChanged -= handler;
-				return;
-			}
+				if (!weakTheme.TryGetTarget(out var theme))
+				{
+					sender.ColorValuesChanged -= handler;
+					return;
+				}
 
-			theme.QueueRefresh(dispatcher);
-		};
-		_uiSettings.ColorValuesChanged += handler;
+				theme.QueueRefresh(dispatcher);
+			};
+			uiSettings.ColorValuesChanged += handler;
+			_uiSettings = uiSettings;
+		}
+		catch (Exception e)
+		{
+			// Runs from the constructor, during App.xaml parsing: the platform may not offer UISettings
+			// (FluentAccentPalette treats it as fallible too). The theme then keeps the accent it was built with.
+			FluentDiagnostics.LogWarning("FluentTheme could not observe the system accent; it will not follow accent changes.", e);
+		}
 	}
 
 	private void QueueRefresh(DispatcherQueue dispatcher)
