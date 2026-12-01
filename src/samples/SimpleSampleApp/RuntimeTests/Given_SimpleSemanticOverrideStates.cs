@@ -107,6 +107,37 @@ public class Given_SimpleSemanticOverrideStates
 
 	[TestMethod]
 	[RunsOnUIThread]
+	[DataRow(ElementTheme.Light, "PointerOver")]
+	[DataRow(ElementTheme.Light, "Pressed")]
+	[DataRow(ElementTheme.Light, "CheckedPointerOver")]
+	[DataRow(ElementTheme.Light, "CheckedPressed")]
+	[DataRow(ElementTheme.Light, "IndeterminatePointerOver")]
+	[DataRow(ElementTheme.Light, "IndeterminatePressed")]
+	[DataRow(ElementTheme.Dark, "PointerOver")]
+	[DataRow(ElementTheme.Dark, "Pressed")]
+	[DataRow(ElementTheme.Dark, "CheckedPointerOver")]
+	[DataRow(ElementTheme.Dark, "CheckedPressed")]
+	[DataRow(ElementTheme.Dark, "IndeterminatePointerOver")]
+	[DataRow(ElementTheme.Dark, "IndeterminatePressed")]
+	public async Task When_IconToggleStateLayerOverridden_LeavesTheTextToggleAlone(ElementTheme appearance, string state)
+	{
+		// The icon toggle tints through its own state-layer keys, like its foreground, background and border.
+		var host = CreateHost(appearance);
+		host.Resources["IconToggleButtonStateLayerBackground" + state] = new SolidColorBrush(BackgroundColor);
+		var icon = new ToggleButton { Content = "icon", Style = GetStyle(host, "IconToggleButtonStyle") };
+		var text = new ToggleButton { Content = "text", Style = GetStyle(host, "TextToggleButtonStyle") };
+		await Show(host, icon, text);
+
+		await GoToState(icon, state);
+		await GoToState(text, state);
+
+		Assert.AreEqual(BackgroundColor, BrushColor(FindPart<Border>(icon, "StateLayer").Background), state + " icon state layer");
+		Assert.AreNotEqual(BackgroundColor, (FindPart<Border>(text, "StateLayer").Background as SolidColorBrush)?.Color,
+			"An icon-toggle state-layer override must not change the text-toggle sibling.");
+	}
+
+	[TestMethod]
+	[RunsOnUIThread]
 	[DataRow(ElementTheme.Light, "Checked", "Normal")]
 	[DataRow(ElementTheme.Light, "Checked", "PointerOver")]
 	[DataRow(ElementTheme.Light, "Checked", "Pressed")]
