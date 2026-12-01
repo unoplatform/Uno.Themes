@@ -108,8 +108,12 @@ public partial class FluentTheme : BaseTheme
 		{
 			// The built-in controls follow the effective primary, in the order of the base theme's color layers.
 			var seedShades = EffectivePrimarySeed is { } seed ? FluentAccentPalette.AccentShades.FromSeed(seed.Seed, seed.Mode) : (FluentAccentPalette.AccentShades?)null;
-			_accent.Update(isLight: true, FluentAccentPalette.Build(isLight: true, ColorLayers, seedShades));
-			_accent.Update(isLight: false, FluentAccentPalette.Build(isLight: false, ColorLayers, seedShades));
+
+			// Both branches are built before either is applied, so a failure leaves them consistent.
+			var light = FluentAccentPalette.Build(isLight: true, ColorLayers, seedShades);
+			var dark = FluentAccentPalette.Build(isLight: false, ColorLayers, seedShades);
+			_accent.Update(isLight: true, light);
+			_accent.Update(isLight: false, dark);
 		}
 		catch (Exception e)
 		{
