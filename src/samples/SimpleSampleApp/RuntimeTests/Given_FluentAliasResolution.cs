@@ -1,4 +1,3 @@
-using System.Text;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using Uno.UI.RuntimeTests;
 
@@ -210,97 +209,50 @@ public class Given_FluentAliasResolution
 		Assert.IsInstanceOfType(value, typeof(Style), $"{key} should be a Style");
 	}
 
-	// ─────────────────────────────────────────────────────────────────────
-	// S2/S3 discovery — probes every candidate key from spec §5.2/§6.3 and
-	// writes a report consumed by specs/05-fluent-theme/spike-results.md.
-	// Asserts only the report itself; per-key promotion to hard asserts
-	// happens in the spec once availability is recorded (spike S3).
-	// ─────────────────────────────────────────────────────────────────────
+	// Platform keys the adapter depends on: a key XamlControlsResources stops providing fails here.
 
-	private static readonly string[] _candidateStyleKeys =
+	/// <summary>Built-in styles the adapter aliases (SemanticStyles.xaml).</summary>
+	private static readonly string[] _platformStyleKeys =
 	{
-		"AccentButtonStyle", "DefaultButtonStyle", "DefaultToggleButtonStyle",
-		"DefaultTextBoxStyle", "DefaultPasswordBoxStyle",
-		"DefaultComboBoxStyle", "DefaultComboBoxItemStyle",
-		"DefaultCheckBoxStyle", "DefaultRadioButtonStyle",
-		"DefaultToggleSwitchStyle", "DefaultSliderStyle",
-		"DefaultProgressBarStyle", "DefaultProgressRingStyle",
-		"DefaultListViewStyle", "DefaultListViewItemStyle",
-		"DefaultContentDialogStyle", "DefaultCommandBarStyle",
-		"DefaultAppBarButtonStyle", "DefaultHyperlinkButtonStyle",
-		"DefaultCalendarViewStyle", "DefaultCalendarDatePickerStyle",
-		"DefaultDatePickerStyle", "DefaultTimePickerStyle",
-		"DefaultPipsPagerStyle", "DefaultRatingControlStyle",
-		"DefaultFlyoutPresenterStyle", "DefaultMenuFlyoutPresenterStyle",
-		"DefaultMenuFlyoutItemStyle", "DefaultMenuFlyoutSeparatorStyle",
-		"DefaultMenuFlyoutSubItemStyle", "DefaultToggleMenuFlyoutItemStyle",
-		"DefaultRadioMenuFlyoutItemStyle",
-		"DefaultNavigationViewStyle", "DefaultNavigationViewItemStyle",
-		"DefaultMediaTransportControlsStyle", "DefaultAutoSuggestBoxStyle",
-		"TextBlockButtonStyle",
-		"CaptionTextBlockStyle", "BodyTextBlockStyle", "BodyStrongTextBlockStyle",
-		"SubtitleTextBlockStyle", "TitleTextBlockStyle", "TitleLargeTextBlockStyle",
-		"DisplayTextBlockStyle",
+		"AccentButtonStyle", "DefaultButtonStyle", "DefaultToggleButtonStyle", "DefaultTextBoxStyle",
+		"DefaultPasswordBoxStyle", "DefaultComboBoxStyle", "DefaultComboBoxItemStyle",
+		"DefaultCheckBoxStyle", "DefaultRadioButtonStyle", "DefaultToggleSwitchStyle",
+		"DefaultSliderStyle", "DefaultProgressBarStyle", "DefaultListViewItemStyle",
+		"DefaultContentDialogStyle", "DefaultAppBarButtonStyle", "DefaultHyperlinkButtonStyle",
+		"DefaultCalendarViewStyle", "DefaultDatePickerStyle", "DefaultFlyoutPresenterStyle",
+		"DefaultMenuFlyoutPresenterStyle", "DefaultMenuFlyoutItemStyle", "DefaultMenuFlyoutSubItemStyle",
+		"DefaultToggleMenuFlyoutItemStyle", "DefaultRadioMenuFlyoutItemStyle",
+		"DefaultMediaTransportControlsStyle",
 	};
 
-	private static readonly string[] _candidateColorKeys =
+	/// <summary>Platform tokens the adapter aliases or reads (palette, accent, fonts).</summary>
+	private static readonly string[] _platformTokenKeys =
 	{
-		"SystemAccentColor",
-		"SystemAccentColorLight1", "SystemAccentColorLight2", "SystemAccentColorLight3",
-		"SystemAccentColorDark1", "SystemAccentColorDark2", "SystemAccentColorDark3",
-		"TextFillColorPrimary", "TextFillColorSecondary", "TextFillColorTertiary",
-		"TextFillColorDisabled", "TextFillColorInverse",
-		"TextOnAccentFillColorPrimary", "TextOnAccentFillColorSecondary",
-		"AccentTextFillColorPrimary", "AccentTextFillColorSecondary", "AccentTextFillColorTertiary",
-		"AccentFillColorDefaultBrush", "AccentFillColorSecondaryBrush", "AccentFillColorTertiaryBrush",
+		"SystemAccentColor", "SystemAccentColorLight1", "SystemAccentColorLight2",
+		"SystemAccentColorLight3", "SystemAccentColorDark1", "SystemAccentColorDark2",
+		"SystemAccentColorDark3", "TextFillColorPrimary", "TextFillColorSecondary",
+		"TextFillColorInverse", "TextOnAccentFillColorPrimary", "TextOnAccentFillColorSecondary",
 		"SolidBackgroundFillColorBase", "SolidBackgroundFillColorSecondary",
-		"SolidBackgroundFillColorTertiary", "SolidBackgroundFillColorQuarternary",
-		"CardBackgroundFillColorDefault", "CardBackgroundFillColorSecondary",
-		"ControlFillColorDefault", "ControlFillColorSecondary", "ControlFillColorTertiary",
-		"ControlStrokeColorDefault", "ControlStrongStrokeColorDefault",
-		"DividerStrokeColorDefault", "CardStrokeColorDefault",
-		"SubtleFillColorTransparent", "SubtleFillColorSecondary",
-		"SystemFillColorCritical", "SystemFillColorCriticalBackground",
-		"SystemFillColorSuccess", "SystemFillColorCaution", "SystemFillColorAttention",
-		"ContentControlThemeFontFamily",
+		"SolidBackgroundFillColorTertiary", "ControlStrongStrokeColorDefault",
+		"DividerStrokeColorDefault", "SubtleFillColorSecondary", "SystemFillColorCritical",
+		"SystemFillColorCriticalBackground", "ContentControlThemeFontFamily",
 	};
 
 	[TestMethod]
 	[RunsOnUIThread]
-	public void When_ProbingCandidateXcrKeys_ReportIsWritten()
+	public void When_ProbingPlatformKeys_TheAdapterReliesOn_AllResolve()
 	{
-		var report = new StringBuilder();
-		report.AppendLine("# Fluent spike discovery report (S2/S3)");
-		report.AppendLine($"# Generated {DateTimeOffset.Now:O}; theme = {Application.Current.RequestedTheme}");
-		report.AppendLine();
-		report.AppendLine("## Style keys (S3)");
-
-		foreach (var key in _candidateStyleKeys)
+		// A missing key silently degrades the theme on Uno, so every one must be provided by the
+		// platform (XamlControlsResources).
+		var missing = new List<string>();
+		foreach (var key in _platformStyleKeys.Concat(_platformTokenKeys))
 		{
-			var found = Application.Current.Resources.TryGetValue(key, out var value);
-			report.AppendLine($"{key} = {(found ? value?.GetType().Name ?? "null" : "MISSING")}");
-		}
-
-		report.AppendLine();
-		report.AppendLine("## Color/brush/font tokens (S2)");
-
-		foreach (var key in _candidateColorKeys)
-		{
-			var found = Application.Current.Resources.TryGetValue(key, out var value);
-			var rendered = value switch
+			if (!Application.Current.Resources.TryGetValue(key, out var value) || value is null)
 			{
-				Windows.UI.Color color => color.ToString(),
-				SolidColorBrush brush => $"SolidColorBrush({brush.Color}, opacity {brush.Opacity})",
-				FontFamily font => $"FontFamily({font.Source})",
-				null => "null",
-				_ => value.GetType().Name,
-			};
-			report.AppendLine($"{key} = {(found ? rendered : "MISSING")}");
+				missing.Add(key);
+			}
 		}
 
-		var path = Path.Combine(Path.GetTempPath(), "fluent-spike-report.txt");
-		File.WriteAllText(path, report.ToString());
-
-		Assert.IsTrue(File.Exists(path), $"discovery report should be written to {path}");
+		Assert.AreEqual(0, missing.Count, "Platform keys not found: " + string.Join(", ", missing));
 	}
 }
