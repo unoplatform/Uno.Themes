@@ -5,7 +5,7 @@
 		Fluent — Semantic Typography Overrides
 		
 		Maps the 19 semantic type slots to the Fluent (WinUI) type ramp per the
-		hybrid rule of spec 05, D7: where Fluent has a counterpart slot, adopt its
+		this rule: where Fluent has a counterpart slot, adopt its
 		size/weight; where it doesn't, keep the shared (M3) size and apply Fluent
 		weight conventions (SemiBold for Display/Headline/Title/Label emphasis
 		slots, Regular for Body/Caption).
@@ -28,7 +28,7 @@
 		
 		Font family: not declared here. Every *FontFamily slot (and the
 		DefaultFontFamily root) is declared once, in Fonts.xaml — merged after
-		this file — aliased directly to the platform token (spec 05 D11/D16).
+		this file — aliased directly to the platform token.
 		This file overrides size, weight and character spacing only, like the
 		other design systems' Typography files.
 		

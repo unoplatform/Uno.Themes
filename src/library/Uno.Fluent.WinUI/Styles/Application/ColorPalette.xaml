@@ -5,17 +5,17 @@
 		Fluent — Semantic Color Palette (static neutrals)
 
 		The theme-varying NEUTRAL semantic roles, mapped from the Fluent design
-		tokens (spec 05 §6.3) as per-branch literals captured from the running
-		platform (spike S2; matching the documented WinUI 3 token values). Each
+		tokens as per-branch literals captured from the running platform
+		(matching the documented WinUI 3 token values). Each
 		value is annotated with its normative Fluent token; Given_FluentColorPalette
 		drift-guards the ambient branch against the live platform values on every
 		run, so an Uno.UI token change fails fast — re-capture here when it does.
 
 		The ACCENT-derived roles (the Primary/Secondary/Tertiary families and
 		SurfaceTintColor) are NOT here: they are resolved live per theme branch in
-		code (FluentColorPalette, mechanism C — spec 05 D6). Per-theme-branch XAML
-		<StaticResource> color aliases resolve against the AMBIENT theme on Uno
-		(S1 case 4, specs/lessons.md), and live resolution is also what lets
+		code (FluentColorPalette). Per-theme-branch XAML <StaticResource> color
+		aliases resolve against the AMBIENT theme on Uno (specs/lessons.md), and
+		live resolution is also what lets
 		Windows track the user's real system accent.
 
 		This dictionary is copied into the palette branches by
@@ -45,7 +45,7 @@
 			-->
 			<Color x:Key="OnErrorContainerColor">#FFC42B1C</Color>
 
-			<!-- Surface* maps to the solid background stack (no Mica/Acrylic — spec 05 N3). -->
+			<!-- Surface* maps to the solid background stack (no Mica/Acrylic). -->
 			<!-- SolidBackgroundFillColorBase -->
 			<Color x:Key="BackgroundColor">#FFF3F3F3</Color>
 			<!-- TextFillColorPrimary -->

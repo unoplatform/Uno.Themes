@@ -6,7 +6,7 @@
 		
 		Every semantic slot uses the platform-default Fluent font via
 		ContentControlThemeFontFamily (Segoe UI (Variable) on Windows, the
-		platform/Uno default elsewhere — spec 05, D11). No font package ships.
+		platform/Uno default elsewhere). No font package ships.
 		
 		LOAD-BEARING (specs/lessons.md): this file is merged AFTER
 		SharedTypography.xaml inside BaseDictionaries.xaml so the root token and
@@ -17,7 +17,7 @@
 		let SharedTypography.xaml's slot aliases (slot -> DefaultFontFamily)
 		cascade from it, Fluent's root is itself an ALIAS (to the platform token),
 		and an alias whose target is another alias does not resolve on Uno
-		(spec 05 D16, Given_FluentAliasResolution.When_AliasOfAlias_DoesNotResolve).
+		(Given_FluentAliasResolution.When_AliasOfAlias_DoesNotResolve).
 		Every slot is therefore re-declared here aliased DIRECTLY to
 		ContentControlThemeFontFamily. The root token is declared too so a direct
 		DefaultFontFamily lookup under FluentTheme yields the platform font, and
