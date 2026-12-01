@@ -275,7 +275,6 @@
 						  BorderBrush="{TemplateBinding BorderBrush}"
 						  BorderThickness="{TemplateBinding BorderThickness}"
 						  CornerRadius="{TemplateBinding CornerRadius}"
-						  Padding="{TemplateBinding Padding}"
 						  AutomationProperties.AccessibilityView="Raw">
 
 						<VisualStateManager.VisualStateGroups>
@@ -284,6 +283,7 @@
 								<VisualState x:Name="PointerOver">
 									<VisualState.Setters>
 										<Setter Target="Root.Background" Value="{ThemeResource OutlinedButtonBackgroundPointerOver}" />
+										<Setter Target="StateLayer.Background" Value="{ThemeResource OutlinedButtonStateLayerBackgroundPointerOver}" />
 										<Setter Target="Root.BorderBrush" Value="{ThemeResource OutlinedButtonBorderBrushPointerOver}" />
 										<Setter Target="ContentPresenter.Foreground" Value="{ThemeResource OutlinedButtonForegroundPointerOver}" />
 										<Setter Target="LeadingIconPresenter.Foreground" Value="{ThemeResource OutlinedButtonForegroundPointerOver}" />
@@ -293,6 +293,7 @@
 								<VisualState x:Name="Pressed">
 									<VisualState.Setters>
 										<Setter Target="Root.Background" Value="{ThemeResource OutlinedButtonBackgroundPressed}" />
+										<Setter Target="StateLayer.Background" Value="{ThemeResource OutlinedButtonStateLayerBackgroundPressed}" />
 										<Setter Target="Root.BorderBrush" Value="{ThemeResource OutlinedButtonBorderBrushPressed}" />
 										<Setter Target="ContentPresenter.Foreground" Value="{ThemeResource OutlinedButtonForegroundPressed}" />
 										<Setter Target="LeadingIconPresenter.Foreground" Value="{ThemeResource OutlinedButtonForegroundPressed}" />
@@ -311,7 +312,13 @@
 							</VisualStateGroup>
 						</VisualStateManager.VisualStateGroups>
 
+						<!-- Tints the fill in PointerOver / Pressed, so the state stays a shade of the resting role -->
+						<Border x:Name="StateLayer"
+								Background="Transparent"
+								CornerRadius="{TemplateBinding CornerRadius}" />
+
 						<StackPanel Orientation="Horizontal"
+									Margin="{TemplateBinding Padding}"
 									HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
 									VerticalAlignment="{TemplateBinding VerticalContentAlignment}"
 									Spacing="{ThemeResource SimpleButtonIconSpacing}">

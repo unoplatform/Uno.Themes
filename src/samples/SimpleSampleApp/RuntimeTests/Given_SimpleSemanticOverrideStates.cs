@@ -41,6 +41,30 @@ public class Given_SimpleSemanticOverrideStates
 
 	[TestMethod]
 	[RunsOnUIThread]
+	[DataRow(ElementTheme.Light, "PointerOver")]
+	[DataRow(ElementTheme.Light, "Pressed")]
+	[DataRow(ElementTheme.Dark, "PointerOver")]
+	[DataRow(ElementTheme.Dark, "Pressed")]
+	public async Task When_OutlinedButtonStateLayerOverridden_TintsTheWholeButton(ElementTheme appearance, string state)
+	{
+		// The outlined button's hover / press feedback is its state layer: without one, both states paint the resting brushes.
+		var host = CreateHost(appearance);
+		host.Resources["OutlinedButtonStateLayerBackground" + state] = new SolidColorBrush(BackgroundColor);
+		var outlined = new Button { Content = "outlined", Style = GetStyle(host, "OutlinedButtonStyle") };
+		await Show(host, outlined);
+		var stateLayer = FindPart<Border>(outlined, "StateLayer");
+		Assert.AreNotEqual(BackgroundColor, (stateLayer.Background as SolidColorBrush)?.Color, "The state layer is clear at rest.");
+
+		await GoToState(outlined, state);
+
+		Assert.AreEqual(BackgroundColor, BrushColor(stateLayer.Background), state + " state layer");
+		var root = FindPart<Grid>(outlined, "Root");
+		var inner = root.ActualWidth - root.BorderThickness.Left - root.BorderThickness.Right;
+		Assert.AreEqual(inner, stateLayer.ActualWidth, 0.5, "The state layer must cover the whole button, not the padded content area.");
+	}
+
+	[TestMethod]
+	[RunsOnUIThread]
 	[DataRow(ElementTheme.Light, "Normal")]
 	[DataRow(ElementTheme.Light, "PointerOver")]
 	[DataRow(ElementTheme.Light, "Pressed")]
