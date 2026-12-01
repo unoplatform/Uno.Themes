@@ -96,7 +96,7 @@ The base used to be 4, so every `Space*` key had half its current value. To keep
 
 If you set `DefaultSpacing="4"` to get the default spacing, remove it or set `DefaultSpacing="8"`.
 
-For variants `0`, `050`, `100`, `150`, `200`, `300`, `400`, `500`, `600`, and `800`, the generator also provides `HorizontalThickness`, `VerticalThickness`, `TopThickness`, `BottomThickness`, `LeftThickness`, and `RightThickness` companions. For example, `Space200HorizontalThickness` is `(8,0,8,0)` at default spacing. Larger variants provide only the uniform `Thickness` companion. A scalar override such as `Space200` does not recompute these separate resources; override each consumed companion or set the theme property to regenerate the scale.
+A scalar override such as `Space200` does not recompute its `Thickness` companions: the uniform one and, for `Space0` through `Space900`, the directional ones listed under [Spacing](#spacing). Override each companion you consume, or set `DefaultSpacing` to regenerate the whole scale.
 
 ### Shape (Corner Radius)
 
