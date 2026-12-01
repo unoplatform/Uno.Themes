@@ -30,7 +30,7 @@ namespace Uno.Fluent;
 /// dictionary; when its tokens are unreachable the semantic color roles keep the
 /// shared defaults and a warning is logged (theme initialization never throws).
 /// </remarks>
-public partial class FluentTheme : BaseTheme
+public class FluentTheme : BaseTheme
 {
 	// Field initializers run before the base constructor, whose first rebuild pass already uses them.
 	private readonly FluentAccentLayer _accent = new();
