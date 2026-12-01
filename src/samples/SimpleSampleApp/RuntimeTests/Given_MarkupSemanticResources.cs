@@ -111,6 +111,65 @@ public class Given_MarkupSemanticResources
 	[RunsOnUIThread]
 	[DataRow(ElementTheme.Light)]
 	[DataRow(ElementTheme.Dark)]
+	public async Task When_TypographyWeightHelpersAreUsed_Then_TheLibraryWeightsApply(ElementTheme appearance)
+	{
+		// No override: each slot's own weight must reach the TextBlock through the typed FontWeight helper.
+		ThemeResourceKey<FontWeight>[] weights =
+		[
+			Semantic.Typography.DisplayLarge.FontWeight,
+			Semantic.Typography.DisplayMedium.FontWeight,
+			Semantic.Typography.DisplaySmall.FontWeight,
+			Semantic.Typography.HeadlineLarge.FontWeight,
+			Semantic.Typography.HeadlineMedium.FontWeight,
+			Semantic.Typography.HeadlineSmall.FontWeight,
+			Semantic.Typography.TitleLarge.FontWeight,
+			Semantic.Typography.TitleMedium.FontWeight,
+			Semantic.Typography.TitleSmall.FontWeight,
+			Semantic.Typography.LabelLarge.FontWeight,
+			Semantic.Typography.LabelMedium.FontWeight,
+			Semantic.Typography.LabelSmall.FontWeight,
+			Semantic.Typography.LabelExtraSmall.FontWeight,
+			Semantic.Typography.BodyLarge.FontWeight,
+			Semantic.Typography.BodyMedium.FontWeight,
+			Semantic.Typography.BodySmall.FontWeight,
+			Semantic.Typography.CaptionLarge.FontWeight,
+			Semantic.Typography.CaptionMedium.FontWeight,
+			Semantic.Typography.CaptionSmall.FontWeight,
+		];
+		var theme = new SimpleTheme();
+		var host = new StackPanel { RequestedTheme = appearance };
+		host.Resources.MergedDictionaries.Add(theme);
+		var expected = new List<FontWeight>();
+		foreach (var weight in weights)
+		{
+			Assert.IsTrue(theme.TryGetValue(weight.Key, out var value), weight.Key + " must be defined by the theme");
+			expected.Add(value is FontWeight typed ? typed : (FontWeight)Microsoft.UI.Xaml.Markup.XamlBindingHelper.ConvertValue(typeof(FontWeight), value));
+			var text = new TextBlock().Text(weight.Key);
+			host.Children.Add(text);
+			text.FontWeight(weight);
+		}
+		Assert.IsTrue(expected.Any(w => w.Weight != Microsoft.UI.Text.FontWeights.Normal.Weight), "At least one slot must differ from the TextBlock default, or the test proves nothing.");
+		try
+		{
+			UnitTestsUIContentHelper.Content = host;
+			await UnitTestsUIContentHelper.WaitForLoaded(host);
+			await UnitTestsUIContentHelper.WaitForIdle();
+			var texts = host.Children.OfType<TextBlock>().ToArray();
+			for (var i = 0; i < weights.Length; i++)
+			{
+				Assert.AreEqual(expected[i].Weight, texts[i].FontWeight.Weight, weights[i].Key);
+			}
+		}
+		finally
+		{
+			UnitTestsUIContentHelper.Content = null;
+		}
+	}
+
+	[TestMethod]
+	[RunsOnUIThread]
+	[DataRow(ElementTheme.Light)]
+	[DataRow(ElementTheme.Dark)]
 	public async Task When_PipsPathHelpersAreUsed_Then_StringConsumersResolvePathData(ElementTheme appearance)
 	{
 		ThemeResourceKey<string>[] keys =
