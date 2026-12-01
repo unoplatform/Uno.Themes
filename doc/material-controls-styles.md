@@ -57,7 +57,7 @@ These are the style keys exposed by `MaterialTheme` (Material v2). Use the unpre
 | `PasswordBox`             | `OutlinedPasswordBoxStyle`      | True             |
 | `muxc:PipsPager`          | `PipsPagerStyle`                | True             |
 | `RadioButton`             | `RadioButtonStyle`              | True             |
-| `RadioMenuFlyoutItem`     | `RadioMenuFlyoutItemStyle`      | True             |
+| `muxc:RadioMenuFlyoutItem` | `RadioMenuFlyoutItemStyle`     | True             |
 | `RatingControl`           | `RatingControlStyle`            | True             |
 | `RatingControl`           | `SecondaryRatingControlStyle`   |                  |
 | `Uno.Material.Ripple`     | `RippleStyle`                   | True             |
