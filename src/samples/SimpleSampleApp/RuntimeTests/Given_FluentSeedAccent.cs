@@ -863,6 +863,61 @@ public class Given_FluentSeedAccent
 		}
 	}
 
+	// The accent resolves an override in one pass per dictionary (ThemeResourceResolver.ResolveAll),
+	// PrimaryBrush key by key (ThemeResourceResolver.Resolve): every override shape must give both the same color.
+	[TestMethod]
+	[RunsOnUIThread]
+	[DataRow("MergedLastWins")]
+	[DataRow("OwnBeforeMerged")]
+	[DataRow("MergedInsideBranches")]
+	[DataRow("DefaultBranchOnly")]
+	[DataRow("BranchedMerged")]
+	public void When_OverrideShapeVaries_TheAccentAndPrimaryBrushAgree(string shape)
+	{
+		var overrides = new ResourceDictionary();
+		Color expectedLight, expectedDark;
+		switch (shape)
+		{
+			case "MergedLastWins":
+				overrides.MergedDictionaries.Add(new ResourceDictionary { ["PrimaryColor"] = OverrideBlue });
+				overrides.MergedDictionaries.Add(new ResourceDictionary { ["PrimaryColor"] = OverrideGreen });
+				expectedLight = expectedDark = OverrideGreen;
+				break;
+			case "OwnBeforeMerged":
+				overrides["PrimaryColor"] = SeedRed;
+				overrides.MergedDictionaries.Add(new ResourceDictionary { ["PrimaryColor"] = OverrideBlue });
+				expectedLight = expectedDark = SeedRed;
+				break;
+			case "MergedInsideBranches":
+				var light = new ResourceDictionary();
+				light.MergedDictionaries.Add(new ResourceDictionary { ["PrimaryColor"] = OverrideBlue });
+				var dark = new ResourceDictionary();
+				dark.MergedDictionaries.Add(new ResourceDictionary { ["PrimaryColor"] = OverrideGreen });
+				overrides.ThemeDictionaries["Light"] = light;
+				overrides.ThemeDictionaries["Dark"] = dark;
+				(expectedLight, expectedDark) = (OverrideBlue, OverrideGreen);
+				break;
+			case "DefaultBranchOnly":
+				overrides.ThemeDictionaries["Default"] = new ResourceDictionary { ["PrimaryColor"] = OverrideGreen };
+				expectedLight = expectedDark = OverrideGreen;
+				break;
+			case "BranchedMerged":
+				overrides.MergedDictionaries.Add(CreateBranchedPrimaryOverride(OverrideBlue, OverrideGreen));
+				(expectedLight, expectedDark) = (OverrideBlue, OverrideGreen);
+				break;
+			default:
+				throw new ArgumentOutOfRangeException(nameof(shape), shape, null);
+		}
+
+		var theme = new FluentTheme { Colors = new ThemeColors { OverrideDictionary = overrides } };
+
+		foreach (var (branch, expected) in new[] { ("Light", expectedLight), ("Default", expectedDark) })
+		{
+			Assert.AreEqual(expected, GetPrimaryBrushColor(theme, branch), $"[{shape}/{branch}] PrimaryBrush");
+			Assert.AreEqual(expected, GetBranchColor(theme, branch, "AccentFillColorDefault"), $"[{shape}/{branch}] the accent agrees with PrimaryBrush");
+		}
+	}
+
 	private static Color GetPrimaryBrushColor(FluentTheme theme, string branchKey)
 		=> Assert.IsInstanceOfType<SolidColorBrush>(FindBranchValue(theme, branchKey, "PrimaryBrush"),
 			$"[{branchKey}] PrimaryBrush should be a themed semantic brush").Color;
