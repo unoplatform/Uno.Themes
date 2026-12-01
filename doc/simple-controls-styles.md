@@ -134,7 +134,7 @@ The Simple theme also provides well-known style key aliases for compatibility wi
 |---------------------------------|---------------------------------------|
 | `FilledButtonStyle`             | `SimpleFilledButtonStyle`             |
 | `FilledTonalButtonStyle`        | `SimpleFilledTonalButtonStyle`        |
-| `OutlinedButtonStyle`           | `SimpleFilledTonalButtonStyle`        |
+| `OutlinedButtonStyle`           | `SimpleOutlinedButtonStyle`           |
 | `TextButtonStyle`               | `SimpleTextButtonStyle`               |
 | `IconButtonStyle`               | `SimpleIconButtonStyle`               |
 | `FilledTextBoxStyle`            | `SimpleFilledTextBoxStyle`            |
@@ -219,6 +219,17 @@ Alongside these style aliases, the Simple theme declares portable, theme-indepen
 | `SliderVerticalWidth`     | `SimpleIconMedium`               |
 | `SliderCornerRadius`      | `Radius050CornerRadius`          |
 | `SliderHeaderMargin`      | `Space050BottomThickness`        |
+
+## Overrides That Moved to Their Own Keys
+
+Four styles read lightweight-styling keys of their own. Each new key defaults to the value of the key the style used to read, so nothing changes until you override one. An override of the old key, at application or element scope, no longer reaches these styles: override the new key as well.
+
+| Style | Used to read | Now reads |
+| --- | --- | --- |
+| `OutlinedButtonStyle` | `FilledTonalButton*` (the key resolved to the tonal style) | `OutlinedButton*` |
+| `IconToggleButtonStyle` | `TextToggleButton*` | `IconToggleButton*` |
+| `CheckBoxStyle` label, checked and indeterminate states | `CheckBoxForegroundUnchecked*` | `CheckBoxForegroundChecked*`, `CheckBoxForegroundIndeterminate*` |
+| `SecondaryHyperlinkButtonStyle`, hover, pressed and disabled states | `HyperlinkButtonForeground{PointerOver,Pressed,Disabled}` | `SecondaryHyperlinkButtonForeground{PointerOver,Pressed,Disabled}` |
 
 ## Input Validation
 
