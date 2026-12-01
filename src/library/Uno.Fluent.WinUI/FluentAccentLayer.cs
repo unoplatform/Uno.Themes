@@ -1,7 +1,6 @@
 #nullable enable
 
 using System.Collections.Generic;
-using System.Linq;
 
 #if WinUI
 using Microsoft.UI.Xaml;
@@ -42,10 +41,22 @@ internal sealed class FluentAccentLayer
 		var brushes = isLight ? _lightBrushes : _darkBrushes;
 
 		// Brushes no longer generated return to the platform value for the controls still holding them.
+		// The platform values are read at most once, even when that read fails (null).
 		Dictionary<string, object>? platform = null;
-		foreach (var pair in brushes.Where(pair => entries?.ContainsKey(pair.Key) != true))
+		var platformRead = false;
+		foreach (var pair in brushes)
 		{
-			platform ??= FluentAccentPalette.BuildPlatform(isLight);
+			if (entries?.ContainsKey(pair.Key) == true)
+			{
+				continue;
+			}
+
+			if (!platformRead)
+			{
+				platform = FluentAccentPalette.BuildPlatform(isLight);
+				platformRead = true;
+			}
+
 			if (platform?.TryGetValue(pair.Key, out var value) == true && value is FluentAccentPalette.BrushSpec spec)
 			{
 				Apply(spec, pair.Value);
