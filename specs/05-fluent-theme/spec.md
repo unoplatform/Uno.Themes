@@ -858,9 +858,10 @@ result is written down.
   4. per-theme-branch `<StaticResource>` **color** alias (`ResourceKey="TextFillColorPrimary"`) resolving to the *correct branch's* value under Light and Dark
   5. FontFamily alias (`ResourceKey="ContentControlThemeFontFamily"`)
   6. presence probe of the ✅ core XCR style keys (S3-core)
-- **Vehicle:** `src/samples/SimpleSampleApp/RuntimeTests/Given_FluentAliasResolution.cs`
-  plus a compiled spike dictionary
-  `src/samples/SimpleSampleApp/RuntimeTests/FluentSpike/FluentAliasSpikeDictionary.xaml`
+- **Vehicle:** `src/samples/FluentSampleApp/RuntimeTests/Given_FluentAliasResolution.cs`
+  plus a compiled dictionary
+  `src/samples/FluentSampleApp/RuntimeTests/FluentAliasResolution.xaml` (moved from SimpleSampleApp's
+  `FluentSpike/FluentAliasSpikeDictionary.xaml`, keys renamed after the alias shape they exercise, by #1785)
   loaded via `ms-appx` `Source` URI — same load path `FluentTheme` will use.
   Run headless via the desktop runtime-tests flow.
 - **Exit criteria:** cases 1–3, 5, 6 green → **mechanism A viable for styles**.
