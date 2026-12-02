@@ -66,6 +66,19 @@
     <ProjectReference Include="../../library/Uno.Fluent.WinUI/Uno.Fluent.WinUI.csproj" />
   </ItemGroup>
 
+  <!--
+    Compile and exercise the public typed semantic resource helpers in the runtime host, except on Android:
+    Uno.WinUI.Markup 7.1.0-dev.5 still references Uno.UI.Controls.FauxGradientBorderPresenter, which Uno
+    removed (unoplatform/uno 94e9b16e57), so Android's AOT step fails on it. Restore once Uno.WinUI.Markup
+    is rebuilt against a current Uno 7.1.
+  -->
+  <ItemGroup Condition="'$(TargetPlatformIdentifier)'!='android'">
+    <ProjectReference Include="../../library/Uno.Themes.WinUI.Markup/Uno.Themes.WinUI.Markup.csproj" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(TargetPlatformIdentifier)'=='android'">
+    <Compile Remove="RuntimeTests/Given_MarkupSemanticResources.cs" />
+  </ItemGroup>
+
   <ItemGroup>
     <PackageReference Include="Uno.ShowMeTheXAML" />
     <PackageReference Include="Uno.ShowMeTheXAML.MSBuild" />

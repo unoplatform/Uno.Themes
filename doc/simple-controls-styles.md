@@ -7,115 +7,116 @@ uid: Uno.Themes.Simple.Styles
 > [!IMPORTANT]
 > UnoFeatures: **SimpleTheme** — add `<UnoFeatures>SimpleTheme</UnoFeatures>` to your app's `.csproj` to include Uno Simple resources.
 
-| Control                     | Style Key                                 | IsDefaultStyle\* |
-|-----------------------------|-------------------------------------------|------------------|
-| `AppBarButton`              | `SimpleAppBarButtonStyle`                 |                  |
-| `AppBarButton`              | `SimpleDefaultAppBarButtonStyle`          | True             |
-| `AutoSuggestBox`            | `SimpleAutoSuggestBoxStyle`               |                  |
-| `AutoSuggestBox`            | `SimpleDefaultAutoSuggestBoxStyle`        | True             |
-| `AutoSuggestBox`            | `SimpleAutoSuggestBoxTextBoxStyle`        |                  |
-| `Button`                    | `SimpleFilledButtonStyle`                | True             |
-| `Button`                    | `SimpleFilledTonalButtonStyle`                |                  |
-| `Button`                    | `SimpleTextButtonStyle`                 |                  |
-| `Button`                    | `SimpleDangerPrimaryButtonStyle`          |                  |
-| `Button`                    | `SimpleDangerSubtleButtonStyle`           |                  |
-| `Button`                    | `SimpleIconButtonStyle`            |                  |
-| `Button`                    | `SimpleIconButtonNeutralStyle`            |                  |
-| `Button`                    | `SimpleIconButtonSubtleStyle`             |                  |
-| `Button`                    | `SimpleIconButtonDangerPrimaryStyle`      |                  |
-| `Button`                    | `SimpleIconButtonDangerSubtleStyle`       |                  |
-| `CalendarDatePicker`        | `SimpleCalendarDatePickerStyle`           |                  |
-| `CalendarDatePicker`        | `SimpleDefaultCalendarDatePickerStyle`    | True             |
-| `CalendarView`              | `SimpleCalendarViewStyle`                 |                  |
-| `CalendarView`              | `SimpleDefaultCalendarViewStyle`          | True             |
-| `CheckBox`                  | `SimpleCheckBoxStyle`                     | True             |
-| `ComboBox`                  | `SimpleComboBoxStyle`                     | True             |
-| `ComboBox`                  | `SimpleComboBoxErrorStyle`                |                  |
-| `ComboBoxItem`              | `SimpleComboBoxItemStyle`                 |                  |
-| `ContentDialog`             | `SimpleContentDialogStyle`                |                  |
-| `ContentDialog`             | `SimpleDefaultContentDialogStyle`         | True             |
-| `DatePicker`                | `SimpleDatePickerStyle`                   |                  |
-| `DatePicker`                | `SimpleDefaultDatePickerStyle`            | True             |
-| `DatePickerFlyoutPresenter` | `SimpleDatePickerFlyoutPresenterStyle`    |                  |
-| `DatePickerFlyoutPresenter` | `SimpleDefaultDatePickerFlyoutPresenterStyle` | True       |
-| `Button`                    | `SimpleDatePickerFlyoutButtonStyle`       |                  |
-| `Expander`                  | `SimpleExpanderStyle`                     |                  |
-| `Expander`                  | `SimpleDefaultExpanderStyle`              | True             |
-| `ListView`                  | `SimpleListViewStyle`                     |                  |
-| `ListView`                  | `SimpleDefaultListViewStyle`              | True             |
-| `ListViewItem`              | `SimpleListViewItemStyle`                 |                  |
-| `ListViewItem`              | `SimpleDefaultListViewItemStyle`          | True             |
-| `MenuFlyoutPresenter`       | `SimpleMenuFlyoutPresenterStyle`          |                  |
-| `MenuFlyoutPresenter`       | `SimpleDefaultMenuFlyoutPresenterStyle`   | True             |
-| `MenuFlyoutItem`            | `SimpleMenuFlyoutItemStyle`               |                  |
-| `MenuFlyoutItem`            | `SimpleDefaultMenuFlyoutItemStyle`        | True             |
-| `MenuFlyoutSeparator`       | `SimpleMenuFlyoutSeparatorStyle`          |                  |
-| `MenuFlyoutSeparator`       | `SimpleDefaultMenuFlyoutSeparatorStyle`   | True             |
-| `MenuFlyoutSubItem`         | `SimpleMenuFlyoutSubItemStyle`            |                  |
-| `MenuFlyoutSubItem`         | `SimpleDefaultMenuFlyoutSubItemStyle`     | True             |
-| `ToggleMenuFlyoutItem`      | `SimpleToggleMenuFlyoutItemStyle`         |                  |
-| `ToggleMenuFlyoutItem`      | `SimpleDefaultToggleMenuFlyoutItemStyle`  | True             |
-| `PasswordBox`               | `SimplePasswordBoxStyle`                  | True             |
-| `PasswordBox`               | `SimpleFilledPasswordBoxStyle`            |                  |
-| `PersonPicture`             | `SimplePersonPictureStyle`                |                  |
-| `PersonPicture`             | `SimplePersonPictureSmallStyle`           |                  |
-| `PersonPicture`             | `SimplePersonPictureLargeStyle`           |                  |
-| `PersonPicture`             | `SimplePersonPictureSquareStyle`          |                  |
-| `PersonPicture`             | `SimplePersonPictureSquareSmallStyle`     |                  |
-| `PersonPicture`             | `SimplePersonPictureSquareLargeStyle`     |                  |
-| `RadioButton`               | `SimpleRadioButtonStyle`                  | True             |
-| `Slider`                    | `SimpleSliderStyle`                       | True             |
-| `Thumb`                     | `SimpleSliderThumbStyle`                  |                  |
-| `TextBlock`                 | `SimpleBaseTextBlockStyle`                | True             |
-| `TextBlock`                 | `SimpleDisplayLarge`                      |                  |
-| `TextBlock`                 | `SimpleDisplayMedium`                     |                  |
-| `TextBlock`                 | `SimpleDisplaySmall`                      |                  |
-| `TextBlock`                 | `SimpleHeadlineLarge`                     |                  |
-| `TextBlock`                 | `SimpleHeadlineMedium`                    |                  |
-| `TextBlock`                 | `SimpleHeadlineSmall`                     |                  |
-| `TextBlock`                 | `SimpleTitleLarge`                        |                  |
-| `TextBlock`                 | `SimpleTitleMedium`                       |                  |
-| `TextBlock`                 | `SimpleTitleSmall`                        |                  |
-| `TextBlock`                 | `SimpleBodyLarge`                         |                  |
-| `TextBlock`                 | `SimpleBodyMedium`                        |                  |
-| `TextBlock`                 | `SimpleBodySmall`                         |                  |
-| `TextBlock`                 | `SimpleLabelLarge`                        |                  |
-| `TextBlock`                 | `SimpleLabelMedium`                       |                  |
-| `TextBlock`                 | `SimpleLabelSmall`                        |                  |
-| `TextBlock`                 | `SimpleLabelExtraSmall`                   |                  |
-| `TextBlock`                 | `SimpleCaptionLarge`                      |                  |
-| `TextBlock`                 | `SimpleCaptionMedium`                     |                  |
-| `TextBlock`                 | `SimpleCaptionSmall`                      |                  |
-| `TextBox`                   | `SimpleOutlinedTextBoxStyle`         | True             |
-| `TextBox`                   | `SimpleFilledTextBoxStyle`           |                  |
-| `TextBox`                   | `SimpleTextBoxErrorStyle`            |                  |
-| `TextBox`                   | `SimpleTextBoxSmallStyle`            |                  |
-| `ToggleButton`              | `SimpleDefaultToggleButtonStyle`          | True             |
-| `ToggleButton`              | `SimpleTextToggleButtonStyle`             |                  |
-| `ToggleButton`              | `SimpleIconToggleButtonStyle`             |                  |
-| `ToggleSwitch`              | `SimpleToggleSwitchStyle`                 | True             |
-| `ToolTip`                   | `SimpleToolTipStyle`                      | True             |
-| `FlyoutPresenter`           | `SimpleFlyoutPresenterStyle`              |                  |
-| `FlyoutPresenter`           | `SimpleDefaultFlyoutPresenterStyle`       | True             |
-| `HyperlinkButton`           | `SimpleHyperlinkButtonStyle`              |                  |
-| `HyperlinkButton`           | `SimpleSecondaryHyperlinkButtonStyle`     |                  |
-| `HyperlinkButton`           | `SimpleDefaultHyperlinkButtonStyle`       | True             |
-| `muxc:NavigationView`       | `SimpleNavigationViewStyle`               |                  |
-| `muxc:NavigationView`       | `SimpleDefaultNavigationViewStyle`        | True             |
-| `muxc:NavigationViewItem`   | `SimpleNavigationViewItemStyle`           |                  |
-| `muxc:NavigationViewItem`   | `SimpleDefaultNavigationViewItemStyle`    | True             |
-| `muxc:PipsPager`            | `SimplePipsPagerStyle`                    |                  |
-| `muxc:PipsPager`            | `SimpleDefaultPipsPagerStyle`             | True             |
-| `muxc:ProgressBar`          | `SimpleProgressBarStyle`                  |                  |
-| `muxc:ProgressBar`          | `SimpleDefaultProgressBarStyle`           | True             |
-| `muxc:ProgressRing`         | `SimpleProgressRingStyle`                 |                  |
-| `muxc:ProgressRing`         | `SimpleDefaultProgressRingStyle`          | True             |
-| `muxc:RadioMenuFlyoutItem`  | `SimpleRadioMenuFlyoutItemStyle`          |                  |
-| `muxc:RadioMenuFlyoutItem`  | `SimpleDefaultRadioMenuFlyoutItemStyle`   | True             |
-| `RatingControl`             | `SimpleRatingControlStyle`                |                  |
-| `RatingControl`             | `SimpleDefaultRatingControlStyle`         | True             |
-| `TextBox`                   | `SimpleOutlinedTextBoxStyle`              |                  |
-| `PasswordBox`               | `SimpleOutlinedPasswordBoxStyle`          |                  |
+| Control | Style Key | IsDefaultStyle\* |
+| ----------------------------- | ------------------------------------------- | ------------------ |
+| `AppBarButton` | `SimpleAppBarButtonStyle` | |
+| `AppBarButton` | `SimpleDefaultAppBarButtonStyle` | True |
+| `AutoSuggestBox` | `SimpleAutoSuggestBoxStyle` | |
+| `AutoSuggestBox` | `SimpleDefaultAutoSuggestBoxStyle` | True |
+| `AutoSuggestBox` | `SimpleAutoSuggestBoxTextBoxStyle` | |
+| `Button` | `SimpleFilledButtonStyle` | True |
+| `Button` | `SimpleFilledTonalButtonStyle` | |
+| `Button` | `SimpleOutlinedButtonStyle` | |
+| `Button` | `SimpleTextButtonStyle` | |
+| `Button` | `SimpleDangerPrimaryButtonStyle` | |
+| `Button` | `SimpleDangerSubtleButtonStyle` | |
+| `Button` | `SimpleIconButtonStyle` | |
+| `Button` | `SimpleIconButtonNeutralStyle` | |
+| `Button` | `SimpleIconButtonSubtleStyle` | |
+| `Button` | `SimpleIconButtonDangerPrimaryStyle` | |
+| `Button` | `SimpleIconButtonDangerSubtleStyle` | |
+| `CalendarDatePicker` | `SimpleCalendarDatePickerStyle` | |
+| `CalendarDatePicker` | `SimpleDefaultCalendarDatePickerStyle` | True |
+| `CalendarView` | `SimpleCalendarViewStyle` | |
+| `CalendarView` | `SimpleDefaultCalendarViewStyle` | True |
+| `CheckBox` | `SimpleCheckBoxStyle` | True |
+| `ComboBox` | `SimpleComboBoxStyle` | True |
+| `ComboBox` | `SimpleComboBoxErrorStyle` | |
+| `ComboBoxItem` | `SimpleComboBoxItemStyle` | |
+| `ContentDialog` | `SimpleContentDialogStyle` | |
+| `ContentDialog` | `SimpleDefaultContentDialogStyle` | True |
+| `DatePicker` | `SimpleDatePickerStyle` | |
+| `DatePicker` | `SimpleDefaultDatePickerStyle` | True |
+| `DatePickerFlyoutPresenter` | `SimpleDatePickerFlyoutPresenterStyle` | |
+| `DatePickerFlyoutPresenter` | `SimpleDefaultDatePickerFlyoutPresenterStyle` | True |
+| `Button` | `SimpleDatePickerFlyoutButtonStyle` | |
+| `Expander` | `SimpleExpanderStyle` | |
+| `Expander` | `SimpleDefaultExpanderStyle` | True |
+| `ListView` | `SimpleListViewStyle` | |
+| `ListView` | `SimpleDefaultListViewStyle` | True |
+| `ListViewItem` | `SimpleListViewItemStyle` | |
+| `ListViewItem` | `SimpleDefaultListViewItemStyle` | True |
+| `MenuFlyoutPresenter` | `SimpleMenuFlyoutPresenterStyle` | |
+| `MenuFlyoutPresenter` | `SimpleDefaultMenuFlyoutPresenterStyle` | True |
+| `MenuFlyoutItem` | `SimpleMenuFlyoutItemStyle` | |
+| `MenuFlyoutItem` | `SimpleDefaultMenuFlyoutItemStyle` | True |
+| `MenuFlyoutSeparator` | `SimpleMenuFlyoutSeparatorStyle` | |
+| `MenuFlyoutSeparator` | `SimpleDefaultMenuFlyoutSeparatorStyle` | True |
+| `MenuFlyoutSubItem` | `SimpleMenuFlyoutSubItemStyle` | |
+| `MenuFlyoutSubItem` | `SimpleDefaultMenuFlyoutSubItemStyle` | True |
+| `ToggleMenuFlyoutItem` | `SimpleToggleMenuFlyoutItemStyle` | |
+| `ToggleMenuFlyoutItem` | `SimpleDefaultToggleMenuFlyoutItemStyle` | True |
+| `PasswordBox` | `SimplePasswordBoxStyle` | True |
+| `PasswordBox` | `SimpleFilledPasswordBoxStyle` | |
+| `PersonPicture` | `SimplePersonPictureStyle` | |
+| `PersonPicture` | `SimplePersonPictureSmallStyle` | |
+| `PersonPicture` | `SimplePersonPictureLargeStyle` | |
+| `PersonPicture` | `SimplePersonPictureSquareStyle` | |
+| `PersonPicture` | `SimplePersonPictureSquareSmallStyle` | |
+| `PersonPicture` | `SimplePersonPictureSquareLargeStyle` | |
+| `RadioButton` | `SimpleRadioButtonStyle` | True |
+| `Slider` | `SimpleSliderStyle` | True |
+| `Thumb` | `SimpleSliderThumbStyle` | |
+| `TextBlock` | `SimpleBaseTextBlockStyle` | True |
+| `TextBlock` | `SimpleDisplayLarge` | |
+| `TextBlock` | `SimpleDisplayMedium` | |
+| `TextBlock` | `SimpleDisplaySmall` | |
+| `TextBlock` | `SimpleHeadlineLarge` | |
+| `TextBlock` | `SimpleHeadlineMedium` | |
+| `TextBlock` | `SimpleHeadlineSmall` | |
+| `TextBlock` | `SimpleTitleLarge` | |
+| `TextBlock` | `SimpleTitleMedium` | |
+| `TextBlock` | `SimpleTitleSmall` | |
+| `TextBlock` | `SimpleBodyLarge` | |
+| `TextBlock` | `SimpleBodyMedium` | |
+| `TextBlock` | `SimpleBodySmall` | |
+| `TextBlock` | `SimpleLabelLarge` | |
+| `TextBlock` | `SimpleLabelMedium` | |
+| `TextBlock` | `SimpleLabelSmall` | |
+| `TextBlock` | `SimpleLabelExtraSmall` | |
+| `TextBlock` | `SimpleCaptionLarge` | |
+| `TextBlock` | `SimpleCaptionMedium` | |
+| `TextBlock` | `SimpleCaptionSmall` | |
+| `TextBox` | `SimpleOutlinedTextBoxStyle` | True |
+| `TextBox` | `SimpleFilledTextBoxStyle` | |
+| `TextBox` | `SimpleTextBoxErrorStyle` | |
+| `TextBox` | `SimpleTextBoxSmallStyle` | |
+| `ToggleButton` | `SimpleDefaultToggleButtonStyle` | True |
+| `ToggleButton` | `SimpleTextToggleButtonStyle` | |
+| `ToggleButton` | `SimpleIconToggleButtonStyle` | |
+| `ToggleSwitch` | `SimpleToggleSwitchStyle` | True |
+| `ToolTip` | `SimpleToolTipStyle` | True |
+| `FlyoutPresenter` | `SimpleFlyoutPresenterStyle` | |
+| `FlyoutPresenter` | `SimpleDefaultFlyoutPresenterStyle` | True |
+| `HyperlinkButton` | `SimpleHyperlinkButtonStyle` | |
+| `HyperlinkButton` | `SimpleSecondaryHyperlinkButtonStyle` | |
+| `HyperlinkButton` | `SimpleDefaultHyperlinkButtonStyle` | True |
+| `muxc:NavigationView` | `SimpleNavigationViewStyle` | |
+| `muxc:NavigationView` | `SimpleDefaultNavigationViewStyle` | True |
+| `muxc:NavigationViewItem` | `SimpleNavigationViewItemStyle` | |
+| `muxc:NavigationViewItem` | `SimpleDefaultNavigationViewItemStyle` | True |
+| `muxc:PipsPager` | `SimplePipsPagerStyle` | |
+| `muxc:PipsPager` | `SimpleDefaultPipsPagerStyle` | True |
+| `muxc:ProgressBar` | `SimpleProgressBarStyle` | |
+| `muxc:ProgressBar` | `SimpleDefaultProgressBarStyle` | True |
+| `muxc:ProgressRing` | `SimpleProgressRingStyle` | |
+| `muxc:ProgressRing` | `SimpleDefaultProgressRingStyle` | True |
+| `muxc:RadioMenuFlyoutItem` | `SimpleRadioMenuFlyoutItemStyle` | |
+| `muxc:RadioMenuFlyoutItem` | `SimpleDefaultRadioMenuFlyoutItemStyle` | True |
+| `RatingControl` | `SimpleRatingControlStyle` | |
+| `RatingControl` | `SimpleDefaultRatingControlStyle` | True |
+| `TextBox` | `SimpleOutlinedTextBoxStyle` | |
+| `PasswordBox` | `SimpleOutlinedPasswordBoxStyle` | |
 
 IsDefaultStyle\*: Styles in this column will be set as the default implicit style for the matching control
 
@@ -127,13 +128,13 @@ The tint is exposed through `*StateLayerBackground<State>` lightweight-styling k
 
 ## Compatibility Aliases
 
-The Simple theme also provides well-known style key aliases for compatibility with Material and Figma naming conventions. These aliases resolve to the corresponding Simple styles listed above.
+The Simple theme also provides well-known style key aliases for compatibility with Material and Figma naming conventions. These aliases resolve to the corresponding Simple styles listed above. `ElevatedButtonStyle` uses the tonal button without adding elevation. `CommandBarStyle` and `MediaTransportControlsStyle` are typed empty styles that preserve the controls' native templates. See [semantic style mappings](semantic-styles.md) for all 55 shared control-style keys.
 
 | Alias Key                       | Resolves To                           |
 |---------------------------------|---------------------------------------|
 | `FilledButtonStyle`             | `SimpleFilledButtonStyle`             |
 | `FilledTonalButtonStyle`        | `SimpleFilledTonalButtonStyle`        |
-| `OutlinedButtonStyle`           | `SimpleFilledTonalButtonStyle`        |
+| `OutlinedButtonStyle`           | `SimpleOutlinedButtonStyle`           |
 | `TextButtonStyle`               | `SimpleTextButtonStyle`               |
 | `IconButtonStyle`               | `SimpleIconButtonStyle`               |
 | `FilledTextBoxStyle`            | `SimpleFilledTextBoxStyle`            |
@@ -218,6 +219,17 @@ Alongside these style aliases, the Simple theme declares portable, theme-indepen
 | `SliderVerticalWidth`     | `SimpleIconMedium`               |
 | `SliderCornerRadius`      | `Radius050CornerRadius`          |
 | `SliderHeaderMargin`      | `Space050BottomThickness`        |
+
+## Overrides That Moved to Their Own Keys
+
+Four styles read lightweight-styling keys of their own. Each new key defaults to the value of the key the style used to read, so nothing changes until you override one. An override of the old key, at application or element scope, no longer reaches these styles: override the new key as well.
+
+| Style | Used to read | Now reads |
+| --- | --- | --- |
+| `OutlinedButtonStyle` | `FilledTonalButton*` (the key resolved to the tonal style) | `OutlinedButton*` |
+| `IconToggleButtonStyle` | `TextToggleButton*` | `IconToggleButton*` |
+| `CheckBoxStyle` label, checked and indeterminate states | `CheckBoxForegroundUnchecked*` | `CheckBoxForegroundChecked*`, `CheckBoxForegroundIndeterminate*` |
+| `SecondaryHyperlinkButtonStyle`, hover, pressed and disabled states | `HyperlinkButtonForeground{PointerOver,Pressed,Disabled}` | `SecondaryHyperlinkButtonForeground{PointerOver,Pressed,Disabled}` |
 
 ## Input Validation
 
