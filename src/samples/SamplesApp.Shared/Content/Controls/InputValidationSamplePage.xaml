@@ -10,6 +10,158 @@
 
 	<Grid Background="{ThemeResource ApplicationPageBackgroundThemeBrush}">
 		<sample:SamplePageLayout>
+			<sample:SamplePageLayout.M3MaterialTemplate>
+				<DataTemplate>
+					<!-- The view model is set here: the page's DataContext has to stay the Sample, for SamplePageLayout. -->
+					<StackPanel Spacing="32">
+						<StackPanel.DataContext>
+							<vm:InputValidationSampleViewModel />
+						</StackPanel.DataContext>
+
+						<TextBlock Style="{StaticResource MaterialBodyMedium}"
+								   TextWrapping="Wrap"
+								   Text="Each control opts into validation with input:Validation.Mode=&quot;Auto&quot;, and the view model reports its errors through INotifyDataErrorInfo. Everything around the fields comes from the Material templates; the text under each field is read straight from the view model. Both sections are bound to the same view model." />
+
+						<!-- Section switch: each section's Visibility is bound to its radio button's IsChecked. -->
+						<StackPanel Orientation="Horizontal"
+									Spacing="16">
+							<RadioButton x:Name="InlineRadioButton"
+										 Content="Inline"
+										 GroupName="InputValidationKind"
+										 IsChecked="True" />
+							<RadioButton x:Name="CompactRadioButton"
+										 Content="Compact"
+										 GroupName="InputValidationKind" />
+						</StackPanel>
+
+						<!-- Compact: errors in the tooltip of an icon beside the field -->
+						<StackPanel Spacing="16"
+									Visibility="{Binding IsChecked, ElementName=CompactRadioButton}">
+							<TextBlock Style="{StaticResource MaterialTitleMedium}"
+									   Text="Compact" />
+
+							<StackPanel Spacing="4">
+								<TextBox Header="User name (Outlined TextBox)"
+										 PlaceholderText="5 to 10 characters"
+										 Style="{StaticResource MaterialOutlinedTextBoxStyle}"
+										 input:Validation.Mode="Auto"
+										 input:Validation.Kind="Compact"
+										 Text="{Binding UserName, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+								<sample:IndeiStateViewer Source="{Binding}"
+														 Property="UserName" />
+							</StackPanel>
+
+							<StackPanel Spacing="4">
+								<TextBox Header="Codename (Filled TextBox)"
+										 PlaceholderText="an even number of characters"
+										 Style="{StaticResource MaterialFilledTextBoxStyle}"
+										 input:Validation.Mode="Auto"
+										 input:Validation.Kind="Compact"
+										 Text="{Binding Codename, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+								<sample:IndeiStateViewer Source="{Binding}"
+														 Property="Codename" />
+							</StackPanel>
+
+							<StackPanel Spacing="4">
+								<PasswordBox Header="Password (Outlined PasswordBox)"
+											 PlaceholderText="9+ characters, one digit"
+											 Style="{StaticResource MaterialOutlinedPasswordBoxStyle}"
+											 input:Validation.Mode="Auto"
+											 input:Validation.Kind="Compact"
+											 Password="{Binding Password, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+								<sample:IndeiStateViewer Source="{Binding}"
+														 Property="Password" />
+							</StackPanel>
+
+							<StackPanel Spacing="4">
+								<PasswordBox Header="PIN (Filled PasswordBox)"
+											 PlaceholderText="4 digits"
+											 Style="{StaticResource MaterialFilledPasswordBoxStyle}"
+											 input:Validation.Mode="Auto"
+											 input:Validation.Kind="Compact"
+											 Password="{Binding Pin, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+								<sample:IndeiStateViewer Source="{Binding}"
+														 Property="Pin" />
+							</StackPanel>
+
+							<StackPanel Spacing="4">
+								<!-- MaterialComboBoxStyle shows its PlaceholderText as the floating label. -->
+								<ComboBox PlaceholderText="Country (ComboBox)"
+										  Style="{StaticResource MaterialComboBoxStyle}"
+										  input:Validation.Mode="Auto"
+										  input:Validation.Kind="Compact"
+										  ItemsSource="{Binding Countries}"
+										  SelectedItem="{Binding Country, Mode=TwoWay}" />
+								<sample:IndeiStateViewer Source="{Binding}"
+														 Property="Country" />
+							</StackPanel>
+						</StackPanel>
+
+						<!-- Inline: errors listed in a row under the field -->
+						<StackPanel Spacing="16"
+									Visibility="{Binding IsChecked, ElementName=InlineRadioButton}">
+							<TextBlock Style="{StaticResource MaterialTitleMedium}"
+									   Text="Inline" />
+
+							<StackPanel Spacing="4">
+								<TextBox Header="User name (Outlined TextBox)"
+										 PlaceholderText="5 to 10 characters"
+										 Style="{StaticResource MaterialOutlinedTextBoxStyle}"
+										 input:Validation.Mode="Auto"
+										 input:Validation.Kind="Inline"
+										 Text="{Binding UserName, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+								<sample:IndeiStateViewer Source="{Binding}"
+														 Property="UserName" />
+							</StackPanel>
+
+							<StackPanel Spacing="4">
+								<TextBox Header="Codename (Filled TextBox)"
+										 PlaceholderText="an even number of characters"
+										 Style="{StaticResource MaterialFilledTextBoxStyle}"
+										 input:Validation.Mode="Auto"
+										 input:Validation.Kind="Inline"
+										 Text="{Binding Codename, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+								<sample:IndeiStateViewer Source="{Binding}"
+														 Property="Codename" />
+							</StackPanel>
+
+							<StackPanel Spacing="4">
+								<PasswordBox Header="Password (Outlined PasswordBox)"
+											 PlaceholderText="9+ characters, one digit"
+											 Style="{StaticResource MaterialOutlinedPasswordBoxStyle}"
+											 input:Validation.Mode="Auto"
+											 input:Validation.Kind="Inline"
+											 Password="{Binding Password, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+								<sample:IndeiStateViewer Source="{Binding}"
+														 Property="Password" />
+							</StackPanel>
+
+							<StackPanel Spacing="4">
+								<PasswordBox Header="PIN (Filled PasswordBox)"
+											 PlaceholderText="4 digits"
+											 Style="{StaticResource MaterialFilledPasswordBoxStyle}"
+											 input:Validation.Mode="Auto"
+											 input:Validation.Kind="Inline"
+											 Password="{Binding Pin, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+								<sample:IndeiStateViewer Source="{Binding}"
+														 Property="Pin" />
+							</StackPanel>
+
+							<StackPanel Spacing="4">
+								<!-- MaterialComboBoxStyle shows its PlaceholderText as the floating label. -->
+								<ComboBox PlaceholderText="Country (ComboBox)"
+										  Style="{StaticResource MaterialComboBoxStyle}"
+										  input:Validation.Mode="Auto"
+										  input:Validation.Kind="Inline"
+										  ItemsSource="{Binding Countries}"
+										  SelectedItem="{Binding Country, Mode=TwoWay}" />
+								<sample:IndeiStateViewer Source="{Binding}"
+														 Property="Country" />
+							</StackPanel>
+						</StackPanel>
+					</StackPanel>
+				</DataTemplate>
+			</sample:SamplePageLayout.M3MaterialTemplate>
 			<sample:SamplePageLayout.SimpleTemplate>
 				<DataTemplate>
 					<!-- The view model is set here: the page's DataContext has to stay the Sample, for SamplePageLayout. -->
