@@ -92,8 +92,7 @@ public class Given_FluentThemeLifecycle
 		{
 			["PrimaryColor"] = Microsoft.UI.Colors.Green,
 		});
-		var dictionaries = Application.Current.Resources.MergedDictionaries;
-		dictionaries.Add(theme);
+		Application.Current.Resources.MergedDictionaries.Add(theme);
 		try
 		{
 			var button = new Button { Content = "Constructor", Style = (Style)theme["FilledButtonStyle"] };
@@ -106,7 +105,7 @@ public class Given_FluentThemeLifecycle
 			AssertBrush(Microsoft.UI.Colors.Green, 1, button.Background);
 			Assert.AreEqual(Microsoft.UI.Colors.Green, (Color)theme["PrimaryColor"]);
 		}
-		finally { dictionaries.Remove(theme); }
+		finally { RemoveAppTheme(theme); }
 	}
 #endif
 
@@ -229,43 +228,29 @@ public class Given_FluentThemeLifecycle
 	[DataRow(ElementTheme.Dark)]
 	public async Task When_SeedChangesAndClears_TheSameNativeButtonUpdates(ElementTheme appearance)
 	{
-		var dictionaries = Application.Current.Resources.MergedDictionaries;
-		var baselineButton = new Button { Content = "Baseline", Style = (Style)Application.Current.Resources["AccentButtonStyle"] };
-		var host = new Grid { RequestedTheme = appearance };
-		host.Children.Add(baselineButton);
-		UnitTestsUIContentHelper.Content = host;
-		await UnitTestsUIContentHelper.WaitForLoaded(baselineButton);
-		await UnitTestsUIContentHelper.WaitForIdle();
-		var baseline = (SolidColorBrush)baselineButton.Background;
-		var baselineColor = baseline.Color;
-		var baselineOpacity = baseline.Opacity;
+		var (host, baselineColor, baselineOpacity) = await ShowPlatformAccentBaseline(appearance);
 		var theme = new FluentTheme { Colors = new ThemeColors { PrimarySeed = Microsoft.UI.Colors.Red } };
-		dictionaries.Add(theme);
+		Application.Current.Resources.MergedDictionaries.Add(theme);
 		try
 		{
-			var button = new Button { Content = "Live", Style = (Style)theme["FilledButtonStyle"] };
-			host.Children.Add(button);
-			await UnitTestsUIContentHelper.WaitForLoaded(button);
-			await UnitTestsUIContentHelper.WaitForIdle();
-			var initial = ((SolidColorBrush)button.Background).Color;
+			var button = await AddAccentButton(host, theme);
+			var initial = GetFill(button);
 			theme.Colors.PrimarySeed = Microsoft.UI.Colors.Blue;
 			await UnitTestsUIContentHelper.WaitForIdle();
-			Assert.AreNotEqual(initial, ((SolidColorBrush)button.Background).Color, "The existing button must follow a new seed without a theme toggle or navigation.");
+			Assert.AreNotEqual(initial, GetFill(button), "The existing button must follow a new seed without a theme toggle or navigation.");
 			theme.Colors.PrimarySeed = Color.FromArgb(255, 70, 110, 120);
 			await UnitTestsUIContentHelper.WaitForIdle();
-			var fidelityFill = ((SolidColorBrush)button.Background).Color;
+			var fidelityFill = GetFill(button);
 			theme.Colors.SeedColorMode = SeedColorMode.TonalSpot;
 			await UnitTestsUIContentHelper.WaitForIdle();
-			Assert.AreNotEqual(fidelityFill, ((SolidColorBrush)button.Background).Color, "The existing control must also follow generation-mode changes for a muted seed.");
+			Assert.AreNotEqual(fidelityFill, GetFill(button), "The existing control must also follow generation-mode changes for a muted seed.");
 			theme.Colors.PrimarySeed = null;
 			await UnitTestsUIContentHelper.WaitForIdle();
 			AssertBrush(baselineColor, baselineOpacity, button.Background);
 		}
-		finally { dictionaries.Remove(theme); }
+		finally { RemoveAppTheme(theme); }
 	}
-#endif
 
-#if HAS_UNO // WinUI binds the built-in controls' accent aliases inside XamlControlsResources, so FluentTheme cannot recolor them there (spec 05 §9.2).
 	[TestMethod]
 	[RunsOnUIThread]
 	[DataRow(false)]
@@ -273,17 +258,8 @@ public class Given_FluentThemeLifecycle
 	public async Task When_PrimaryColorOverrideCleared_TheSameNativeButtonReturnsToThePlatformAccent(bool viaSource)
 	{
 		// Colors.OverrideDictionary, or the URI channel Colors.OverrideSource that loads one.
-		var dictionaries = Application.Current.Resources.MergedDictionaries;
-		var baselineButton = new Button { Content = "Baseline", Style = (Style)Application.Current.Resources["AccentButtonStyle"] };
-		var host = new Grid();
-		host.Children.Add(baselineButton);
-		UnitTestsUIContentHelper.Content = host;
-		await UnitTestsUIContentHelper.WaitForLoaded(baselineButton);
-		await UnitTestsUIContentHelper.WaitForIdle();
-		var baseline = (SolidColorBrush)baselineButton.Background;
-		var baselineColor = baseline.Color;
-		var baselineOpacity = baseline.Opacity;
-		var platformPrimary = (Color)new FluentTheme()["PrimaryColor"];
+		var (host, baselineColor, baselineOpacity) = await ShowPlatformAccentBaseline(ElementTheme.Default);
+		var platformPrimary = Assert.IsInstanceOfType<Color>(new FluentTheme()["PrimaryColor"], "an unconfigured FluentTheme should hold the platform PrimaryColor");
 
 		var theme = new FluentTheme { Colors = new ThemeColors() };
 		if (viaSource)
@@ -294,15 +270,12 @@ public class Given_FluentThemeLifecycle
 		{
 			theme.Colors.OverrideDictionary = new ResourceDictionary { ["PrimaryColor"] = Microsoft.UI.Colors.Green };
 		}
-		dictionaries.Add(theme);
+		Application.Current.Resources.MergedDictionaries.Add(theme);
 		try
 		{
-			var button = new Button { Content = "Live", Style = (Style)theme["FilledButtonStyle"] };
-			host.Children.Add(button);
-			await UnitTestsUIContentHelper.WaitForLoaded(button);
-			await UnitTestsUIContentHelper.WaitForIdle();
-			Assert.AreNotEqual(baselineColor, ((SolidColorBrush)button.Background).Color, "the PrimaryColor override should recolor the accent button");
-			Assert.AreNotEqual(platformPrimary, (Color)theme["PrimaryColor"], "the PrimaryColor override should replace the platform accent");
+			var button = await AddAccentButton(host, theme);
+			Assert.AreNotEqual(baselineColor, GetFill(button), "the PrimaryColor override should recolor the accent button");
+			Assert.AreNotEqual(platformPrimary, theme["PrimaryColor"], "the PrimaryColor override should replace the platform accent");
 
 			if (viaSource)
 			{
@@ -314,10 +287,45 @@ public class Given_FluentThemeLifecycle
 			}
 			await UnitTestsUIContentHelper.WaitForIdle();
 
-			Assert.AreEqual(platformPrimary, (Color)theme["PrimaryColor"], "clearing the override must restore the platform accent as PrimaryColor");
+			Assert.AreEqual(platformPrimary, theme["PrimaryColor"], "clearing the override must restore the platform accent as PrimaryColor");
 			AssertBrush(baselineColor, baselineOpacity, button.Background);
 		}
-		finally { dictionaries.Remove(theme); }
+		finally { RemoveAppTheme(theme); }
+	}
+
+	/// <summary>
+	/// Shows a platform accent button (the App.xaml theme's AccentButtonStyle) in a host of <paramref name="appearance"/>
+	/// and returns the host with the button's fill, copied: the platform accent the app-scope theme under test starts from.
+	/// </summary>
+	private static async Task<(Grid Host, Color Color, double Opacity)> ShowPlatformAccentBaseline(ElementTheme appearance)
+	{
+		var baselineButton = new Button { Content = "Baseline", Style = (Style)Application.Current.Resources["AccentButtonStyle"] };
+		var host = new Grid { RequestedTheme = appearance };
+		host.Children.Add(baselineButton);
+		UnitTestsUIContentHelper.Content = host;
+		await UnitTestsUIContentHelper.WaitForLoaded(baselineButton);
+		await UnitTestsUIContentHelper.WaitForIdle();
+		var baseline = Assert.IsInstanceOfType<SolidColorBrush>(baselineButton.Background, "the platform accent button should have a solid fill");
+		return (host, baseline.Color, baseline.Opacity);
+	}
+
+	private static async Task<Button> AddAccentButton(Grid host, FluentTheme theme)
+	{
+		var button = new Button { Content = "Live", Style = (Style)theme["FilledButtonStyle"] };
+		host.Children.Add(button);
+		await UnitTestsUIContentHelper.WaitForLoaded(button);
+		await UnitTestsUIContentHelper.WaitForIdle();
+		return button;
+	}
+
+	private static Color GetFill(Button button)
+		=> Assert.IsInstanceOfType<SolidColorBrush>(button.Background, "the accent button should have a solid fill").Color;
+
+	/// <summary>Clears the test content first, so no live control keeps the removed theme's brushes.</summary>
+	private static void RemoveAppTheme(FluentTheme theme)
+	{
+		UnitTestsUIContentHelper.Content = null;
+		Application.Current.Resources.MergedDictionaries.Remove(theme);
 	}
 #endif
 
