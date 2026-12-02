@@ -28,7 +28,7 @@ Despite the legacy folder name `src/library/Uno.Themes`, the assembly is `Uno.Th
   - `src/samples/MaterialSampleApp/` — Material sample head.
   - `src/samples/CupertinoSampleApp/` — Cupertino sample head.
   - `src/samples/SimpleSampleApp/` — Simple sample head; **also hosts the runtime tests** under `src/samples/SimpleSampleApp/RuntimeTests/Given_*.cs` (e.g. `Given_SeedColorPalette.cs`, `Given_SemanticStyles.cs`, `Given_ColorOverridePrecedence.cs`).
-  - `src/samples/FluentSampleApp/` — Fluent sample head (`Uno.Fluent.WinUI`, the semantic adapter over the built-in `XamlControlsResources` styles). The Fluent library runtime tests (`Given_Fluent*.cs`) live in `SimpleSampleApp/RuntimeTests/`, the CI-parity host (see `specs/05-fluent-theme/spec.md` D14); only the sample-page regressions (`Given_FluentSamplePages.cs`) live here.
+  - `src/samples/FluentSampleApp/` — Fluent sample head (`Uno.Fluent.WinUI`, the semantic adapter over the built-in `XamlControlsResources` styles). **Hosts the `FluentTheme` runtime tests** under `src/samples/FluentSampleApp/RuntimeTests/Given_Fluent*.cs`, with `XamlControlsResources` and `FluentTheme` in its `App.xaml` (the consumer topology). `SimpleSampleApp` does not reference `Uno.Fluent.WinUI` (see `specs/05-fluent-theme/spec.md` D14).
   - `src/samples/ThemesSampleApp/` — wrapper head (desktop + browserwasm only) that hosts the four theme sample heads **in-process** via collectible secondary AssemblyLoadContexts (Uno's `AlcContentHost`/`WindowHelper.ContentHostOverride`): launch one app, pick the theme sample to test. Deliberately references **no** theme library and does not import `SamplesApp.Shared`; hosting/loader code lives under `GuestHosting/`. The heads stay fully standalone (`UnoEnableAlcAppSupport` + `new Window()` are the only head-side accommodations). Guests are hosted from their own build output (desktop: sibling `bin` probing; wasm: `GuestApps/` payload packaged at build) — build the heads for the matching TFM first. A scripted hosting smoke (`--smoke` on desktop, `?smoke` in the browser) cycles every guest and verifies ALC reclamation (warning-only on Linux until unoplatform/uno-private#2469 is fixed); CI gates it via the `HostingSmoke_Desktop` job (`build/scripts/linux-skia-desktop-hosting-smoke.sh`). See `specs/05-alc-wrapper-app/progress.md` for design, verified behavior, and known upstream limitations.
 - `doc/` — published documentation (see §13).
 
@@ -223,7 +223,7 @@ dotnet run --project src/samples/MaterialSampleApp/MaterialSampleApp.csproj -f n
 
 ## 5. Testing Requirements
 
-Runtime tests live **inside the Simple sample app** under `src/samples/SimpleSampleApp/RuntimeTests/` (e.g. `Given_SeedColorPalette.cs`, `Given_SemanticStyles.cs`, `Given_ColorOverridePrecedence.cs`). They are MSTest-style and hosted by `Uno.UI.RuntimeTests.Engine`. There is **no `dotnet test`** entry point.
+Runtime tests live **inside the Simple sample app** under `src/samples/SimpleSampleApp/RuntimeTests/` (e.g. `Given_SeedColorPalette.cs`, `Given_SemanticStyles.cs`, `Given_ColorOverridePrecedence.cs`); the `FluentTheme` tests live in the Fluent head under `src/samples/FluentSampleApp/RuntimeTests/Given_Fluent*.cs`, and Material-only ones in `src/samples/MaterialSampleApp/RuntimeTests/`. They are MSTest-style and hosted by `Uno.UI.RuntimeTests.Engine`. There is **no `dotnet test`** entry point.
 
 - Interactive: launch a sample app (the runtime-test runner UI is available when the test engine is wired up — for the Simple sample, runtime tests are the canonical host).
 - Headless (used in CI): launch the built sample DLL with `--runtime-tests=<results.xml>`. The script `build/scripts/linux-skia-desktop-runtime-tests.sh` does this under `xvfb-run` against `bin/Release/net10.0-desktop`. The CI pipeline lives in `build/stage-runtimetests-desktop.yml`.
@@ -232,7 +232,7 @@ For the full command reference (filter syntax, headless vs interactive, adding n
 
 ### General testing rules
 
-✅ Every new public behavior in the theme libraries must include tests under `src/samples/SimpleSampleApp/RuntimeTests/` (or, for Material/Cupertino-only behavior that genuinely cannot be exercised through the Simple host, a clearly-justified placement). Prefer `Given_*` naming.
+✅ Every new public behavior in the theme libraries must include tests under `src/samples/SimpleSampleApp/RuntimeTests/` (`FluentTheme` behavior under `src/samples/FluentSampleApp/RuntimeTests/`; for Material/Cupertino-only behavior that genuinely cannot be exercised through the Simple host, a clearly-justified placement). Prefer `Given_*` naming.
 ✅ AAA pattern (Arrange / Act / Assert).
 ✅ Lack of coverage for new logic blocks merge.
 ✅ **Every bug fix MUST follow red/fix/green**: first add a runtime test that reproduces the bug and fails, then apply the fix, then confirm it passes. The failing test must be committed alongside the fix so the regression is permanently guarded.
@@ -247,7 +247,7 @@ For the full command reference (filter syntax, headless vs interactive, adding n
 | New attached property / extension | Set/clear scenario + a teardown-leak guard if it subscribes to events |
 | Bug fix | Repro test + non‑regression guard |
 | New / changed style key | Resource-resolution test (e.g. asserting the key resolves under both Light and Dark themes) |
-| Color-override / seed-color logic | Precedence test (extend `Given_ColorOverridePrecedence` / `Given_SeedColorPalette` rather than duplicating) |
+| Color-override / seed-color logic | Precedence test (extend `Given_ColorOverridePrecedence` / `Given_SeedColorPalette` rather than duplicating; for `FluentTheme`, `Given_FluentColorOverridePrecedence` / `Given_FluentSeedAccent` in the Fluent head) |
 
 ### String equivalence assertions (multiline)
 

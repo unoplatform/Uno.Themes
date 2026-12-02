@@ -241,7 +241,7 @@ reload and readability; M-CODE is the insurance policy.
 | **D11** | No font package dependency. All 19 `*FontFamily` slots alias `ContentControlThemeFontFamily` (Segoe UI (Variable) on Windows, the platform/Uno default elsewhere). | Shipping Segoe is not licensable; platform default *is* the Fluent answer. |
 | **D12** | Phase 2 (seed → accent) overrides the full accent token closure — `SystemAccentColor` + `Light1–3/Dark1–3` **and** the `AccentFillColor*` / `AccentTextFillColor*` / `TextOnAccentFillColor*` colors+brushes directly. | XCR resolves its internal `{StaticResource SystemAccentColorDark1}` references eagerly at *its own* load time, before `FluentTheme` merges; overriding only `SystemAccentColor*` provably does not cascade. Exact closure enumerated by Spike S4. |
 | **D13** | Phase 3 (lightweight bridging) is per-control and incremental: FluentTheme defines the semantic lightweight keys (defaulting to Fluent token values) and *re-points Fluent's per-control resources at them*. Rollout order: Button → TextBox → CheckBox → RadioButton → ToggleSwitch → Slider. | Doing all controls at once is a huge surface with per-key testing needs; the chosen order matches the repo's "Minimum Test Additions" table and the most-customized controls first. |
-| **D14** | v1 runtime tests are hosted in **SimpleSampleApp** (the CI host), instantiating `new FluentTheme()` scoped to a test container (pattern of `Given_SemanticStyles.CreateThemedContainer`). A dedicated `FluentSampleApp` head is Phase 4. | `specs/lessons.md` verification trap: minimal hosts mask cross-dictionary resolution bugs; SimpleSampleApp merges `XamlControlsResources` at app scope (see its `App.xaml`), which is exactly FluentTheme's required topology. A new head is heavy and adds no verification power for phases 1–3. |
+| **D14** | v1 runtime tests are hosted in **SimpleSampleApp** (the CI host), instantiating `new FluentTheme()` scoped to a test container (pattern of `Given_SemanticStyles.CreateThemedContainer`). A dedicated `FluentSampleApp` head is Phase 4. | `specs/lessons.md` verification trap: minimal hosts mask cross-dictionary resolution bugs; SimpleSampleApp merges `XamlControlsResources` at app scope (see its `App.xaml`), which is exactly FluentTheme's required topology. A new head is heavy and adds no verification power for phases 1–3. **Superseded 2026-12-02 (#1785):** the tests moved to `FluentSampleApp/RuntimeTests/`, which merges `XamlControlsResources` + `FluentTheme` in its `App.xaml` and runs in CI in Light and Dark; `SimpleSampleApp` no longer references `Uno.Fluent.WinUI` (`specs/15-fluent-tests-move/`). |
 | **D15** | Spec + spike results live in `specs/05-fluent-theme/` (this folder), continuing the numbered series 01–04. | Repo convention. |
 | **D16** | **Never chain aliases** (added from S1, 2026-07-14): every semantic key in `_Resources.xaml` must target a *concrete* key (an XCR style or a locally-defined bridge style) directly — an alias whose `ResourceKey` is itself an alias does not resolve on Uno. | S1 case 2: alias-of-alias yields `"Couldn't statically resolve resource"` and a null lookup. Alias → concrete style within the same merged bundle is proven fine (Simple's `_Resources.xaml` → `Button.xaml`). Guarded permanently by `Given_FluentAliasResolution.When_AliasOfAlias_DoesNotResolve`. |
 
@@ -810,8 +810,8 @@ internal static class FluentConstants
 
 ## 12. Testing strategy
 
-Host: **SimpleSampleApp** runtime tests (D14) — CI-parity host with
-`XamlControlsResources` at app scope. Pattern: per-test
+Host: **FluentSampleApp** runtime tests (D14, moved from SimpleSampleApp by #1785) —
+`XamlControlsResources` and `FluentTheme` at app scope. Pattern: per-test
 `new FluentTheme()` merged into a container `Grid` (as
 `Given_SemanticStyles.CreateThemedContainer` does with `SimpleTheme`).
 
