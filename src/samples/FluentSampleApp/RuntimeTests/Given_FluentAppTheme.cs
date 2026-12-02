@@ -28,7 +28,7 @@ public class Given_FluentAppTheme
 	[RunsOnUIThread]
 	public async Task When_AppThemeSeededThenCleared_AccentButtonFollowsAndRestores()
 	{
-		var seedBefore = SemanticThemeHelper.PrimarySeed;
+		var colorsBefore = CaptureAppColors();
 		var platformFill = await GetAccentButtonFill();
 		try
 		{
@@ -37,7 +37,7 @@ public class Given_FluentAppTheme
 		}
 		finally
 		{
-			SemanticThemeHelper.PrimarySeed = seedBefore;
+			colorsBefore.Restore();
 		}
 
 		Assert.AreEqual(platformFill, await GetAccentButtonFill(), "clearing the seed should restore the system accent");
