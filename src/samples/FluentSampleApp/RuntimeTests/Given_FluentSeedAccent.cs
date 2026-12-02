@@ -503,6 +503,83 @@ public class Given_FluentSeedAccent
 #endif
 
 	// ─────────────────────────────────────────────────────────────────────
+	// HighContrast: a seed or override recolors Light and Dark only; the
+	// platform's high-contrast accent stays (the accent layer's empty
+	// HighContrast branch).
+	// ─────────────────────────────────────────────────────────────────────
+
+	private static readonly string[] HighContrastProbeKeys =
+	{
+		"SystemAccentColor", "SystemAccentColorDark1", "SystemAccentColorLight2",
+		"AccentFillColorDefaultBrush", "AccentTextFillColorPrimaryBrush", "SystemControlHighlightAccentBrush",
+	};
+
+	[TestMethod]
+	[RunsOnUIThread]
+	[DataRow(false)]
+	[DataRow(true)]
+	public void When_SeedOrOverrideSet_HighContrastKeepsThePlatformAccent(bool primaryColorOverride)
+	{
+		var theme = new FluentTheme();
+		theme.Colors = primaryColorOverride
+			? new ThemeColors { OverrideDictionary = new ResourceDictionary { ["PrimaryColor"] = SeedRed } }
+			: new ThemeColors { PrimarySeed = SeedRed };
+
+		Assert.IsNotNull(FindBranchValue(theme, "Default", "SystemAccentColor"),
+			"sanity: the theme should generate the dark-branch accent for this test to be meaningful");
+		foreach (var (variant, baseTheme) in HighContrastLookups)
+		{
+			foreach (var key in HighContrastProbeKeys)
+			{
+				Assert.IsNull(FindHighContrastValue(theme, key, variant, baseTheme),
+					$"{key} must not resolve from the theme under {variant} (over {baseTheme}), so the platform's high-contrast accent stays");
+			}
+		}
+	}
+
+	// The high-contrast theme in effect, and the base theme its window or subtree requested.
+	private static readonly (string Variant, string BaseTheme)[] HighContrastLookups =
+	{
+		("HighContrastWhite", "Light"), ("HighContrastBlack", "Dark"), ("HighContrastCustom", "Light"), ("HighContrastCustom", "Dark"),
+	};
+
+	/// <summary>
+	/// The theme's own value of <paramref name="key"/> under high contrast, in the framework's lookup order
+	/// (Uno <c>ResourceDictionary.TryGetValue</c> and <c>GetActiveThemeDictionary</c>, after MUX): each dictionary's
+	/// flat entries, then the first of its theme branches that exists among <paramref name="variant"/>,
+	/// <c>HighContrast</c>, <paramref name="baseTheme"/> and <c>Default</c>, then its merged dictionaries, last first.
+	/// </summary>
+	private static object? FindHighContrastValue(ResourceDictionary dictionary, string key, string variant, string baseTheme)
+	{
+		if (TryGetOwnValue(dictionary, key) is { } flat)
+		{
+			return flat;
+		}
+
+		foreach (var branchKey in new[] { variant, "HighContrast", baseTheme, "Default" })
+		{
+			if (dictionary.ThemeDictionaries.TryGetValue(branchKey, out var branchValue) && branchValue is ResourceDictionary branch)
+			{
+				if (TryGetOwnValue(branch, key) is { } value)
+				{
+					return value;
+				}
+				break;
+			}
+		}
+
+		for (var i = dictionary.MergedDictionaries.Count - 1; i >= 0; i--)
+		{
+			if (FindHighContrastValue(dictionary.MergedDictionaries[i], key, variant, baseTheme) is { } nested)
+			{
+				return nested;
+			}
+		}
+
+		return null;
+	}
+
+	// ─────────────────────────────────────────────────────────────────────
 	// Seed cleared → the platform accent is restored (no residue).
 	// ─────────────────────────────────────────────────────────────────────
 
