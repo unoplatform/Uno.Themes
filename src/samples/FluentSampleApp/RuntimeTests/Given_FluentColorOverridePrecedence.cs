@@ -136,6 +136,11 @@ public class Given_FluentColorOverridePrecedence
 		await UnitTestsUIContentHelper.WaitForIdle();
 
 		Assert.IsTrue(button.IsLoaded, "the styled button should load under an overridden FluentTheme");
+#if HAS_UNO // WinUI binds the built-in controls' accent aliases inside XamlControlsResources, so FluentTheme cannot recolor them there (spec 05 §9.2).
+		// A PrimaryColor override is the accent fill, verbatim: the override wins over the seed on the control too.
+		var fill = Assert.IsInstanceOfType<SolidColorBrush>(button.Background, "the accent button should have a solid fill");
+		Assert.AreEqual(OverrideBlue, fill.Color, "the override must win over the seed on the accent button's fill");
+#endif
 	}
 
 	/// <summary>
