@@ -584,11 +584,10 @@ public class Given_FluentSeedAccent
 	[RunsOnUIThread]
 	public void When_SeedSet_ForwardAndReverseFlowsAgree_InBothBranches()
 	{
-		// The ambient-branch test above can only see one branch per host (the
-		// CI host runs Light, a dark-mode developer machine runs Dark). Compare
-		// the generated palette's OWN branch values against the (theme-invariant)
-		// reverse-mapped shades so the contract is proven for both branches in
-		// either host.
+		// The ambient-branch test above can only see one branch per run (the
+		// application theme is fixed at launch). Compare the generated palette's
+		// OWN branch values against the (theme-invariant) reverse-mapped shades so
+		// the contract is proven for both branches in either run.
 		var theme = CreateSeededTheme(SeedRed);
 		var container = new Grid();
 		container.Resources.MergedDictionaries.Add(theme);

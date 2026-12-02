@@ -7,7 +7,7 @@ namespace Uno.Themes.Samples.RuntimeTests;
 
 /// <summary>
 /// The <c>FluentTheme</c> declared in this head's App.xaml, after <c>XamlControlsResources</c>: the
-/// consumer topology the CI host only builds in code.
+/// consumer topology, where the other Fluent tests build a scoped <c>FluentTheme</c> in code.
 /// </summary>
 [TestClass]
 public class Given_FluentAppTheme
