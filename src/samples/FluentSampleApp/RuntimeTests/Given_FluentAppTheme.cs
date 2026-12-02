@@ -89,44 +89,14 @@ public class Given_FluentAppTheme
 	}
 
 	/// <summary>
-	/// The app theme's own seeded accent fill for <paramref name="theme"/>: its Light or Default (dark) branch,
-	/// last merged dictionary first. A <c>TryGetValue</c> lookup would resolve the ambient branch only.
+	/// The app theme's own seeded accent fill for <paramref name="theme"/>, from its Light or Default (dark) branch.
 	/// </summary>
 	private static Color SeededAccentFill(ElementTheme theme)
 	{
 		var branch = theme == ElementTheme.Light ? "Light" : "Default";
-		var brush = Assert.IsInstanceOfType<SolidColorBrush>(FindOwnBranchValue(SemanticThemeHelper.GetTheme(), branch, "AccentFillColorDefaultBrush"),
+		var brush = Assert.IsInstanceOfType<SolidColorBrush>(OwnResources.Find(SemanticThemeHelper.GetTheme(), "AccentFillColorDefaultBrush", branch),
 			$"the seeded app theme should hold AccentFillColorDefaultBrush in its {branch} branch");
 		return brush.Color;
-	}
-
-	private static object? FindOwnBranchValue(ResourceDictionary dictionary, string branch, string key)
-	{
-		if (dictionary.ThemeDictionaries.TryGetValue(branch, out var value) && value is ResourceDictionary own)
-		{
-			try
-			{
-				foreach (var entry in own)
-				{
-					if (Equals(entry.Key, key))
-					{
-						return entry.Value;
-					}
-				}
-			}
-			catch (NotSupportedException)
-			{
-				// A XAML-backed dictionary is not enumerable on Uno; the accent layer is built in code.
-			}
-		}
-		for (var i = dictionary.MergedDictionaries.Count - 1; i >= 0; i--)
-		{
-			if (FindOwnBranchValue(dictionary.MergedDictionaries[i], branch, key) is { } merged)
-			{
-				return merged;
-			}
-		}
-		return null;
 	}
 
 	private static async Task<Button> ShowAccentButton()

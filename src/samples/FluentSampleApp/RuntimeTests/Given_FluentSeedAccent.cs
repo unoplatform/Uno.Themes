@@ -63,33 +63,6 @@ public class Given_FluentSeedAccent
 	}
 
 	/// <summary>
-	/// OWN entries only: ResourceDictionary.TryGetValue falls back to the system
-	/// resources (the AMBIENT theme's XCR values) for a key the dictionary does not
-	/// hold, which would defeat a per-branch assertion on a system key such as
-	/// TextOnAccentFillColorPrimary. XAML-backed dictionaries cannot be enumerated
-	/// on Uno; none of the keys asserted through this helper live in one.
-	/// </summary>
-	private static object? TryGetOwnValue(ResourceDictionary dictionary, string key)
-	{
-		try
-		{
-			foreach (var pair in dictionary)
-			{
-				if (pair.Key is string entryKey && entryKey == key)
-				{
-					return pair.Value;
-				}
-			}
-		}
-		catch (NotSupportedException)
-		{
-			// XAML-backed dictionary: not enumerable, and not a holder of the asserted keys.
-		}
-
-		return null;
-	}
-
-	/// <summary>
 	/// Expected accent shade under the Fluent shade rule (spec 05 §9.1, relative):
 	/// the dark shades sit at 3/4, 1/2 and 1/4 of the accent's own tone; Light2 is
 	/// anchored at the dark-theme Primary tone (80), Light1 midway between the
@@ -152,27 +125,7 @@ public class Given_FluentSeedAccent
 	/// (see specs/lessons.md, "dark-branch rendering is not testable in the CI host").
 	/// </summary>
 	private static Color? FindBranchColor(ResourceDictionary dictionary, string branchKey, string key)
-		=> FindBranchValue(dictionary, branchKey, key) is Color color ? color : (Color?)null;
-
-	private static object? FindBranchValue(ResourceDictionary dictionary, string branchKey, string key)
-	{
-		if (dictionary.ThemeDictionaries.TryGetValue(branchKey, out var branchValue)
-			&& branchValue is ResourceDictionary branch
-			&& TryGetOwnValue(branch, key) is { } value)
-		{
-			return value;
-		}
-
-		for (var i = dictionary.MergedDictionaries.Count - 1; i >= 0; i--)
-		{
-			if (FindBranchValue(dictionary.MergedDictionaries[i], branchKey, key) is { } nested)
-			{
-				return nested;
-			}
-		}
-
-		return null;
-	}
+		=> OwnResources.Find(dictionary, key, branchKey) is Color color ? color : (Color?)null;
 
 	// ─────────────────────────────────────────────────────────────────────
 	// Shade set (spec §9.1): SystemAccentColor* are derived RELATIVE to the
@@ -384,7 +337,7 @@ public class Given_FluentSeedAccent
 			Assert.AreEqual(expected, GetBranchColor(theme, branch, "TextOnAccentFillColorPrimary"),
 				$"[{branch}] on-accent text must contrast with a {(pale ? "pale" : "very dark")} verbatim accent fill");
 			var brush = Assert.IsInstanceOfType<SolidColorBrush>(
-				FindBranchValue(theme, branch, "TextOnAccentFillColorPrimaryBrush"),
+				OwnResources.Find(theme, "TextOnAccentFillColorPrimaryBrush", branch),
 				$"[{branch}] TextOnAccentFillColorPrimaryBrush should be written by the accent cascade");
 			Assert.AreEqual(expected, brush.Color,
 				$"[{branch}] the on-accent text BRUSH must carry the same family (XCR templates consume the brush)");
@@ -525,13 +478,13 @@ public class Given_FluentSeedAccent
 			? new ThemeColors { OverrideDictionary = new ResourceDictionary { ["PrimaryColor"] = SeedRed } }
 			: new ThemeColors { PrimarySeed = SeedRed };
 
-		Assert.IsNotNull(FindBranchValue(theme, "Default", "SystemAccentColor"),
+		Assert.IsNotNull(OwnResources.Find(theme, "SystemAccentColor", "Default"),
 			"sanity: the theme should generate the dark-branch accent for this test to be meaningful");
 		foreach (var (variant, baseTheme) in HighContrastLookups)
 		{
 			foreach (var key in HighContrastProbeKeys)
 			{
-				Assert.IsNull(FindHighContrastValue(theme, key, variant, baseTheme),
+				Assert.IsNull(OwnResources.Find(theme, key, variant, "HighContrast", baseTheme, "Default"),
 					$"{key} must not resolve from the theme under {variant} (over {baseTheme}), so the platform's high-contrast accent stays");
 			}
 		}
@@ -542,42 +495,6 @@ public class Given_FluentSeedAccent
 	{
 		("HighContrastWhite", "Light"), ("HighContrastBlack", "Dark"), ("HighContrastCustom", "Light"), ("HighContrastCustom", "Dark"),
 	};
-
-	/// <summary>
-	/// The theme's own value of <paramref name="key"/> under high contrast, in the framework's lookup order
-	/// (Uno <c>ResourceDictionary.TryGetValue</c> and <c>GetActiveThemeDictionary</c>, after MUX): each dictionary's
-	/// flat entries, then the first of its theme branches that exists among <paramref name="variant"/>,
-	/// <c>HighContrast</c>, <paramref name="baseTheme"/> and <c>Default</c>, then its merged dictionaries, last first.
-	/// </summary>
-	private static object? FindHighContrastValue(ResourceDictionary dictionary, string key, string variant, string baseTheme)
-	{
-		if (TryGetOwnValue(dictionary, key) is { } flat)
-		{
-			return flat;
-		}
-
-		foreach (var branchKey in new[] { variant, "HighContrast", baseTheme, "Default" })
-		{
-			if (dictionary.ThemeDictionaries.TryGetValue(branchKey, out var branchValue) && branchValue is ResourceDictionary branch)
-			{
-				if (TryGetOwnValue(branch, key) is { } value)
-				{
-					return value;
-				}
-				break;
-			}
-		}
-
-		for (var i = dictionary.MergedDictionaries.Count - 1; i >= 0; i--)
-		{
-			if (FindHighContrastValue(dictionary.MergedDictionaries[i], key, variant, baseTheme) is { } nested)
-			{
-				return nested;
-			}
-		}
-
-		return null;
-	}
 
 	// ─────────────────────────────────────────────────────────────────────
 	// Seed cleared → the platform accent is restored (no residue).
@@ -995,7 +912,7 @@ public class Given_FluentSeedAccent
 	}
 
 	private static Color GetPrimaryBrushColor(FluentTheme theme, string branchKey)
-		=> Assert.IsInstanceOfType<SolidColorBrush>(FindBranchValue(theme, branchKey, "PrimaryBrush"),
+		=> Assert.IsInstanceOfType<SolidColorBrush>(OwnResources.Find(theme, "PrimaryBrush", branchKey),
 			$"[{branchKey}] PrimaryBrush should be a themed semantic brush").Color;
 
 #if HAS_UNO // WinUI binds the built-in controls' accent aliases inside XamlControlsResources, so FluentTheme cannot recolor them there (spec 05 §9.2).

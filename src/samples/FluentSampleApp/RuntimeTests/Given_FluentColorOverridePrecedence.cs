@@ -88,9 +88,9 @@ public class Given_FluentColorOverridePrecedence
 		// verbatim; dark PrimaryColor is tone 80 of the seed's own tonal palette (its hue and chroma).
 		var seedHct = HctColor.FromArgb((SeedPurple.A << 24) | (SeedPurple.R << 16) | (SeedPurple.G << 8) | SeedPurple.B);
 		var expectedDark = ToColor(new TonalPalette(seedHct.Hue, seedHct.Chroma).GetArgb(80));
-		Assert.AreEqual(SeedPurple, FindOwnBranchValue(seeded, "Light", "PrimaryColor"),
+		Assert.AreEqual(SeedPurple, OwnResources.Find(seeded, "PrimaryColor", "Light"),
 			"the seeded light PrimaryColor must be the seed verbatim, as under SimpleTheme");
-		Assert.AreEqual(expectedDark, FindOwnBranchValue(seeded, "Default", "PrimaryColor"),
+		Assert.AreEqual(expectedDark, OwnResources.Find(seeded, "PrimaryColor", "Default"),
 			"the seeded dark PrimaryColor must be tone 80 of the seed's palette, as under SimpleTheme");
 
 		var isDark = Application.Current.RequestedTheme == ApplicationTheme.Dark;
@@ -168,35 +168,10 @@ public class Given_FluentColorOverridePrecedence
 
 	private static void AssertBranchBrush(ResourceDictionary dictionary, string appearance, string key, Color color, double opacity)
 	{
-		var brush = FindOwnBranchValue(dictionary, appearance, key) as SolidColorBrush;
-		Assert.IsNotNull(brush, $"[{appearance}] {key} must resolve from the theme's own dictionaries.");
+		var brush = Assert.IsInstanceOfType<SolidColorBrush>(OwnResources.Find(dictionary, key, appearance),
+			$"[{appearance}] {key} must resolve from the theme's own dictionaries as a SolidColorBrush.");
 		Assert.AreEqual(color, brush.Color, $"[{appearance}] {key}");
 		Assert.AreEqual(opacity, brush.Opacity, 0.001, $"[{appearance}] {key} opacity");
 	}
 
-	/// <summary>
-	/// The theme's OWN value in the <paramref name="appearance"/> branch, last merged dictionary first. A
-	/// lookup through <c>TryGetValue</c> would resolve the ambient branch, and fall back to the system resources.
-	/// </summary>
-	private static object? FindOwnBranchValue(ResourceDictionary dictionary, string appearance, string key)
-	{
-		for (var i = dictionary.MergedDictionaries.Count - 1; i >= 0; i--)
-		{
-			if (FindOwnBranchValue(dictionary.MergedDictionaries[i], appearance, key) is { } merged)
-			{
-				return merged;
-			}
-		}
-		if (dictionary.ThemeDictionaries.TryGetValue(appearance, out var value) && value is ResourceDictionary branch)
-		{
-			foreach (var entry in branch)
-			{
-				if (Equals(entry.Key, key))
-				{
-					return entry.Value;
-				}
-			}
-		}
-		return null;
-	}
 }
