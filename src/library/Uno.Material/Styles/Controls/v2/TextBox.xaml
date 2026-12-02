@@ -1,6 +1,7 @@
 ﻿<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
 					xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
 					xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+					xmlns:input="using:Uno.UI.Xaml.Controls"
 					xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
 					xmlns:um="using:Uno.Material"
 					xmlns:ut="using:Uno.Themes"
@@ -112,12 +113,24 @@
 		<!-- Workaround for WinUI issue: https://github.com/microsoft/microsoft-ui-xaml/issues/6388 -->
 		<Setter Property="ut:ControlExtensions.Icon" Value="{x:Null}" />
 
+		<Setter Property="input:Validation.ErrorTemplate" Value="{StaticResource MaterialInputValidationErrorTemplate}" />
+
 		<Setter Property="Template">
 			<Setter.Value>
 				<ControlTemplate TargetType="TextBox">
-					<Grid x:Name="Root"
-						  Background="{TemplateBinding Background}"
-						  CornerRadius="{TemplateBinding CornerRadius}">
+					<Grid>
+						<!-- ErrorIconColumn and ErrorPresenterRow stay at zero size until a validation state opens them. -->
+						<Grid.ColumnDefinitions>
+							<ColumnDefinition Width="*" />
+							<ColumnDefinition x:Name="ErrorIconColumn"
+											  MaxWidth="0" />
+						</Grid.ColumnDefinitions>
+						<Grid.RowDefinitions>
+							<RowDefinition Height="*" />
+							<RowDefinition x:Name="ErrorPresenterRow"
+										   Height="Auto"
+										   MinHeight="0" />
+						</Grid.RowDefinitions>
 
 						<VisualStateManager.VisualStateGroups>
 							<VisualStateGroup x:Name="CommonStates">
@@ -217,115 +230,185 @@
 								</VisualState>
 							</VisualStateGroup>
 
+							<!--
+								Input validation (Uno). The error states only write parts no other group writes: VisualState
+								setters share one slot per property, so an error brush set on NormalBorder would be
+								overwritten by CommonStates and then cleared when it leaves its state.
+							-->
+							<VisualStateGroup x:Name="InputValidationEnabledStates">
+								<VisualState x:Name="CompactValidationEnabled" />
+
+								<VisualState x:Name="InlineValidationEnabled">
+									<VisualState.Setters>
+										<!-- Reserves the inline row up front, so the form does not jump on the first error. -->
+										<Setter Target="ErrorPresenterRow.MinHeight" Value="{ThemeResource MaterialInputValidationInlineErrorsMinHeight}" />
+									</VisualState.Setters>
+								</VisualState>
+
+								<VisualState x:Name="ValidationDisabled" />
+							</VisualStateGroup>
+
+							<VisualStateGroup x:Name="InputValidationErrorStates">
+								<VisualState x:Name="CompactErrors">
+									<VisualState.Setters>
+										<!-- Sized to DefaultCompactErrorIconTemplate (see InputValidation.xaml). -->
+										<Setter Target="ErrorIconColumn.MaxWidth" Value="{ThemeResource MaterialInputValidationErrorIconColumnWidth}" />
+										<Setter Target="ErrorPresenter.Visibility" Value="Visible" />
+										<Setter Target="ErrorBorderElement.Visibility" Value="Visible" />
+										<Setter Target="NormalBorder.Visibility" Value="Collapsed" />
+									</VisualState.Setters>
+								</VisualState>
+
+								<VisualState x:Name="InlineErrors">
+									<VisualState.Setters>
+										<Setter Target="ErrorPresenter.(Grid.Row)" Value="1" />
+										<Setter Target="ErrorPresenter.(Grid.Column)" Value="0" />
+										<Setter Target="ErrorPresenter.(Grid.ColumnSpan)" Value="2" />
+										<Setter Target="ErrorPresenter.VerticalAlignment" Value="Top" />
+										<Setter Target="ErrorPresenter.Visibility" Value="Visible" />
+										<Setter Target="ErrorBorderElement.Visibility" Value="Visible" />
+										<Setter Target="NormalBorder.Visibility" Value="Collapsed" />
+									</VisualState.Setters>
+								</VisualState>
+
+								<!-- Empty: leaving an error state reverts its setters to the parts' local values. -->
+								<VisualState x:Name="ErrorsCleared" />
+							</VisualStateGroup>
 						</VisualStateManager.VisualStateGroups>
 
-						<Grid Padding="{TemplateBinding Padding}">
-							<Grid.ColumnDefinitions>
-								<ColumnDefinition Width="Auto" />
-								<ColumnDefinition Width="*" />
-								<ColumnDefinition Width="Auto" />
-							</Grid.ColumnDefinitions>
+						<!-- The field. MinHeight is the control's, so the Inline error row adds to it rather than eating into it. -->
+						<Grid x:Name="Root"
+							  MinHeight="{TemplateBinding MinHeight}"
+							  Background="{TemplateBinding Background}"
+							  CornerRadius="{TemplateBinding CornerRadius}">
+							<Grid Padding="{TemplateBinding Padding}">
+								<Grid.ColumnDefinitions>
+									<ColumnDefinition Width="Auto" />
+									<ColumnDefinition Width="*" />
+									<ColumnDefinition Width="Auto" />
+								</Grid.ColumnDefinitions>
 
-							<!-- Container in place to properly vertically center the icon inside when it's a one-line TextBox -->
-							<!-- but keep it in the same place and at the top when it's a multiline TextBox -->
-							<Viewbox Grid.Column="0"
-									 VerticalAlignment="Top"
-									 Margin="0,9,10,0"
-									 Width="{Binding Path=(ut:ControlExtensions.IconWidth), RelativeSource={RelativeSource TemplatedParent}}"
-									 Height="{Binding Path=(ut:ControlExtensions.IconHeight), RelativeSource={RelativeSource TemplatedParent}}"
-									 Visibility="{Binding Path=(ut:ControlExtensions.Icon), RelativeSource={RelativeSource TemplatedParent}, Converter={StaticResource NullToCollapsedConverter}, FallbackValue=Collapsed, TargetNullValue=Collapsed}">
-								<ContentPresenter x:Name="IconPresenter"
-												  Content="{Binding Path=(ut:ControlExtensions.Icon), RelativeSource={RelativeSource TemplatedParent}}"
-												  HorizontalAlignment="Center"
-												  MaxWidth="30"
-												  MinWidth="30"
-												  Foreground="{ThemeResource TextBoxLeadingIconForeground}"
-												  VerticalAlignment="{TemplateBinding VerticalContentAlignment}" />
-							</Viewbox>
+								<!-- Container in place to properly vertically center the icon inside when it's a one-line TextBox -->
+								<!-- but keep it in the same place and at the top when it's a multiline TextBox -->
+								<Viewbox Grid.Column="0"
+										 VerticalAlignment="Top"
+										 Margin="0,9,10,0"
+										 Width="{Binding Path=(ut:ControlExtensions.IconWidth), RelativeSource={RelativeSource TemplatedParent}}"
+										 Height="{Binding Path=(ut:ControlExtensions.IconHeight), RelativeSource={RelativeSource TemplatedParent}}"
+										 Visibility="{Binding Path=(ut:ControlExtensions.Icon), RelativeSource={RelativeSource TemplatedParent}, Converter={StaticResource NullToCollapsedConverter}, FallbackValue=Collapsed, TargetNullValue=Collapsed}">
+									<ContentPresenter x:Name="IconPresenter"
+													  Content="{Binding Path=(ut:ControlExtensions.Icon), RelativeSource={RelativeSource TemplatedParent}}"
+													  HorizontalAlignment="Center"
+													  MaxWidth="30"
+													  MinWidth="30"
+													  Foreground="{ThemeResource TextBoxLeadingIconForeground}"
+													  VerticalAlignment="{TemplateBinding VerticalContentAlignment}" />
+								</Viewbox>
 
-							<Grid Grid.Column="1">
-								<Border MinHeight="38"
-										VerticalAlignment="Top"
-										Padding="0,10,0,8">
-									<!-- Padding and VerticalAlignement="Top" are here to make sure the ScrollViewer does not move when entering a second line when multiline is enabled -->
-									<ScrollViewer x:Name="ContentElement"
-												  HorizontalScrollBarVisibility="{TemplateBinding ScrollViewer.HorizontalScrollBarVisibility}"
-												  HorizontalScrollMode="{TemplateBinding ScrollViewer.HorizontalScrollMode}"
-												  IsDeferredScrollingEnabled="{TemplateBinding ScrollViewer.IsDeferredScrollingEnabled}"
-												  IsHorizontalRailEnabled="{TemplateBinding ScrollViewer.IsHorizontalRailEnabled}"
-												  IsTabStop="False"
-												  IsVerticalRailEnabled="{TemplateBinding ScrollViewer.IsVerticalRailEnabled}"
-												  VerticalAlignment="Top"
-												  VerticalScrollMode="{TemplateBinding ScrollViewer.VerticalScrollMode}"
-												  VerticalScrollBarVisibility="{TemplateBinding ScrollViewer.VerticalScrollBarVisibility}"
-												  ZoomMode="Disabled"
-												  AutomationProperties.AccessibilityView="Raw">
-										<ScrollViewer.RenderTransform>
-											<CompositeTransform x:Name="ContentElement_CompositeTransform" />
-										</ScrollViewer.RenderTransform>
-									</ScrollViewer>
-								</Border>
+								<Grid Grid.Column="1">
+									<Border MinHeight="38"
+											VerticalAlignment="Top"
+											Padding="0,10,0,8">
+										<!-- Padding and VerticalAlignement="Top" are here to make sure the ScrollViewer does not move when entering a second line when multiline is enabled -->
+										<ScrollViewer x:Name="ContentElement"
+													  HorizontalScrollBarVisibility="{TemplateBinding ScrollViewer.HorizontalScrollBarVisibility}"
+													  HorizontalScrollMode="{TemplateBinding ScrollViewer.HorizontalScrollMode}"
+													  IsDeferredScrollingEnabled="{TemplateBinding ScrollViewer.IsDeferredScrollingEnabled}"
+													  IsHorizontalRailEnabled="{TemplateBinding ScrollViewer.IsHorizontalRailEnabled}"
+													  IsTabStop="False"
+													  IsVerticalRailEnabled="{TemplateBinding ScrollViewer.IsVerticalRailEnabled}"
+													  VerticalAlignment="Top"
+													  VerticalScrollMode="{TemplateBinding ScrollViewer.VerticalScrollMode}"
+													  VerticalScrollBarVisibility="{TemplateBinding ScrollViewer.VerticalScrollBarVisibility}"
+													  ZoomMode="Disabled"
+													  AutomationProperties.AccessibilityView="Raw">
+											<ScrollViewer.RenderTransform>
+												<CompositeTransform x:Name="ContentElement_CompositeTransform" />
+											</ScrollViewer.RenderTransform>
+										</ScrollViewer>
+									</Border>
 
-								<Border Height="38"
-										VerticalAlignment="Top">
-									<TextBlock x:Name="PlaceholderElement"
-											   Foreground="{Binding PlaceholderForeground, RelativeSource={RelativeSource TemplatedParent}}"
-											   HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
-											   IsHitTestVisible="False"
-											   RenderTransformOrigin="0,0.5"
-											   Visibility="{Binding Text, Converter={StaticResource EmptyToVisibleConverter}, RelativeSource={RelativeSource TemplatedParent}}"
-											   Text="{Binding PlaceholderText, RelativeSource={RelativeSource TemplatedParent}}"
-											   TextAlignment="{TemplateBinding TextAlignment}"
-											   TextWrapping="{TemplateBinding TextWrapping}"
-											   VerticalAlignment="{TemplateBinding VerticalContentAlignment}">
-										<TextBlock.RenderTransform>
-											<CompositeTransform x:Name="PlaceholderElement_CompositeTransform" />
-										</TextBlock.RenderTransform>
-									</TextBlock>
-								</Border>
-								<Border Height="38"
-										VerticalAlignment="Top">
-									<TextBlock x:Name="HeaderElement"
-											   Foreground="{ThemeResource FilledTextBoxHeaderForeground}"
-											   HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
-											   IsHitTestVisible="False"
-											   RenderTransformOrigin="0,0.5"
-											   Text="{TemplateBinding Header}"
-											   TextAlignment="{TemplateBinding TextAlignment}"
-											   TextWrapping="{TemplateBinding TextWrapping}"
-											   VerticalAlignment="{TemplateBinding VerticalContentAlignment}">
-										<TextBlock.RenderTransform>
-											<CompositeTransform x:Name="HeaderElement_CompositeTransform" />
-										</TextBlock.RenderTransform>
-									</TextBlock>
-								</Border>
+									<Border Height="38"
+											VerticalAlignment="Top">
+										<TextBlock x:Name="PlaceholderElement"
+												   Foreground="{Binding PlaceholderForeground, RelativeSource={RelativeSource TemplatedParent}}"
+												   HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+												   IsHitTestVisible="False"
+												   RenderTransformOrigin="0,0.5"
+												   Visibility="{Binding Text, Converter={StaticResource EmptyToVisibleConverter}, RelativeSource={RelativeSource TemplatedParent}}"
+												   Text="{Binding PlaceholderText, RelativeSource={RelativeSource TemplatedParent}}"
+												   TextAlignment="{TemplateBinding TextAlignment}"
+												   TextWrapping="{TemplateBinding TextWrapping}"
+												   VerticalAlignment="{TemplateBinding VerticalContentAlignment}">
+											<TextBlock.RenderTransform>
+												<CompositeTransform x:Name="PlaceholderElement_CompositeTransform" />
+											</TextBlock.RenderTransform>
+										</TextBlock>
+									</Border>
+									<Border Height="38"
+											VerticalAlignment="Top">
+										<TextBlock x:Name="HeaderElement"
+												   Foreground="{ThemeResource FilledTextBoxHeaderForeground}"
+												   HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+												   IsHitTestVisible="False"
+												   RenderTransformOrigin="0,0.5"
+												   Text="{TemplateBinding Header}"
+												   TextAlignment="{TemplateBinding TextAlignment}"
+												   TextWrapping="{TemplateBinding TextWrapping}"
+												   VerticalAlignment="{TemplateBinding VerticalContentAlignment}">
+											<TextBlock.RenderTransform>
+												<CompositeTransform x:Name="HeaderElement_CompositeTransform" />
+											</TextBlock.RenderTransform>
+										</TextBlock>
+									</Border>
+								</Grid>
+
+								<Button x:Name="DeleteButton"
+										Grid.Column="2"
+										Margin="{ThemeResource Space100LeftThickness}"
+										Foreground="{ThemeResource FilledTextBoxDeleteButtonForeground}"
+										IsTabStop="False"
+										Style="{StaticResource MaterialDeleteButtonStyle}"
+										VerticalAlignment="Stretch"
+										Visibility="Collapsed"
+										AutomationProperties.AccessibilityView="Raw" />
 							</Grid>
 
-							<Button x:Name="DeleteButton"
-									Grid.Column="2"
-									Margin="{ThemeResource Space100LeftThickness}"
-									Foreground="{ThemeResource FilledTextBoxDeleteButtonForeground}"
-									IsTabStop="False"
-									Style="{StaticResource MaterialDeleteButtonStyle}"
-									VerticalAlignment="Stretch"
-									Visibility="Collapsed"
-									AutomationProperties.AccessibilityView="Raw" />
+							<Rectangle x:Name="NormalBorder"
+									   Fill="{TemplateBinding BorderBrush}"
+									   Height="{ThemeResource FilledTextBoxBorderThicknessNormal}"
+									   VerticalAlignment="Bottom" />
+
+							<Rectangle x:Name="FocusedBorder"
+									   Fill="{ThemeResource FilledTextBoxBorderBrushFocused}"
+									   Height="{ThemeResource FilledTextBoxBorderThicknessFocused}"
+									   VerticalAlignment="Bottom"
+									   RenderTransformOrigin="0.5,0.5">
+								<Rectangle.RenderTransform>
+									<ScaleTransform x:Name="FocusedBorder_ScaleTransform" ScaleX="0" />
+								</Rectangle.RenderTransform>
+							</Rectangle>
+
+							<!-- Error indicator: drawn instead of NormalBorder (which the error states collapse) and over FocusedBorder, at the focused height. -->
+							<Rectangle x:Name="ErrorBorderElement"
+									   x:Load="False"
+									   Fill="{ThemeResource ErrorBrush}"
+									   Height="{ThemeResource FilledTextBoxBorderThicknessFocused}"
+									   VerticalAlignment="Bottom"
+									   IsHitTestVisible="False"
+									   Visibility="Collapsed" />
 						</Grid>
 
-						<Rectangle x:Name="NormalBorder"
-								   Fill="{TemplateBinding BorderBrush}"
-								   Height="{ThemeResource FilledTextBoxBorderThicknessNormal}"
-								   VerticalAlignment="Bottom" />
-
-						<Rectangle x:Name="FocusedBorder"
-								   Fill="{ThemeResource FilledTextBoxBorderBrushFocused}"
-								   Height="{ThemeResource FilledTextBoxBorderThicknessFocused}"
-								   VerticalAlignment="Bottom"
-								   RenderTransformOrigin="0.5,0.5">
-							<Rectangle.RenderTransform>
-								<ScaleTransform x:Name="FocusedBorder_ScaleTransform" ScaleX="0" />
-							</Rectangle.RenderTransform>
-						</Rectangle>
+						<!--
+							Filled by the framework: the error list (Inline) or the compact icon (Compact). Collapsed is
+							load-bearing: once realized the part stays realized, and only the error states show it.
+						-->
+						<ContentPresenter x:Name="ErrorPresenter"
+										  x:Load="False"
+										  Grid.Column="1"
+										  Visibility="Collapsed"
+										  VerticalAlignment="Center"
+										  AutomationProperties.AccessibilityView="Raw" />
 					</Grid>
 				</ControlTemplate>
 			</Setter.Value>
@@ -358,10 +441,24 @@
 		<!-- Workaround for WinUI issue: https://github.com/microsoft/microsoft-ui-xaml/issues/6388 -->
 		<Setter Property="ut:ControlExtensions.Icon" Value="{x:Null}" />
 
+		<Setter Property="input:Validation.ErrorTemplate" Value="{StaticResource MaterialInputValidationErrorTemplate}" />
+
 		<Setter Property="Template">
 			<Setter.Value>
 				<ControlTemplate TargetType="TextBox">
 					<Grid>
+						<!-- ErrorIconColumn and ErrorPresenterRow stay at zero size until a validation state opens them. -->
+						<Grid.ColumnDefinitions>
+							<ColumnDefinition Width="*" />
+							<ColumnDefinition x:Name="ErrorIconColumn"
+											  MaxWidth="0" />
+						</Grid.ColumnDefinitions>
+						<Grid.RowDefinitions>
+							<RowDefinition Height="*" />
+							<RowDefinition x:Name="ErrorPresenterRow"
+										   Height="Auto"
+										   MinHeight="0" />
+						</Grid.RowDefinitions>
 
 						<VisualStateManager.VisualStateGroups>
 							<VisualStateGroup x:Name="CommonStates">
@@ -442,9 +539,57 @@
 								</VisualState>
 							</VisualStateGroup>
 
+							<!--
+								Input validation (Uno). The error states only write parts no other group writes: VisualState
+								setters share one slot per property, so an error brush set on BorderBorder would be
+								overwritten by CommonStates and then cleared when it leaves its state.
+							-->
+							<VisualStateGroup x:Name="InputValidationEnabledStates">
+								<VisualState x:Name="CompactValidationEnabled" />
+
+								<VisualState x:Name="InlineValidationEnabled">
+									<VisualState.Setters>
+										<!-- Reserves the inline row up front, so the form does not jump on the first error. -->
+										<Setter Target="ErrorPresenterRow.MinHeight" Value="{ThemeResource MaterialInputValidationInlineErrorsMinHeight}" />
+									</VisualState.Setters>
+								</VisualState>
+
+								<VisualState x:Name="ValidationDisabled" />
+							</VisualStateGroup>
+
+							<VisualStateGroup x:Name="InputValidationErrorStates">
+								<VisualState x:Name="CompactErrors">
+									<VisualState.Setters>
+										<!-- Sized to DefaultCompactErrorIconTemplate (see InputValidation.xaml). -->
+										<Setter Target="ErrorIconColumn.MaxWidth" Value="{ThemeResource MaterialInputValidationErrorIconColumnWidth}" />
+										<Setter Target="ErrorPresenter.Visibility" Value="Visible" />
+										<Setter Target="ErrorBorderElement.Visibility" Value="Visible" />
+										<Setter Target="ErrorBorderElement.BorderThickness" Value="{ThemeResource OutlinedTextBoxBorderThicknessFocused}" />
+										<Setter Target="BorderBorder.Visibility" Value="Collapsed" />
+									</VisualState.Setters>
+								</VisualState>
+
+								<VisualState x:Name="InlineErrors">
+									<VisualState.Setters>
+										<Setter Target="ErrorPresenter.(Grid.Row)" Value="1" />
+										<Setter Target="ErrorPresenter.(Grid.Column)" Value="0" />
+										<Setter Target="ErrorPresenter.(Grid.ColumnSpan)" Value="2" />
+										<Setter Target="ErrorPresenter.VerticalAlignment" Value="Top" />
+										<Setter Target="ErrorPresenter.Visibility" Value="Visible" />
+										<Setter Target="ErrorBorderElement.Visibility" Value="Visible" />
+										<Setter Target="ErrorBorderElement.BorderThickness" Value="{ThemeResource OutlinedTextBoxBorderThicknessFocused}" />
+										<Setter Target="BorderBorder.Visibility" Value="Collapsed" />
+									</VisualState.Setters>
+								</VisualState>
+
+								<!-- Empty: leaving an error state reverts its setters to the parts' local values. -->
+								<VisualState x:Name="ErrorsCleared" />
+							</VisualStateGroup>
 						</VisualStateManager.VisualStateGroups>
 
-						<Grid CornerRadius="{TemplateBinding CornerRadius}"
+						<!-- MinHeight is the control's, so the Inline error row adds to the field rather than eating into it. -->
+						<Grid MinHeight="{TemplateBinding MinHeight}"
+							  CornerRadius="{TemplateBinding CornerRadius}"
 							  Background="{TemplateBinding Background}"
 							  Padding="{TemplateBinding Padding}">
 							<Grid.ColumnDefinitions>
@@ -559,6 +704,28 @@
 								BorderBrush="{TemplateBinding BorderBrush}"
 								BorderThickness="{TemplateBinding BorderThickness}"
 								CornerRadius="{TemplateBinding CornerRadius}" />
+
+						<!--
+							Error outline: drawn instead of BorderBorder, which the error states collapse. Its thickness
+							(OutlinedTextBoxBorderThicknessFocused, a Double) is set by the error states, like the Focused state does.
+						-->
+						<Border x:Name="ErrorBorderElement"
+								x:Load="False"
+								BorderBrush="{ThemeResource ErrorBrush}"
+								CornerRadius="{TemplateBinding CornerRadius}"
+								IsHitTestVisible="False"
+								Visibility="Collapsed" />
+
+						<!--
+							Filled by the framework: the error list (Inline) or the compact icon (Compact). Collapsed is
+							load-bearing: once realized the part stays realized, and only the error states show it.
+						-->
+						<ContentPresenter x:Name="ErrorPresenter"
+										  x:Load="False"
+										  Grid.Column="1"
+										  Visibility="Collapsed"
+										  VerticalAlignment="Center"
+										  AutomationProperties.AccessibilityView="Raw" />
 					</Grid>
 				</ControlTemplate>
 			</Setter.Value>
