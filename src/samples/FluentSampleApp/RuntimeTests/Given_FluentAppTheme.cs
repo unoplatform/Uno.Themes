@@ -98,20 +98,6 @@ public class Given_FluentAppTheme
 			$"the seeded app theme should hold AccentFillColorDefaultBrush in its {branch} branch");
 		return brush.Color;
 	}
-
-	private static async Task<Button> ShowAccentButton()
-	{
-		var button = new Button { Content = "accent", Style = (Style)Application.Current.Resources["AccentButtonStyle"] };
-		UnitTestsUIContentHelper.Content = button;
-		await UnitTestsUIContentHelper.WaitForLoaded(button);
-		return button;
-	}
-
-	private static async Task<Color> GetFill(Button button)
-	{
-		await UnitTestsUIContentHelper.WaitForIdle();
-		return Assert.IsInstanceOfType<SolidColorBrush>(button.Background).Color;
-	}
 #endif
 
 	/// <summary>
@@ -137,19 +123,30 @@ public class Given_FluentAppTheme
 		}
 	}
 
+	/// <summary>The fill of a new platform accent button (the App.xaml theme's AccentButtonStyle), shown and then removed.</summary>
 	private static async Task<Color> GetAccentButtonFill()
 	{
-		var button = new Button { Content = "accent", Style = (Style)Application.Current.Resources["AccentButtonStyle"] };
 		try
 		{
-			UnitTestsUIContentHelper.Content = button;
-			await UnitTestsUIContentHelper.WaitForLoaded(button);
-			await UnitTestsUIContentHelper.WaitForIdle();
-			return Assert.IsInstanceOfType<SolidColorBrush>(button.Background).Color;
+			return await GetFill(await ShowAccentButton());
 		}
 		finally
 		{
 			UnitTestsUIContentHelper.Content = null;
 		}
+	}
+
+	private static async Task<Button> ShowAccentButton()
+	{
+		var button = new Button { Content = "accent", Style = (Style)Application.Current.Resources["AccentButtonStyle"] };
+		UnitTestsUIContentHelper.Content = button;
+		await UnitTestsUIContentHelper.WaitForLoaded(button);
+		return button;
+	}
+
+	private static async Task<Color> GetFill(Button button)
+	{
+		await UnitTestsUIContentHelper.WaitForIdle();
+		return Assert.IsInstanceOfType<SolidColorBrush>(button.Background, "the accent button should have a solid fill").Color;
 	}
 }
