@@ -265,6 +265,62 @@ public class Given_FluentThemeLifecycle
 	}
 #endif
 
+#if HAS_UNO // WinUI binds the built-in controls' accent aliases inside XamlControlsResources, so FluentTheme cannot recolor them there (spec 05 §9.2).
+	[TestMethod]
+	[RunsOnUIThread]
+	[DataRow(false)]
+	[DataRow(true)]
+	public async Task When_PrimaryColorOverrideCleared_TheSameNativeButtonReturnsToThePlatformAccent(bool viaSource)
+	{
+		// Colors.OverrideDictionary, or the URI channel Colors.OverrideSource that loads one.
+		var dictionaries = Application.Current.Resources.MergedDictionaries;
+		var baselineButton = new Button { Content = "Baseline", Style = (Style)Application.Current.Resources["AccentButtonStyle"] };
+		var host = new Grid();
+		host.Children.Add(baselineButton);
+		UnitTestsUIContentHelper.Content = host;
+		await UnitTestsUIContentHelper.WaitForLoaded(baselineButton);
+		await UnitTestsUIContentHelper.WaitForIdle();
+		var baseline = (SolidColorBrush)baselineButton.Background;
+		var baselineColor = baseline.Color;
+		var baselineOpacity = baseline.Opacity;
+		var platformPrimary = (Color)new FluentTheme()["PrimaryColor"];
+
+		var theme = new FluentTheme { Colors = new ThemeColors() };
+		if (viaSource)
+		{
+			theme.Colors.OverrideSource = "ms-appx:///RuntimeTests/FluentColorOverride.xaml";
+		}
+		else
+		{
+			theme.Colors.OverrideDictionary = new ResourceDictionary { ["PrimaryColor"] = Microsoft.UI.Colors.Green };
+		}
+		dictionaries.Add(theme);
+		try
+		{
+			var button = new Button { Content = "Live", Style = (Style)theme["FilledButtonStyle"] };
+			host.Children.Add(button);
+			await UnitTestsUIContentHelper.WaitForLoaded(button);
+			await UnitTestsUIContentHelper.WaitForIdle();
+			Assert.AreNotEqual(baselineColor, ((SolidColorBrush)button.Background).Color, "the PrimaryColor override should recolor the accent button");
+			Assert.AreNotEqual(platformPrimary, (Color)theme["PrimaryColor"], "the PrimaryColor override should replace the platform accent");
+
+			if (viaSource)
+			{
+				theme.Colors.OverrideSource = null;
+			}
+			else
+			{
+				theme.Colors.OverrideDictionary = null;
+			}
+			await UnitTestsUIContentHelper.WaitForIdle();
+
+			Assert.AreEqual(platformPrimary, (Color)theme["PrimaryColor"], "clearing the override must restore the platform accent as PrimaryColor");
+			AssertBrush(baselineColor, baselineOpacity, button.Background);
+		}
+		finally { dictionaries.Remove(theme); }
+	}
+#endif
+
 #if HAS_UNO
 	[TestMethod]
 	[RunsOnUIThread]
