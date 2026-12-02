@@ -42,8 +42,7 @@ public class Given_FluentThemeLifecycle
 		{
 			Assert.IsNull(Microsoft.UI.Dispatching.DispatcherQueue.GetForCurrentThread(), "the test needs a thread without a dispatcher");
 			var theme = new FluentTheme();
-			var field = Assert.IsInstanceOfType<FieldInfo>(typeof(FluentTheme).GetField("_uiSettings", BindingFlags.NonPublic | BindingFlags.Instance));
-			return field.GetValue(theme);
+			return GetSystemAccentObserver(theme);
 		});
 
 		Assert.IsNull(publisher, "a theme built without a dispatcher must not observe the system accent");
@@ -54,9 +53,22 @@ public class Given_FluentThemeLifecycle
 	{
 		var theme = new FluentTheme();
 		_observedTheme = new WeakReference<FluentTheme>(theme);
-		var field = Assert.IsInstanceOfType<FieldInfo>(typeof(FluentTheme).GetField("_uiSettings", BindingFlags.NonPublic | BindingFlags.Instance));
-		_publisher = (UISettings?)field.GetValue(theme);
+		_publisher = GetSystemAccentObserver(theme);
 		Assert.IsNotNull(_publisher);
+	}
+
+	// Reads the theme's private per-theme UISettings observer. Implementation-coupled on purpose: the
+	// planned redesign of the system-accent observer (one shared app-lifetime observer, or a detach on
+	// teardown) replaces this field, and these two tests with it.
+	private static UISettings? GetSystemAccentObserver(FluentTheme theme)
+	{
+		var field = Assert.IsInstanceOfType<FieldInfo>(
+			typeof(FluentTheme).GetField("_uiSettings", BindingFlags.NonPublic | BindingFlags.Instance),
+			"FluentTheme._uiSettings is gone: update these tests with the system-accent observer redesign.");
+		var observer = field.GetValue(theme);
+		Assert.IsTrue(observer is null or UISettings,
+			"FluentTheme._uiSettings no longer holds a UISettings: update these tests with the system-accent observer redesign.");
+		return observer as UISettings;
 	}
 
 	[MethodImpl(MethodImplOptions.NoInlining)]
@@ -265,6 +277,10 @@ public class Given_FluentThemeLifecycle
 		xcr.MergedDictionaries.Add(platform);
 		try
 		{
+			// Uno-coupled: raises UISettings.ColorValuesChanged through Uno's internal static
+			// UISettings.OnColorValuesChanged, which Application calls on an OS accent or theme change. Uno
+			// 7.1.0-dev.477 has no public way to raise it; FeatureConfiguration.AccentColor.OverrideAccentColor
+			// (unoplatform/uno 6b8365c400) is one, so switch to it once the pinned Uno.Sdk includes it.
 			var notify = Assert.IsInstanceOfType<MethodInfo>(
 				typeof(UISettings).GetMethod("OnColorValuesChanged", BindingFlags.NonPublic | BindingFlags.Static),
 				"The Uno platform event seam must be available.");
