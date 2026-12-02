@@ -243,6 +243,18 @@ public class Given_SimpleSemanticOverrideStates
 		var theme = new SimpleTheme();
 		var style = FindOwnStyle(theme, key);
 		Assert.IsNotNull(style, "Simple must declare " + key + " instead of relying on ambient theme resources.");
+#if !HAS_UNO
+		if (key == "DatePickerFlyoutPresenterStyle")
+		{
+			// WinUI has no public DatePickerFlyoutPresenter constructor (only a DatePickerFlyout creates one),
+			// so check the declared style instead of applying it.
+			Assert.AreEqual(typeof(DatePickerFlyoutPresenter), style.TargetType);
+			Assert.IsTrue(
+				style.Setters.OfType<Setter>().Any(s => s.Property == Control.TemplateProperty && s.Value is ControlTemplate),
+				key + " must preserve a usable template.");
+			return;
+		}
+#endif
 		Control control = key switch
 		{
 			"ElevatedButtonStyle" => new Button { Content = "elevated" },
@@ -251,7 +263,9 @@ public class Given_SimpleSemanticOverrideStates
 				PrimaryCommands = { new AppBarButton { Label = "Add", Icon = new SymbolIcon(Symbol.Add) } },
 			},
 			"MediaTransportControlsStyle" => new MediaTransportControls(),
+#if HAS_UNO
 			"DatePickerFlyoutPresenterStyle" => new DatePickerFlyoutPresenter(),
+#endif
 			_ => throw new AssertFailedException("Unexpected style key."),
 		};
 		Assert.AreEqual(control.GetType(), style.TargetType);
