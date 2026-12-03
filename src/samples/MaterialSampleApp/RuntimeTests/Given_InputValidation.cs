@@ -3,8 +3,6 @@
 // Uno targets only: input validation is an Uno Platform feature. On WinAppSDK the Validation properties
 // exist (Uno.UI.Extras) but have no effect: the Material styles' validation setters and templates load unused.
 #if HAS_UNO
-using System.Collections;
-using System.ComponentModel;
 using System.Runtime.CompilerServices;
 using Microsoft.UI.Xaml.Shapes;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
@@ -12,6 +10,7 @@ using Uno.Material;
 using Uno.Themes.Samples.Helpers;
 using Uno.UI.RuntimeTests;
 using Windows.UI;
+using static Uno.Themes.Samples.RuntimeTests.InputValidationTestHelpers;
 using Path = Microsoft.UI.Xaml.Shapes.Path;
 // Aliases, not `using Uno.UI.Xaml.Controls`: that namespace also declares a ComboBox, which would clash with
 // Microsoft.UI.Xaml.Controls.ComboBox.
@@ -30,7 +29,7 @@ namespace Uno.Themes.Samples.RuntimeTests;
 /// <remarks>
 /// The styles only exist in the Material library, which the Simple head (the usual runtime-test host) doesn't
 /// reference, so the test lives in the Material sample app. FeatureConfiguration.InputValidation is off by default
-/// and process-wide: each test that validates turns it on through <see cref="EnableInputValidation"/>, which puts the
+/// and process-wide: each test that validates turns it on through <see cref="InputValidationTestHelpers.EnableInputValidation"/>, which puts the
 /// previous value back once the test is done.
 /// </remarks>
 [TestClass]
@@ -47,24 +46,6 @@ public class Given_InputValidation
 	// Leak guard state lives in fields: locals would keep the tracked control reachable while the GC runs.
 	private ErrorSource? _longLivedSource;
 	private WeakReference<Control>? _removedControl;
-
-	/// <summary>Snapshots FeatureConfiguration.InputValidation.IsEnabled and puts it back on dispose.</summary>
-	private static IDisposable PreserveInputValidationFlag()
-	{
-		var wasEnabled = Uno.UI.FeatureConfiguration.InputValidation.IsEnabled;
-		return new ActionDisposable(() => Uno.UI.FeatureConfiguration.InputValidation.IsEnabled = wasEnabled);
-	}
-
-	/// <summary>
-	/// Turns input validation on until disposed. Uno reads the switch when each binding is set and on every
-	/// validation state change, so it must stay on for as long as the test's controls validate.
-	/// </summary>
-	private static IDisposable EnableInputValidation()
-	{
-		var scope = PreserveInputValidationFlag();
-		Uno.UI.FeatureConfiguration.InputValidation.IsEnabled = true;
-		return scope;
-	}
 
 	private static Grid CreateThemedContainer(ElementTheme theme = ElementTheme.Default)
 	{
@@ -88,40 +69,44 @@ public class Given_InputValidation
 
 	private static bool IsFilled(string styleKey) => styleKey is FilledTextBox or FilledPasswordBox;
 
-	/// <summary>Binds the property each control type validates, the way an app would: through its DataContext.</summary>
-	private static void BindValidatedProperty(Control control, ErrorSource source)
+	/// <summary>The key each style sets its MinHeight from: an unconstrained, clean control is exactly that tall.</summary>
+	private static string MinHeightKey(string styleKey) => styleKey switch
 	{
-		var property = control switch
-		{
-			TextBox => TextBox.TextProperty,
-			PasswordBox => PasswordBox.PasswordProperty,
-			ComboBox => ComboBox.SelectedItemProperty,
-			_ => throw new ArgumentOutOfRangeException(nameof(control)),
-		};
+		OutlinedTextBox => "OutlinedTextBoxMinHeight",
+		FilledTextBox => "FilledTextBoxMinHeight",
+		OutlinedPasswordBox => "OutlinedPasswordBoxMinHeight",
+		FilledPasswordBox => "FilledPasswordBoxMinHeight",
+		ComboBoxStyle => "ComboBoxMinHeight",
+		_ => throw new ArgumentOutOfRangeException(nameof(styleKey), styleKey, null),
+	};
 
-		control.DataContext = source;
-		control.SetBinding(property, new Binding { Path = new PropertyPath(nameof(ErrorSource.Value)), Mode = BindingMode.TwoWay });
-	}
+	/// <summary>The focused-stroke key each style's error outline or indicator takes its thickness from.</summary>
+	private static string FocusedThicknessKey(string styleKey) => styleKey switch
+	{
+		OutlinedTextBox => "OutlinedTextBoxBorderThicknessFocused",
+		FilledTextBox => "FilledTextBoxBorderThicknessFocused",
+		OutlinedPasswordBox => "OutlinedPasswordBoxBorderThicknessFocused",
+		FilledPasswordBox => "FilledPasswordBoxBorderHeightFocused",
+		ComboBoxStyle => "ComboBoxOpenedBorderThickness",
+		_ => throw new ArgumentOutOfRangeException(nameof(styleKey), styleKey, null),
+	};
 
-	private static FrameworkElement? FindPart(Control control, string name) =>
-		control.EnumerateDescendants().OfType<FrameworkElement>().FirstOrDefault(x => x.Name == name);
+	/// <summary>The stroke an error part draws: an outline's uniform BorderThickness, or an indicator's height.</summary>
+	private static double GetErrorStroke(FrameworkElement errorPart) => errorPart is Border outline
+		? outline.BorderThickness.Top
+		: errorPart.ActualHeight;
 
-	/// <summary>Finds a template part that is loaded: not there at all, or still an x:Load placeholder, gives null.</summary>
-	private static FrameworkElement? FindLoadedPart(Control control, string name) =>
-		FindPart(control, name) is { } part and not ElementStub ? part : null;
+	/// <summary>A focused-stroke value of the key's own type (some are x:Double, some Thickness), for overriding it.</summary>
+	private static object FocusedThicknessValue(object current, double value) =>
+		current is Thickness ? new Thickness(value) : value;
 
 	/// <summary>The part drawing the field's own stroke, which the error states swap for the error outline or indicator.</summary>
 	private static FrameworkElement? FindRestingStroke(Control control, string styleKey) =>
 		FindPart(control, IsFilled(styleKey) ? "NormalBorder" : "BorderBorder");
 
-	/// <summary>The part spanning the whole field: the Filled styles' Root, or the other styles' outline.</summary>
-	private static FrameworkElement FindField(Control control, string styleKey) =>
-		FindPart(control, IsFilled(styleKey) ? "Root" : "BorderBorder")
-			?? throw new AssertFailedException($"The field part of {styleKey} should be part of the template");
-
 	/// <summary>
-	/// The bounds of the template's field cell (first row and column of its root), relative to the control. Unlike
-	/// <see cref="FindField"/>, it holds while in error, when the outlined styles collapse their own outline.
+	/// The bounds of the template's field cell (first row and column of its root), relative to the control. It holds
+	/// in and out of error, unlike the outlined styles' own outline, which collapses while in error.
 	/// </summary>
 	private static Rect GetFieldCell(Control control)
 	{
@@ -136,23 +121,6 @@ public class Given_InputValidation
 		Shape shape => (shape.Fill as SolidColorBrush)?.Color,
 		_ => null,
 	};
-
-	/// <summary>A 1px Border painted with ErrorBrush: once in the tree, its Background tracks the theme it sits in.</summary>
-	private static Border CreateErrorBrushProbe() => (Border)XamlReader.Load("""
-		<Border xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
-				Width="1"
-				Height="1"
-				Background="{ThemeResource ErrorBrush}" />
-		""");
-
-	/// <summary>Gets the name of the current state of a visual state group declared on the control's template root.</summary>
-	private static string? GetCurrentState(Control control, string groupName) =>
-		VisualTreeHelper.GetChild(control, 0) is FrameworkElement root
-			? VisualStateManager.GetVisualStateGroups(root).FirstOrDefault(x => x.Name == groupName)?.CurrentState?.Name
-			: null;
-
-	private static Rect GetBounds(FrameworkElement element, UIElement relativeTo) =>
-		element.TransformToVisual(relativeTo).TransformBounds(new Rect(0, 0, element.ActualWidth, element.ActualHeight));
 
 	/// <summary>Sets what the style shows as its label: the Header, or the ComboBox's floating PlaceholderText.</summary>
 	private static void SetLabel(Control control, string label)
@@ -252,15 +220,14 @@ public class Given_InputValidation
 		var errorColor = (probe.Background as SolidColorBrush)?.Color;
 		Assert.AreEqual(errorColor, GetErrorColor(errorPart), "The error outline should use the theme's ErrorBrush");
 
-		// Drawn at the focused stroke: 2px, the M3 error/focused outline and active indicator.
-		if (errorPart is Border outline)
+		// Drawn at the style's focused stroke, as M3 draws the error outline and active indicator.
+		var focusedStroke = container.Resources[FocusedThicknessKey(styleKey)] switch
 		{
-			Assert.AreEqual(new Thickness(2), outline.BorderThickness, "The error outline should take the focused thickness");
-		}
-		else
-		{
-			Assert.AreEqual(2, errorPart.ActualHeight, 0.5, "The error indicator should take the focused height");
-		}
+			Thickness thickness => thickness.Top,
+			double value => value,
+			var other => throw new AssertFailedException($"Unexpected focused stroke {other}"),
+		};
+		Assert.AreEqual(focusedStroke, GetErrorStroke(errorPart), 0.5, "The error outline should take the style's focused thickness");
 
 		var errorBounds = GetBounds(errorPart, control);
 		var fieldBounds = GetFieldCell(control);
@@ -409,6 +376,36 @@ public class Given_InputValidation
 
 	[TestMethod]
 	[RunsOnUIThread]
+	[DataRow(OutlinedTextBox)]
+	[DataRow(FilledTextBox)]
+	[DataRow(OutlinedPasswordBox)]
+	[DataRow(FilledPasswordBox)]
+	[DataRow(ComboBoxStyle)]
+	public async Task When_FocusedThicknessOverridden_Then_ErrorStrokeFollows(string styleKey)
+	{
+		using var inputValidation = EnableInputValidation();
+
+		// Arrange: the style's focused-stroke key overridden above the theme (every default is 2)
+		var container = CreateThemedContainer();
+		var key = FocusedThicknessKey(styleKey);
+		container.Resources[key] = FocusedThicknessValue(container.Resources[key], 3);
+		var control = CreateControl(styleKey, container.Resources);
+		Validation.SetMode(control, InputValidationMode.Auto);
+		BindValidatedProperty(control, new ErrorSource(ErrorMessage));
+		container.Children.Add(control);
+
+		UnitTestsUIContentHelper.Content = container;
+		await UnitTestsUIContentHelper.WaitForLoaded(control);
+		await UnitTestsUIContentHelper.WaitForIdle();
+
+		// Assert
+		var errorPart = FindLoadedPart(control, "ErrorBorderElement");
+		Assert.IsNotNull(errorPart, "The error state should load the error outline");
+		Assert.AreEqual(3, GetErrorStroke(errorPart), 0.5, $"The error outline should follow {key}");
+	}
+
+	[TestMethod]
+	[RunsOnUIThread]
 	[DataRow(InputValidationKind.Compact)]
 	[DataRow(InputValidationKind.Inline)]
 	public async Task When_ShownAfterBeingCollapsed_Then_ErrorStateShows(InputValidationKind kind)
@@ -480,15 +477,56 @@ public class Given_InputValidation
 		// Assert: the icon column stays closed, and only Inline reserves its error row, by design
 		Assert.IsFalse(Validation.GetHasErrors(validated));
 		var reservedRow = kind == InputValidationKind.Inline ? (double)container.Resources["MaterialInputValidationInlineErrorsMinHeight"] : 0;
-		Assert.AreEqual(plain.ActualWidth, validated.ActualWidth, 0.5, "A clean validated control should be as wide as an unvalidated one");
-		Assert.AreEqual(plain.ActualHeight + reservedRow, validated.ActualHeight, 0.5, "A clean validated control should be as tall as an unvalidated one, plus the Inline error row");
+		var minHeight = (double)container.Resources[MinHeightKey(styleKey)];
+
+		// Absolute sizes, not a comparison with the unvalidated control: both use the same template, so a change to
+		// the clean layout would move them together. An unconstrained clean control is its style's MinHeight tall
+		// and as wide as its container, as before validation support.
+		Assert.AreEqual(minHeight, plain.ActualHeight, 0.5, "An unvalidated control should be its style's MinHeight tall");
+		Assert.AreEqual(container.Width, plain.ActualWidth, 0.5, "An unvalidated control should fill its container");
+		Assert.AreEqual(container.Width, validated.ActualWidth, 0.5, "A clean validated control should fill its container: no icon column");
+		Assert.AreEqual(minHeight + reservedRow, validated.ActualHeight, 0.5, "A clean validated control should be its style's MinHeight tall, plus the Inline error row");
 
 		// The field keeps the control's MinHeight: the Inline row adds to it rather than eating into it.
-		var field = GetBounds(FindField(validated, styleKey), validated);
-		var plainField = GetBounds(FindField(plain, styleKey), plain);
-		Assert.AreEqual(validated.ActualWidth, field.Right, 0.5, "The field should reach the control's right edge: the icon column takes no space");
-		Assert.AreEqual(validated.ActualHeight - reservedRow, field.Bottom, 0.5, "Only the Inline error row should sit under the field");
-		Assert.AreEqual(plainField.Height, field.Height, 0.5, "The field should be as tall as an unvalidated one's");
+		var field = GetFieldCell(validated);
+		var plainField = GetFieldCell(plain);
+		Assert.AreEqual(container.Width, field.Width, 0.5, "The field should reach the control's right edge: the icon column takes no space");
+		Assert.AreEqual(minHeight, field.Height, 0.5, "The field should be its style's MinHeight tall, with only the Inline error row under it");
+		Assert.AreEqual(container.Width, plainField.Width, 0.5, "An unvalidated control's field should fill it");
+		Assert.AreEqual(minHeight, plainField.Height, 0.5, "An unvalidated control's field should fill it");
+	}
+
+	[TestMethod]
+	[RunsOnUIThread]
+	[DataRow(OutlinedTextBox)]
+	[DataRow(FilledTextBox)]
+	[DataRow(OutlinedPasswordBox)]
+	[DataRow(FilledPasswordBox)]
+	[DataRow(ComboBoxStyle)]
+	public async Task When_InlineWithFixedHeight_Then_ErrorRowComesOutOfTheField(string styleKey)
+	{
+		using var inputValidation = EnableInputValidation();
+
+		// Arrange: an Inline control whose Height is fixed at its style's MinHeight, so there is no room to grow
+		var container = CreateThemedContainer();
+		var minHeight = (double)container.Resources[MinHeightKey(styleKey)];
+		var control = CreateControl(styleKey, container.Resources);
+		control.Height = minHeight;
+		control.VerticalAlignment = VerticalAlignment.Top;
+		Validation.SetMode(control, InputValidationMode.Auto);
+		Validation.SetKind(control, InputValidationKind.Inline);
+		BindValidatedProperty(control, new ErrorSource());
+		container.Children.Add(control);
+
+		UnitTestsUIContentHelper.Content = container;
+		await UnitTestsUIContentHelper.WaitForLoaded(control);
+		await UnitTestsUIContentHelper.WaitForIdle();
+
+		// Assert: the documented limitation. The control keeps its Height and the error row keeps its reserve, so the
+		// field cell gets what is left and the field (which still asks for MinHeight) is clipped to it.
+		var reservedRow = (double)container.Resources["MaterialInputValidationInlineErrorsMinHeight"];
+		Assert.AreEqual(minHeight, control.ActualHeight, 0.5, "The control should keep its fixed Height");
+		Assert.AreEqual(minHeight - reservedRow, GetFieldCell(control).Height, 0.5, "The error row should come out of the field cell");
 	}
 
 	[TestMethod]
@@ -528,8 +566,11 @@ public class Given_InputValidation
 		Assert.IsNull(GetCurrentState(validated, "InputValidationErrorStates"), "The control should not enter an error state");
 		Assert.IsNull(FindLoadedPart(validated, "ErrorPresenter"), "ErrorPresenter should not load");
 		Assert.IsNull(FindLoadedPart(validated, "ErrorBorderElement"), "The error outline should not load");
-		Assert.AreEqual(plain.ActualWidth, validated.ActualWidth, 0.5, "The control should be as wide as one without validation: no icon column");
-		Assert.AreEqual(plain.ActualHeight, validated.ActualHeight, 0.5, "The control should be as tall as one without validation: no Inline error row");
+		var minHeight = (double)container.Resources[MinHeightKey(styleKey)];
+		Assert.AreEqual(container.Width, validated.ActualWidth, 0.5, "The control should fill its container: no icon column");
+		Assert.AreEqual(minHeight, validated.ActualHeight, 0.5, "The control should be its style's MinHeight tall: no Inline error row");
+		Assert.AreEqual(plain.ActualWidth, validated.ActualWidth, 0.5, "The control should be as wide as one without validation");
+		Assert.AreEqual(plain.ActualHeight, validated.ActualHeight, 0.5, "The control should be as tall as one without validation");
 	}
 
 	[TestMethod]
@@ -617,8 +658,9 @@ public class Given_InputValidation
 		await UnitTestsUIContentHelper.WaitForLoaded(control);
 		await UnitTestsUIContentHelper.WaitForIdle();
 
-		// Assert: a control that has never been in error has not loaded its error outline
+		// Assert: a control that has never been in error has not loaded its error parts
 		Assert.IsNull(FindLoadedPart(control, "ErrorBorderElement"), "A clean control should not load the error outline");
+		Assert.IsNull(FindLoadedPart(control, "ErrorPresenter"), "A clean control should not load ErrorPresenter");
 
 		// Act: the theme switches, then the first error arrives
 		container.RequestedTheme = ElementTheme.Dark;
@@ -710,50 +752,6 @@ public class Given_InputValidation
 
 		Assert.IsTrue(Validation.GetHasErrors(control), "The control should be subscribed to the source");
 		_removedControl = new WeakReference<Control>(control);
-	}
-
-	[MethodImpl(MethodImplOptions.NoInlining)]
-	private static async Task CollectGarbage()
-	{
-		for (var i = 0; i < 3; i++)
-		{
-			GC.Collect();
-			GC.WaitForPendingFinalizers();
-			await UnitTestsUIContentHelper.WaitForIdle();
-		}
-	}
-
-	/// <summary>A one-property INotifyDataErrorInfo source whose errors are set by the test.</summary>
-	private sealed class ErrorSource : INotifyPropertyChanged, INotifyDataErrorInfo
-	{
-		private string[] _errors;
-
-		public ErrorSource(params string[] errors) => _errors = errors;
-
-		public string? Value
-		{
-			get;
-			set
-			{
-				field = value;
-				PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(Value)));
-			}
-		}
-
-		public void SetErrors(params string[] errors)
-		{
-			_errors = errors;
-			ErrorsChanged?.Invoke(this, new DataErrorsChangedEventArgs(nameof(Value)));
-		}
-
-		public bool HasErrors => _errors.Length != 0;
-
-		public IEnumerable GetErrors(string? propertyName) =>
-			string.IsNullOrEmpty(propertyName) || propertyName == nameof(Value) ? _errors : Array.Empty<string>();
-
-		public event EventHandler<DataErrorsChangedEventArgs>? ErrorsChanged;
-
-		public event PropertyChangedEventHandler? PropertyChanged;
 	}
 }
 #endif
