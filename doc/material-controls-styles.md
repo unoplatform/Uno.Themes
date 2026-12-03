@@ -157,6 +157,7 @@ Set the text's `Foreground` in the template itself: the field doesn't pass one o
 
 - It replaces the framework's icon only when `MaterialTheme` is merged into `Application.Resources`. Merged lower, for example in a page's resources, it is ignored and the framework's icon shows.
 - Merged there, it is the Compact icon of every validated control in the app, whichever design system styles it.
+- `SimpleTheme` defines the key too: with both themes merged into `Application.Resources`, the one merged last provides the icon.
 - To use your own icon, define the key in `Application.Resources` itself, which takes precedence over the merged theme. The Material styles keep `MaterialInputValidationErrorIconColumnWidth` (28px) beside the field for it, which fits the Material icon: 24px wide with a 4px left margin. Override that key too for a larger icon.
 
 The error visuals' sizes are [lightweight styling](lightweight-styling.md) keys, which an app or a page can override:
@@ -167,9 +168,15 @@ The error visuals' sizes are [lightweight styling](lightweight-styling.md) keys,
 | `MaterialInputValidationInlineErrorsMinHeight` | `20`        | Height of the Inline error row, reserved even when the field has no errors. |
 | `MaterialInputValidationInlineErrorsMargin`    | `16,4,16,0` | Margin of the Inline error list, from the field's edges.                    |
 
-The error outline takes its thickness from each control's focused-border key, such as `OutlinedTextBoxBorderThicknessFocused`, `FilledTextBoxBorderThicknessFocused` or `ComboBoxOpenedBorderThickness`, so it matches the control's focus state. The Inline error row adds to the control's `MinHeight` rather than taking from the field.
+The error outline takes its thickness from each control's focused-border key, such as `OutlinedTextBoxBorderThicknessFocused`, `FilledTextBoxBorderThicknessFocused` or `ComboBoxOpenedBorderThickness`, so it matches the control's focus state.
+
+The Inline error row adds to the control's `MinHeight` rather than taking from the field, so an Inline control needs room to grow. With a fixed `Height`, or a parent that caps it, the row comes out of the field instead and the field is clipped: leave `Height` unset on Inline controls.
 
 The error outline, the Compact icon and the inline error text all use the theme's `ErrorBrush`. No key sets the error color of these styles alone.
+
+Each error's `ErrorMessage` is shown as written, under the field or in the Compact tooltip. Keep the entered value out of it, especially for a `PasswordBox`.
+
+Turning `Validation.Mode` to `Disabled` on a control in error doesn't clear its error look: the error outline stays until validation is turned back on, and on Uno the errors stay listed too ([unoplatform/uno#26758](https://github.com/unoplatform/uno/issues/26758)).
 
 > [!NOTE]
 > Input validation is an Uno Platform feature. On WinAppSDK the `Validation` properties have no effect, and these styles render as they do without validation.
