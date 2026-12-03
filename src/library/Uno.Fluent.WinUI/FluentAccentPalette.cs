@@ -197,10 +197,15 @@ internal static class FluentAccentPalette
 	/// layer, once reached, drives it through <paramref name="seedShades"/>; palettes below never do (the
 	/// platform accent stands). <c>OnPrimaryBrush</c> / <c>OnPrimaryColor</c> become the on-accent text the
 	/// same way. Keys any override declares are left out, whether or not it drives the accent, so an
-	/// explicit consumer value always wins. <c>null</c> when nothing drives the accent.
+	/// explicit consumer value always wins.
 	/// </summary>
+	/// <param name="platformShades">
+	/// The platform accent (<see cref="GetPlatformShades"/>), written when nothing drives the accent: built-in
+	/// controls then hold the layer's own brushes from the start, so they follow the first seed or override
+	/// too. <c>null</c> when unavailable, leaving the platform's own resources.
+	/// </param>
 	/// <returns>Colors and <see cref="BrushSpec"/>s, by key.</returns>
-	internal static Dictionary<string, object>? Build(bool isLight, IReadOnlyList<ColorLayer> layers, AccentShades? seedShades)
+	internal static Dictionary<string, object> Build(bool isLight, IReadOnlyList<ColorLayer> layers, AccentShades? seedShades, AccentShades? platformShades)
 	{
 		// Read through the semantic resolver, for the requested appearance only: the platform defines the
 		// accent keys too. Resolved once per override: every key below is looked up in these snapshots.
@@ -246,10 +251,6 @@ internal static class FluentAccentPalette
 			: Find(SemanticColorKeys.OnPrimary) is Color onPrimaryColor ? new BrushSpec(onPrimaryColor, 1) : (BrushSpec?)null;
 
 		var shades = basis is { } b ? AccentShades.FromBasis(b) : seeded ? seedShades : null;
-		if (shades is null && onPrimary is null)
-		{
-			return null;
-		}
 
 		var entries = new Dictionary<string, object>(StringComparer.Ordinal);
 		if (shades is { } accent)
@@ -258,6 +259,10 @@ internal static class FluentAccentPalette
 			// Fluent's own usage (light fill Dark1, dark fill Light2).
 			var fill = basis is { } ? accent.Accent : isLight ? accent.Dark1 : accent.Light2;
 			WriteAccent(entries, accent, isLight, fill, primaryBrush?.Opacity ?? 1, PickOnAccentText(fill));
+		}
+		else if (platformShades is { } platform)
+		{
+			WritePlatformAccent(entries, platform, isLight);
 		}
 
 		if (onPrimary is { } onAccent)
@@ -288,10 +293,14 @@ internal static class FluentAccentPalette
 		}
 
 		var entries = new Dictionary<string, object>(StringComparer.Ordinal);
-		// The stock on-accent text is white in the light theme, black in the dark.
-		WriteAccent(entries, shades, isLight, isLight ? shades.Dark1 : shades.Light2, 1, isLight ? (White, WhiteSecondary) : (Black, BlackSecondary));
+		WritePlatformAccent(entries, shades, isLight);
 		return entries;
 	}
+
+	/// <summary>The platform's own accent structure (XamlControlsResources'), over <paramref name="shades"/>.</summary>
+	private static void WritePlatformAccent(Dictionary<string, object> entries, AccentShades shades, bool isLight)
+		// The stock on-accent text is white in the light theme, black in the dark.
+		=> WriteAccent(entries, shades, isLight, isLight ? shades.Dark1 : shades.Light2, 1, isLight ? (White, WhiteSecondary) : (Black, BlackSecondary));
 
 	/// <summary>
 	/// The on-accent text family (white or black, with Fluent's secondary opacity) that contrasts best
