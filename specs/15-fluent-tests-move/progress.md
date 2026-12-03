@@ -90,7 +90,8 @@ TFM, so after the move nothing compiles them for WinUI. The library itself is st
 - [ ] Two `FluentTheme` instances: deferred to the observer redesign (observer lifecycle). Partly covered already:
       the app-scope tests that add a `FluentTheme` to `Application.Current.Resources` (`Given_FluentSeedAccent`,
       the seed-change and override-clear tests of `Given_FluentThemeLifecycle`) now run next to the App.xaml one.
-      They pass because the last merged theme wins and the unseeded App.xaml theme's accent branches are empty;
+      They pass because the last merged theme wins (the unseeded App.xaml theme's accent branches were empty then; since
+      `specs/16-fluent-first-seed-on-screen` they hold the platform accent);
       the redesign has to keep them green.
 - [ ] A real OS accent change: deferred to the observer redesign. Also not feasible headless on the pinned Uno (no public
       accent override; see T2) until the SDK bump that brings `FeatureConfiguration.AccentColor`.
@@ -127,4 +128,6 @@ platform fill (`#FF005A9E` in Light); a button created afterwards gets the seed 
 window root before seeding makes no difference. Likely cause: with no seed or override the accent layer's
 branches are empty, so existing controls hold XamlControlsResources' own brushes, and seeding adds new
 brush instances they never re-resolve. `Given_FluentThemeLifecycle.When_SeedChangesAndClears_...` does not
-catch it because its theme starts seeded. The theme-flip test creates its button after the seed.
+catch it because its theme starts seeded. The theme-flip test creates its button after the seed. **Fixed in
+`specs/16-fluent-first-seed-on-screen`** (the cause above confirmed; guarded by
+`Given_FluentAppTheme.When_FirstColorSetOnUnconfiguredAppTheme_TheAccentButtonOnScreenFollows`).
