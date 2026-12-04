@@ -142,7 +142,7 @@ Seed colors can be changed at runtime — for example from a settings page or a 
 
 This works because the semantic brushes are updated in place rather than replaced, and it covers the state variants too (`PrimaryHoverBrush`, `PrimaryDisabledBrush`, …) along with their opacities — so overriding a token such as `HoverOpacity` in your override dictionary reaches those brushes as well.
 
-Fluent also keeps solid brushes for its generated native accent resources and updates them in place, so existing native controls follow a seed or `PrimaryColor` change and return to the platform accent when it clears. A control rendered before the first seed or override keeps the platform accent until it is re-created; see [Fluent behavior notes](fluent-getting-started.md#behavior-notes).
+Fluent also keeps solid brushes for its generated native accent resources and updates them in place, so existing native controls follow a seed or `PrimaryColor` change, including the first one set on a theme that had none, and return to the platform accent when it clears; see [Fluent behavior notes](fluent-getting-started.md#behavior-notes).
 
 > [!NOTE]
 > Roles that are not generated from the seed — the four `Error*` keys — keep their base-palette values, and a `*Brush` key you define yourself in an override dictionary still wins over the generated one.
@@ -286,7 +286,7 @@ Every color-override channel feeds the cascade (the constructor's `colorOverride
 Without a seed or a corresponding explicit override, controls keep the platform accent (on Windows, the user's chosen accent color). The theme refreshes its semantic palette on rebuilds and observes `UISettings.ColorValuesChanged` where the platform supplies that notification.
 
 > [!NOTE]
-> Clearing the seed at runtime (`PrimarySeed = null`) immediately restores the default semantic palette and platform accent, including the accent brushes held by controls already on screen. Explicit color and brush overrides continue to take precedence after the seed is cleared. Built-in controls rendered before the *first* seed or `PrimaryColor` override was set keep the platform accent until they are re-created.
+> Clearing the seed at runtime (`PrimarySeed = null`) immediately restores the default semantic palette and platform accent, including the accent brushes held by controls already on screen. Explicit color and brush overrides continue to take precedence after the seed is cleared.
 >
 > On the WinAppSDK (`net*-windows`) target the built-in controls keep the system accent: WinUI binds their accent resources inside `XamlControlsResources`. The semantic palette and the accent resources your own XAML reads still follow the seed or override. See [FluentTheme behavior notes](fluent-getting-started.md#behavior-notes).
 
