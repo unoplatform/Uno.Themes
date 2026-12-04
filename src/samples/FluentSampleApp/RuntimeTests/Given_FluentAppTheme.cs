@@ -1,3 +1,4 @@
+using System.Reflection;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using Uno.UI.RuntimeTests;
 using Windows.UI;
@@ -106,19 +107,11 @@ public class Given_FluentAppTheme
 	[DataRow(FirstColor.OverrideSource, ElementTheme.Dark)]
 	public async Task When_FirstColorSetOnUnconfiguredAppTheme_TheAccentButtonOnScreenFollows(FirstColor first, ElementTheme appearance)
 	{
-		var theme = SemanticThemeHelper.GetTheme();
-		Assert.IsNull(theme.Colors?.PrimarySeed, "sanity: the App.xaml theme should start without a seed");
-		Assert.IsNull(theme.Colors?.OverrideDictionary, "sanity: the App.xaml theme should start without an override");
-		Assert.IsNull(theme.Colors?.OverrideSource, "sanity: the App.xaml theme should start without an override source");
-
+		var theme = GetUnconfiguredAppTheme();
 		var colorsBefore = CaptureAppColors();
-		var host = new Grid { RequestedTheme = appearance };
-		var button = new Button { Content = "accent", Style = (Style)Application.Current.Resources["AccentButtonStyle"] };
-		host.Children.Add(button);
-		UnitTestsUIContentHelper.Content = host;
 		try
 		{
-			await UnitTestsUIContentHelper.WaitForLoaded(button);
+			var button = await ShowAccentButton(appearance);
 			var platformFill = await GetFill(button);
 			try
 			{
@@ -150,6 +143,123 @@ public class Given_FluentAppTheme
 		{
 			UnitTestsUIContentHelper.Content = null;
 		}
+	}
+
+	/// <summary>Where an app redefines the accent shades, the standard WinUI accent customization.</summary>
+	public enum AppShades
+	{
+		MergedFlat,
+		MergedPerTheme,
+	}
+
+	[TestMethod]
+	[RunsOnUIThread]
+	[DataRow(AppShades.MergedFlat, ElementTheme.Light)]
+	[DataRow(AppShades.MergedFlat, ElementTheme.Dark)]
+	[DataRow(AppShades.MergedPerTheme, ElementTheme.Light)]
+	[DataRow(AppShades.MergedPerTheme, ElementTheme.Dark)]
+	public async Task When_AppRedefinesTheAccentShadesOverUnconfiguredAppTheme_TheAccentButtonFollowsThem(AppShades shape, ElementTheme appearance)
+	{
+		var theme = GetUnconfiguredAppTheme();
+		var shades = shape == AppShades.MergedFlat
+			? CreateAccentShades(AppAccent)
+			: new ResourceDictionary { ThemeDictionaries = { ["Light"] = CreateAccentShades(AppAccent), ["Dark"] = CreateAccentShades(AppAccent) } };
+		var appDictionaries = Application.Current.Resources.MergedDictionaries;
+		appDictionaries.Add(shades);
+		try
+		{
+			// The theme reads the app's shades after the App.xaml resources are parsed: stand in for that read.
+			await RaiseSystemAccentChanged();
+
+			var button = await ShowAccentButton(appearance);
+			Assert.AreEqual(AppAccent, await GetFill(button), "the accent button should follow the accent shades the app redefines");
+			Assert.AreEqual(AppAccent, (Color)theme["PrimaryColor"], "the semantic palette should follow them too");
+		}
+		finally
+		{
+			appDictionaries.Remove(shades);
+			await RaiseSystemAccentChanged();
+			UnitTestsUIContentHelper.Content = null;
+		}
+	}
+
+	/// <summary>
+	/// Makes the App.xaml theme read the platform accent again, as it does once after the App.xaml resources are
+	/// parsed and on every system accent change. Uno-coupled, like <c>Given_FluentThemeLifecycle</c>: Uno's
+	/// internal static <c>UISettings.OnColorValuesChanged</c> raises <c>ColorValuesChanged</c>; switch to
+	/// <c>FeatureConfiguration.AccentColor</c> once the pinned Uno.Sdk includes it.
+	/// </summary>
+	private static async Task RaiseSystemAccentChanged()
+	{
+		var notify = Assert.IsInstanceOfType<MethodInfo>(
+			typeof(UISettings).GetMethod("OnColorValuesChanged", BindingFlags.NonPublic | BindingFlags.Static),
+			"The Uno platform event seam must be available.");
+		notify.Invoke(null, null);
+		await UnitTestsUIContentHelper.WaitForIdle();
+	}
+
+	[TestMethod]
+	[RunsOnUIThread]
+	[DataRow(ElementTheme.Light)]
+	[DataRow(ElementTheme.Dark)]
+	public async Task When_UnconfiguredAppThemeOverridesOnlyTheAccentShades_TheAccentButtonFollowsThem(ElementTheme appearance)
+	{
+		var theme = GetUnconfiguredAppTheme();
+		var colorsBefore = CaptureAppColors();
+		try
+		{
+			theme.Colors = new ThemeColors { OverrideDictionary = CreateAccentShades(AppAccent) };
+			var button = await ShowAccentButton(appearance);
+			Assert.AreEqual(AppAccent, await GetFill(button), "the accent button should follow the accent shades the override declares");
+		}
+		finally
+		{
+			colorsBefore.Restore();
+			UnitTestsUIContentHelper.Content = null;
+		}
+	}
+
+	private static readonly Color AppAccent = Color.FromArgb(0xFF, 0x6B, 0x00, 0x8E);
+
+	private static readonly string[] AccentShadeKeys =
+	[
+		"SystemAccentColor",
+		"SystemAccentColorLight1",
+		"SystemAccentColorLight2",
+		"SystemAccentColorLight3",
+		"SystemAccentColorDark1",
+		"SystemAccentColorDark2",
+		"SystemAccentColorDark3",
+	];
+
+	/// <summary>Every <c>SystemAccentColor*</c> shade set to <paramref name="color"/>.</summary>
+	private static ResourceDictionary CreateAccentShades(Color color)
+	{
+		var shades = new ResourceDictionary();
+		foreach (var key in AccentShadeKeys)
+		{
+			shades[key] = color;
+		}
+		return shades;
+	}
+
+	/// <summary>The App.xaml theme, asserted to start with no seed and no override.</summary>
+	private static BaseTheme GetUnconfiguredAppTheme()
+	{
+		var theme = SemanticThemeHelper.GetTheme();
+		Assert.IsNull(theme.Colors?.PrimarySeed, "sanity: the App.xaml theme should start without a seed");
+		Assert.IsNull(theme.Colors?.OverrideDictionary, "sanity: the App.xaml theme should start without an override");
+		Assert.IsNull(theme.Colors?.OverrideSource, "sanity: the App.xaml theme should start without an override source");
+		return theme;
+	}
+
+	/// <summary>An accent button inside a host with <paramref name="appearance"/>, shown and loaded.</summary>
+	private static async Task<Button> ShowAccentButton(ElementTheme appearance)
+	{
+		var button = new Button { Content = "accent", Style = (Style)Application.Current.Resources["AccentButtonStyle"] };
+		UnitTestsUIContentHelper.Content = new Grid { RequestedTheme = appearance, Children = { button } };
+		await UnitTestsUIContentHelper.WaitForLoaded(button);
+		return button;
 	}
 
 	/// <summary>
