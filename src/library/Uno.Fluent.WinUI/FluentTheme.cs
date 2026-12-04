@@ -40,7 +40,7 @@ public class FluentTheme : BaseTheme
 	// 1 while a refresh is queued; the event can fire on a background thread (WinUI).
 	private int _refreshQueued;
 	// The accent ThemePalette was last built from: a refresh rebuilds only when it changes.
-	private FluentAccentPalette.AccentShades? _paletteShades;
+	private FluentAccentPalette.PlatformAccent? _paletteAccent;
 
 	/// <summary>
 	/// Initializes the Fluent theme resources with the default palette and typography.
@@ -60,9 +60,9 @@ public class FluentTheme : BaseTheme
 	/// </param>
 	/// <param name="fontOverride">(Optional) Overrides for the typography resources, layered above the Fluent type ramp.</param>
 	public FluentTheme(ResourceDictionary? colorOverride = null, ResourceDictionary? fontOverride = null)
-		: base(CreatePalette(out var shades), colorOverride, fontOverride)
+		: base(CreatePalette(out var platformAccent), colorOverride, fontOverride)
 	{
-		_paletteShades = shades;
+		_paletteAccent = platformAccent;
 
 		// Refreshes rebuild the theme, so they only ever run on its own thread. Without a dispatcher (a
 		// theme built off the UI thread) there is nothing to marshal them to: the accent stays as built.
@@ -89,11 +89,11 @@ public class FluentTheme : BaseTheme
 	/// <inheritdoc />
 	protected override string SemanticStylesSource => FluentConstants.ResourcePaths.SemanticStyles;
 
-	private static ResourceDictionary CreatePalette(out FluentAccentPalette.AccentShades? shades)
+	private static ResourceDictionary CreatePalette(out FluentAccentPalette.PlatformAccent? platformAccent)
 	{
 		var palette = new ResourceDictionary();
-		shades = null;
-		FluentColorPalette.TryPopulate(palette, ref shades);
+		platformAccent = null;
+		FluentColorPalette.TryPopulate(palette, ref platformAccent);
 		return palette;
 	}
 
@@ -110,11 +110,11 @@ public class FluentTheme : BaseTheme
 			var seedShades = EffectivePrimarySeed is { } seed ? FluentAccentPalette.AccentShades.FromSeed(seed.Seed, seed.Mode) : (FluentAccentPalette.AccentShades?)null;
 
 			// Without a seed, an override may still drive the accent; otherwise the layer holds the platform's.
-			var platformShades = seedShades is null ? FluentAccentPalette.GetPlatformShades() : null;
+			var platformAccent = seedShades is null ? FluentAccentPalette.GetPlatformAccent() : null;
 
 			// Both branches are built before either is applied, so a failure leaves them consistent.
-			var light = FluentAccentPalette.Build(isLight: true, ColorLayers, seedShades, platformShades);
-			var dark = FluentAccentPalette.Build(isLight: false, ColorLayers, seedShades, platformShades);
+			var light = FluentAccentPalette.Build(isLight: true, ColorLayers, seedShades, platformAccent);
+			var dark = FluentAccentPalette.Build(isLight: false, ColorLayers, seedShades, platformAccent);
 			_accent.Update(isLight: true, light);
 			_accent.Update(isLight: false, dark);
 		}
@@ -215,7 +215,7 @@ public class FluentTheme : BaseTheme
 		{
 			// Rebuild only when the accent changed: the system event also fires for unrelated color
 			// values, and the post-construction read usually finds the accent it started with.
-			if (ThemePalette is { } palette && FluentColorPalette.TryPopulate(palette, ref _paletteShades))
+			if (ThemePalette is { } palette && FluentColorPalette.TryPopulate(palette, ref _paletteAccent))
 			{
 				UpdateSource();
 			}

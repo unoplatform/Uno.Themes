@@ -126,28 +126,38 @@ internal static class FluentAccentPalette
 				Dark3: ToneColor(palette, accentTone * 0.25));
 	}
 
-	/// <summary>
-	/// The platform accent shades, read where FluentTheme's own accent layer cannot shadow them:
-	/// the app's <c>XamlControlsResources</c>, else <see cref="UISettings"/> (the source of the system
-	/// accent on WinUI, where the shades are framework resources); then each shade the application
-	/// resources redefine as their own entry, the standard WinUI accent customization, which the
-	/// built-in controls follow too. <c>null</c> when unavailable.
-	/// </summary>
-	internal static AccentShades? GetPlatformShades()
+	/// <summary>The platform accent of each appearance: an app can redefine the shades per theme.</summary>
+	internal readonly record struct PlatformAccent(AccentShades Light, AccentShades Dark)
 	{
-		var colors = new Color[ShadeKeys.Length];
+		internal AccentShades For(bool isLight) => isLight ? Light : Dark;
+	}
+
+	/// <summary>
+	/// The platform accent, read where FluentTheme's own resources cannot shadow it: the app's
+	/// <c>XamlControlsResources</c>, else <see cref="UISettings"/> (the source of the system accent on WinUI,
+	/// where the shades are framework resources); then the shades the application resources redefine, the
+	/// standard WinUI accent customization, resolved per appearance as the built-in controls resolve them
+	/// (see <see cref="ApplyShades"/>). <c>null</c> when unavailable.
+	/// </summary>
+	internal static PlatformAccent? GetPlatformAccent()
+	{
+		var light = new Color[ShadeKeys.Length];
 		var appResources = Application.Current?.Resources;
-		if (!(FindXamlControlsResources(appResources) is { } xcr && TryReadShades(xcr, colors)) && !TryReadSystemShades(colors))
+		if (!(FindXamlControlsResources(appResources) is { } xcr && TryReadShades(xcr, light)) && !TryReadSystemShades(light))
 		{
 			return null;
 		}
 
+		var dark = (Color[])light.Clone();
 		if (appResources is { })
 		{
-			ApplyAppShades(appResources, colors);
+			ApplyAppShades(appResources, light, dark);
 		}
-		return new AccentShades(colors[0], colors[1], colors[2], colors[3], colors[4], colors[5], colors[6]);
+		return new PlatformAccent(ToShades(light), ToShades(dark));
 	}
+
+	private static AccentShades ToShades(Color[] colors)
+		=> new(colors[0], colors[1], colors[2], colors[3], colors[4], colors[5], colors[6]);
 
 	private static bool TryReadSystemShades(Color[] colors)
 	{
@@ -167,28 +177,75 @@ internal static class FluentAccentPalette
 		}
 	}
 
-	/// <summary>
-	/// Overwrites each shade the application resources declare as their own entry. Own entries only:
-	/// the merged dictionaries hold <c>XamlControlsResources</c> and FluentTheme's own accent layer.
-	/// </summary>
-	private static void ApplyAppShades(ResourceDictionary appResources, Color[] colors)
+	private static void ApplyAppShades(ResourceDictionary appResources, Color[] light, Color[] dark)
 	{
 		try
 		{
-			foreach (var pair in appResources)
-			{
-				if (pair.Key is string key && pair.Value is Color color && Array.IndexOf(ShadeKeys, key) is var index and >= 0)
-				{
-					colors[index] = color;
-				}
-			}
+			ApplyShades(appResources, light, dark);
 		}
 		catch (Exception e)
 		{
-			// WinUI can fail to enumerate a dictionary: keep the platform shades.
+			// WinUI can fail to read a dictionary: keep the platform shades.
 			FluentDiagnostics.LogWarning("FluentTheme could not read the application's accent colors.", e);
 		}
 	}
+
+	/// <summary>
+	/// Overwrites the shades <paramref name="dictionary"/> defines, in Uno's lookup precedence, lowest first
+	/// so a later write wins: its theme dictionary (per appearance), its merged dictionaries in order (the last
+	/// merged wins), then its own entries. Themes (FluentTheme included) and <c>XamlControlsResources</c> are
+	/// skipped: they drive the accent or are its source, not a customization of it.
+	/// </summary>
+	/// <remarks>Read key by key: enumerating a dictionary materializes every lazy resource in it.</remarks>
+	private static void ApplyShades(ResourceDictionary dictionary, Color[] light, Color[] dark)
+	{
+		if (dictionary is BaseTheme or XamlControlsResources)
+		{
+			return;
+		}
+
+		if (FindThemeDictionary(dictionary, "Light") is { } lightBranch)
+		{
+			ApplyShades(lightBranch, light, light);
+		}
+		if (FindThemeDictionary(dictionary, "Dark") is { } darkBranch)
+		{
+			ApplyShades(darkBranch, dark, dark);
+		}
+
+		foreach (var merged in dictionary.MergedDictionaries)
+		{
+			ApplyShades(merged, light, dark);
+		}
+
+		// The lookup also finds merged and theme entries: only a key the dictionary holds itself is applied
+		// here. Its own keys are listed once, and only when it resolves a shade at all.
+		ICollection<object>? ownKeys = null;
+		for (var i = 0; i < ShadeKeys.Length; i++)
+		{
+			if (TryGetLocalValue(dictionary, ShadeKeys[i], out var value)
+				&& value is Color color
+				&& (ownKeys ??= dictionary.Keys).Contains(ShadeKeys[i]))
+			{
+				light[i] = color;
+				dark[i] = color;
+			}
+		}
+	}
+
+	/// <summary>The theme dictionary an appearance resolves in <paramref name="dictionary"/>: its own key, else <c>Default</c>.</summary>
+	private static ResourceDictionary? FindThemeDictionary(ResourceDictionary dictionary, string appearance)
+		=> dictionary.ThemeDictionaries.TryGetValue(appearance, out var branch) || dictionary.ThemeDictionaries.TryGetValue("Default", out branch)
+			? branch as ResourceDictionary
+			: null;
+
+	private static bool TryGetLocalValue(ResourceDictionary dictionary, string key, out object? value)
+#if HAS_UNO
+		// Without the system fallback, which would answer for every dictionary.
+		=> dictionary.TryGetValue(key, out value, shouldCheckSystem: false);
+#else
+		=> dictionary.TryGetValue(key, out value);
+#endif
 
 	/// <summary>
 	/// The accent resources of one appearance, driven by the effective primary in the theme's color
@@ -199,13 +256,14 @@ internal static class FluentAccentPalette
 	/// same way. Keys any override declares are left out, whether or not it drives the accent, so an
 	/// explicit consumer value always wins.
 	/// </summary>
-	/// <param name="platformShades">
-	/// The platform accent (<see cref="GetPlatformShades"/>), written when nothing drives the accent: built-in
-	/// controls then hold the layer's own brushes from the start, so they follow the first seed or override
-	/// too. <c>null</c> when unavailable, leaving the platform's own resources.
+	/// <param name="platformAccent">
+	/// The platform accent (<see cref="GetPlatformAccent"/>), written when nothing drives the accent, under the
+	/// shades an override declares: built-in controls then hold the layer's own brushes from the start, so
+	/// they follow the first seed or override too. <c>null</c> when unavailable, leaving the platform's own
+	/// resources.
 	/// </param>
 	/// <returns>Colors and <see cref="BrushSpec"/>s, by key.</returns>
-	internal static Dictionary<string, object> Build(bool isLight, IReadOnlyList<ColorLayer> layers, AccentShades? seedShades, AccentShades? platformShades)
+	internal static Dictionary<string, object> Build(bool isLight, IReadOnlyList<ColorLayer> layers, AccentShades? seedShades, PlatformAccent? platformAccent)
 	{
 		// Read through the semantic resolver, for the requested appearance only: the platform defines the
 		// accent keys too. Resolved once per override: every key below is looked up in these snapshots.
@@ -260,9 +318,11 @@ internal static class FluentAccentPalette
 			var fill = basis is { } ? accent.Accent : isLight ? accent.Dark1 : accent.Light2;
 			WriteAccent(entries, accent, isLight, fill, primaryBrush?.Opacity ?? 1, PickOnAccentText(fill));
 		}
-		else if (platformShades is { } platform)
+		else if (platformAccent is { } platform)
 		{
-			WritePlatformAccent(entries, platform, isLight);
+			// Shades an override declares customize the platform accent, as they would XamlControlsResources':
+			// the fills and accent text follow them.
+			WritePlatformAccent(entries, WithDeclaredShades(platform.For(isLight), declared), isLight);
 		}
 
 		if (onPrimary is { } onAccent)
@@ -287,14 +347,39 @@ internal static class FluentAccentPalette
 	/// </summary>
 	internal static Dictionary<string, object>? BuildPlatform(bool isLight)
 	{
-		if (GetPlatformShades() is not { } shades)
+		if (GetPlatformAccent() is not { } accent)
 		{
 			return null;
 		}
 
 		var entries = new Dictionary<string, object>(StringComparer.Ordinal);
-		WritePlatformAccent(entries, shades, isLight);
+		WritePlatformAccent(entries, accent.For(isLight), isLight);
 		return entries;
+	}
+
+	/// <summary><paramref name="shades"/>, with each shade the highest override in <paramref name="declared"/> declares.</summary>
+	private static AccentShades WithDeclaredShades(AccentShades shades, List<Dictionary<string, object>> declared)
+		=> declared.Count == 0
+			? shades
+			: new(
+				DeclaredShade(declared, "SystemAccentColor", shades.Accent),
+				DeclaredShade(declared, "SystemAccentColorLight1", shades.Light1),
+				DeclaredShade(declared, "SystemAccentColorLight2", shades.Light2),
+				DeclaredShade(declared, "SystemAccentColorLight3", shades.Light3),
+				DeclaredShade(declared, "SystemAccentColorDark1", shades.Dark1),
+				DeclaredShade(declared, "SystemAccentColorDark2", shades.Dark2),
+				DeclaredShade(declared, "SystemAccentColorDark3", shades.Dark3));
+
+	private static Color DeclaredShade(List<Dictionary<string, object>> declared, string key, Color platform)
+	{
+		foreach (var layer in declared)
+		{
+			if (layer.TryGetValue(key, out var value) && value is Color color)
+			{
+				return color;
+			}
+		}
+		return platform;
 	}
 
 	/// <summary>The platform's own accent structure (XamlControlsResources'), over <paramref name="shades"/>.</summary>
