@@ -177,8 +177,8 @@ public class Given_FluentTypography
 		Assert.AreEqual(chosen, ((FontFamily)token).Source,
 			"ContentControlThemeFontFamily must follow DefaultFontFamily so built-in Fluent controls change font too");
 
-		// The CI host's implicit Button style is Simple's — apply the Fluent
-		// default style explicitly; its FontFamily setter reads the platform token.
+		// Apply the Fluent default style explicitly, whatever the host's implicit
+		// Button style is; its FontFamily setter reads the platform token.
 		var button = new Button
 		{
 			Content = "typeface",

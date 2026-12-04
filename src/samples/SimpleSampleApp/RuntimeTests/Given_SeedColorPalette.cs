@@ -260,7 +260,8 @@ public class Given_SeedColorPalette
 	public void When_SeedIsSet_Then_DarkPrimaryStaysDerived(int seedArgb, string name)
 	{
 		// A dark brand color pinned onto a dark surface would be unreadable, so the dark
-		// role stays at tone 80 rather than following the seed.
+		// role stays at tone 80 rather than following the seed. FluentTheme shares this contract
+		// (FluentSampleApp's Given_FluentColorOverridePrecedence): change both together.
 		var seed = ToColor(seedArgb);
 
 		var primary = GetGeneratedColor(seed, "Default", "PrimaryColor");

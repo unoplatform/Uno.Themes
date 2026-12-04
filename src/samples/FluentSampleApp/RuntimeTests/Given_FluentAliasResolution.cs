@@ -4,8 +4,8 @@ using Uno.UI.RuntimeTests;
 namespace Uno.Themes.Samples.RuntimeTests;
 
 /// <summary>
-/// Spike S1 for specs/05-fluent-theme (spec.md §14.1): validates the platform
-/// mechanism the planned Fluent theme adapter relies on — a ResourceDictionary
+/// Guards the platform mechanism the Fluent theme adapter relies on (first
+/// written as spike S1 of specs/05-fluent-theme, spec.md §14.1): a ResourceDictionary
 /// loaded via an ms-appx Source URI whose <c>StaticResource</c> aliases target
 /// keys provided by XamlControlsResources merged as an app-scope sibling.
 /// specs/lessons.md documents eager cross-dictionary alias resolution as a
@@ -14,30 +14,30 @@ namespace Uno.Themes.Samples.RuntimeTests;
 [TestClass]
 public class Given_FluentAliasResolution
 {
-	private const string SpikeDictionarySource =
-		"ms-appx:///RuntimeTests/FluentSpike/FluentAliasSpikeDictionary.xaml";
+	private const string AliasDictionarySource =
+		"ms-appx:///RuntimeTests/FluentAliasResolution.xaml";
 
-	private static ResourceDictionary LoadSpikeDictionary()
-		=> new ResourceDictionary { Source = new Uri(SpikeDictionarySource) };
+	private static ResourceDictionary LoadAliasDictionary()
+		=> new ResourceDictionary { Source = new Uri(AliasDictionarySource) };
 
-	private static Grid CreateContainerWithSpikeDictionary()
+	private static Grid CreateContainerWithAliasDictionary()
 	{
 		var container = new Grid();
-		container.Resources.MergedDictionaries.Add(LoadSpikeDictionary());
+		container.Resources.MergedDictionaries.Add(LoadAliasDictionary());
 		return container;
 	}
 
 	// ─────────────────────────────────────────────────────────────────────
-	// S1 case 1 — style alias to an XCR key resolves to the XCR instance
+	// Style alias to an XCR key resolves to the XCR instance
 	// ─────────────────────────────────────────────────────────────────────
 
 	[TestMethod]
 	[RunsOnUIThread]
-	[DataRow("SpikeFilledButtonStyle", "AccentButtonStyle")]
-	[DataRow("SpikeOutlinedButtonStyle", "DefaultButtonStyle")]
+	[DataRow("AliasToAccentButtonStyle", "AccentButtonStyle")]
+	[DataRow("AliasToDefaultButtonStyle", "DefaultButtonStyle")]
 	public void When_StyleAlias_ToXcrKey_ResolvesToSameInstance(string aliasKey, string xcrKey)
 	{
-		var container = CreateContainerWithSpikeDictionary();
+		var container = CreateContainerWithAliasDictionary();
 
 		var aliased = Assert.IsInstanceOfType<Style>(container.Resources[aliasKey], $"{aliasKey} should resolve to a Style");
 		Assert.AreEqual(typeof(Button), aliased.TargetType);
@@ -49,18 +49,18 @@ public class Given_FluentAliasResolution
 	}
 
 	// ─────────────────────────────────────────────────────────────────────
-	// S1 case 1 (visual) — the aliased style produces accent-button visuals
+	// The aliased style produces accent-button visuals
 	// ─────────────────────────────────────────────────────────────────────
 
 	[TestMethod]
 	[RunsOnUIThread]
 	public async Task When_AliasApplied_RendersLikeAccentButton()
 	{
-		var container = CreateContainerWithSpikeDictionary();
+		var container = CreateContainerWithAliasDictionary();
 
-		var aliasButton = new Button { Content = "alias", Style = (Style)container.Resources["SpikeFilledButtonStyle"] };
+		var aliasButton = new Button { Content = "alias", Style = (Style)container.Resources["AliasToAccentButtonStyle"] };
 		var accentButton = new Button { Content = "accent", Style = (Style)Application.Current.Resources["AccentButtonStyle"] };
-		var standardButton = new Button { Content = "standard", Style = (Style)container.Resources["SpikeOutlinedButtonStyle"] };
+		var standardButton = new Button { Content = "standard", Style = (Style)container.Resources["AliasToDefaultButtonStyle"] };
 
 		var panel = new StackPanel();
 		panel.Children.Add(aliasButton);
@@ -82,16 +82,16 @@ public class Given_FluentAliasResolution
 	}
 
 	// ─────────────────────────────────────────────────────────────────────
-	// S1 case 2 — alias chaining is NOT supported on Uno (spike finding)
+	// Alias chaining is NOT supported on Uno (spike finding)
 	// ─────────────────────────────────────────────────────────────────────
 
 	[TestMethod]
 	[RunsOnUIThread]
 	public void When_AliasOfAlias_DoesNotResolve()
 	{
-		var container = CreateContainerWithSpikeDictionary();
+		var container = CreateContainerWithAliasDictionary();
 
-		var direct = Assert.IsInstanceOfType<Style>(container.Resources["SpikeFilledButtonStyle"], "direct alias to an XCR key must resolve");
+		var direct = Assert.IsInstanceOfType<Style>(container.Resources["AliasToAccentButtonStyle"], "direct alias to an XCR key must resolve");
 
 		// Spike S1 finding (2026-07-14): an alias whose ResourceKey is itself an
 		// alias in the same dictionary does NOT resolve on Uno ("Couldn't
@@ -100,23 +100,23 @@ public class Given_FluentAliasResolution
 		// directly — never another alias. If this assertion ever fails, the
 		// platform constraint has been lifted; revisit D16 before relying on it.
 #if HAS_UNO // WinUI resolves alias chains; D16 is an Uno constraint.
-		container.Resources.TryGetValue("SpikeAliasOfAlias", out var chained);
+		container.Resources.TryGetValue("AliasOfAliasButtonStyle", out var chained);
 		Assert.IsFalse(chained is Style,
 			"alias chaining unexpectedly resolved — revisit specs/05-fluent-theme/spec.md D16");
 #endif
 	}
 
 	// ─────────────────────────────────────────────────────────────────────
-	// S1 case 3 — setters-only bridge style BasedOn an XCR style
+	// Setters-only bridge style BasedOn an XCR style
 	// ─────────────────────────────────────────────────────────────────────
 
 	[TestMethod]
 	[RunsOnUIThread]
 	public async Task When_BasedOnXcrStyle_BridgeStyleApplies()
 	{
-		var container = CreateContainerWithSpikeDictionary();
+		var container = CreateContainerWithAliasDictionary();
 
-		var bridge = Assert.IsInstanceOfType<Style>(container.Resources["SpikeTextButtonStyle"], "bridge style should resolve");
+		var bridge = Assert.IsInstanceOfType<Style>(container.Resources["BridgeBasedOnDefaultButtonStyle"], "bridge style should resolve");
 		Assert.IsTrue(
 			Application.Current.Resources.TryGetValue("DefaultButtonStyle", out var defaultStyle),
 			"DefaultButtonStyle should be available from XamlControlsResources");
@@ -134,7 +134,7 @@ public class Given_FluentAliasResolution
 	}
 
 	// ─────────────────────────────────────────────────────────────────────
-	// S1 case 4 — per-theme-branch color aliases do NOT pick up their own
+	// Per-theme-branch color aliases do NOT pick up their own
 	// branch's value (spike finding; the failure mode of specs/lessons.md)
 	// ─────────────────────────────────────────────────────────────────────
 
@@ -142,13 +142,13 @@ public class Given_FluentAliasResolution
 	[RunsOnUIThread]
 	public void When_ThemeBranchColorAlias_BranchesResolveAmbientTheme()
 	{
-		var dictionary = LoadSpikeDictionary();
+		var dictionary = LoadAliasDictionary();
 
 		var light = (ResourceDictionary)dictionary.ThemeDictionaries["Light"];
 		var dark = (ResourceDictionary)dictionary.ThemeDictionaries["Default"];
 
-		Assert.IsTrue(light.TryGetValue("SpikeOnSurfaceColor", out var lightValue), "Light branch alias should resolve");
-		Assert.IsTrue(dark.TryGetValue("SpikeOnSurfaceColor", out var darkValue), "Dark branch alias should resolve");
+		Assert.IsTrue(light.TryGetValue("BranchAliasOnSurfaceColor", out var lightValue), "Light branch alias should resolve");
+		Assert.IsTrue(dark.TryGetValue("BranchAliasOnSurfaceColor", out var darkValue), "Dark branch alias should resolve");
 
 		// Spike S1 finding (2026-07-14), matching specs/lessons.md: per-branch
 		// <StaticResource> aliases resolve eagerly against the AMBIENT theme,
@@ -165,23 +165,23 @@ public class Given_FluentAliasResolution
 	[RunsOnUIThread]
 	public void When_ThemeBranchBrushReferencesAliasedColor_BrushResolves()
 	{
-		var container = CreateContainerWithSpikeDictionary();
+		var container = CreateContainerWithAliasDictionary();
 
-		var brush = Assert.IsInstanceOfType<SolidColorBrush>(container.Resources["SpikeOnSurfaceBrush"], "brush built from an aliased color should resolve");
+		var brush = Assert.IsInstanceOfType<SolidColorBrush>(container.Resources["BranchAliasOnSurfaceBrush"], "brush built from an aliased color should resolve");
 		Assert.AreNotEqual(default(Windows.UI.Color), brush.Color, "brush color should carry the aliased value");
 	}
 
 	// ─────────────────────────────────────────────────────────────────────
-	// S1 case 5 — FontFamily alias to the platform-default Fluent font
+	// FontFamily alias to the platform-default Fluent font
 	// ─────────────────────────────────────────────────────────────────────
 
 	[TestMethod]
 	[RunsOnUIThread]
 	public void When_FontFamilyAlias_ResolvesToContentControlThemeFontFamily()
 	{
-		var container = CreateContainerWithSpikeDictionary();
+		var container = CreateContainerWithAliasDictionary();
 
-		var aliased = Assert.IsInstanceOfType<FontFamily>(container.Resources["SpikeBodyFontFamily"], "FontFamily alias should resolve");
+		var aliased = Assert.IsInstanceOfType<FontFamily>(container.Resources["AliasToContentControlThemeFontFamily"], "FontFamily alias should resolve");
 
 		Assert.IsTrue(
 			Application.Current.Resources.TryGetValue("ContentControlThemeFontFamily", out var xcrValue),
@@ -191,7 +191,7 @@ public class Given_FluentAliasResolution
 	}
 
 	// ─────────────────────────────────────────────────────────────────────
-	// S1 case 6 — core XCR style keys the v1 mapping hard-depends on (S3-core)
+	// Core XCR style keys the v1 mapping hard-depends on (S3-core)
 	// ─────────────────────────────────────────────────────────────────────
 
 	[TestMethod]

@@ -11,9 +11,8 @@ namespace Uno.Themes.Samples.RuntimeTests;
 /// <c>FluentTemplate</c> exists, is the template presented, and realizes without throwing.
 /// </summary>
 /// <remarks>
-/// Lives in this head rather than the CI host (SimpleSampleApp) on purpose: the assertion is about
-/// the Fluent template resolving against an app-level <c>FluentTheme</c>, which only this head
-/// provides (AGENTS §5 placement rule; <c>MaterialSampleApp/RuntimeTests</c> is the precedent).
+/// The assertion is about the Fluent template resolving against an app-level <c>FluentTheme</c>,
+/// which only this head provides (AGENTS §5 placement rule).
 /// A page opted into <c>Design.Fluent</c> without a Fluent template would otherwise fall back to
 /// the first defined template (Material) and log unresolved <c>Material*</c> keys at runtime — the
 /// state the Overview page shipped in before 2026-09-06.
