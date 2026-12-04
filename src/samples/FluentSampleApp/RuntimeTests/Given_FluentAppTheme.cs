@@ -1,3 +1,4 @@
+using System.Reflection;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using Uno.UI.RuntimeTests;
 using Windows.UI;
@@ -64,18 +65,18 @@ public class Given_FluentAppTheme
 			Assert.AreNotEqual(platformFill, platformOtherFill, "sanity: flipping the root theme should re-theme the platform accent button");
 			root.RequestedTheme = requestedBefore;
 
-			// The button is created after the seed: an accent button already on screen when an app-level seed
-			// is first set keeps the platform fill (reported separately, not guarded here).
+			// The button is created after the seed, so this guards the flip alone: an accent button already on
+			// screen when the first app-level seed is set is When_FirstColorSetOnUnconfiguredAppTheme_...'s case.
 			SemanticThemeHelper.PrimarySeed = SeedRed;
 			var seeded = await ShowAccentButton();
 			var seededFill = await GetFill(seeded);
 			Assert.AreNotEqual(platformFill, seededFill, "the seed should recolor the accent button");
-			Assert.AreEqual(SeededAccentFill(root.ActualTheme), seededFill, "the accent button should use its branch's seeded fill");
+			Assert.AreEqual(AppThemeAccentFill(root.ActualTheme), seededFill, "the accent button should use its branch's seeded fill");
 
 			root.RequestedTheme = other;
 			var seededOtherFill = await GetFill(seeded);
 			Assert.AreNotEqual(platformOtherFill, seededOtherFill, "after the flip the accent button must keep the seed, not the platform accent");
-			Assert.AreEqual(SeededAccentFill(other), seededOtherFill, "after the flip the accent button must use the other branch's seeded fill");
+			Assert.AreEqual(AppThemeAccentFill(other), seededOtherFill, "after the flip the accent button must use the other branch's seeded fill");
 
 			root.RequestedTheme = requestedBefore;
 			Assert.AreEqual(seededFill, await GetFill(seeded), "flipping back should restore the seeded fill");
@@ -88,14 +89,187 @@ public class Given_FluentAppTheme
 		}
 	}
 
+	/// <summary>The first color setting of an App.xaml theme that has none.</summary>
+	public enum FirstColor
+	{
+		Seed,
+		OverrideDictionary,
+		OverrideSource,
+	}
+
+	[TestMethod]
+	[RunsOnUIThread]
+	[DataRow(FirstColor.Seed, ElementTheme.Light)]
+	[DataRow(FirstColor.Seed, ElementTheme.Dark)]
+	[DataRow(FirstColor.OverrideDictionary, ElementTheme.Light)]
+	[DataRow(FirstColor.OverrideDictionary, ElementTheme.Dark)]
+	[DataRow(FirstColor.OverrideSource, ElementTheme.Light)]
+	[DataRow(FirstColor.OverrideSource, ElementTheme.Dark)]
+	public async Task When_FirstColorSetOnUnconfiguredAppTheme_TheAccentButtonOnScreenFollows(FirstColor first, ElementTheme appearance)
+	{
+		var theme = GetUnconfiguredAppTheme();
+		var colorsBefore = CaptureAppColors();
+		try
+		{
+			var button = await ShowAccentButton(appearance);
+			var platformFill = await GetFill(button);
+			try
+			{
+				switch (first)
+				{
+					case FirstColor.Seed:
+						SemanticThemeHelper.PrimarySeed = SeedRed;
+						break;
+					case FirstColor.OverrideDictionary:
+						theme.Colors = new ThemeColors { OverrideDictionary = new ResourceDictionary { ["PrimaryColor"] = Microsoft.UI.Colors.Green } };
+						break;
+					case FirstColor.OverrideSource:
+						theme.Colors = new ThemeColors { OverrideSource = "ms-appx:///RuntimeTests/FluentColorOverride.xaml" };
+						break;
+				}
+
+				var themeFill = AppThemeAccentFill(appearance);
+				Assert.AreNotEqual(platformFill, themeFill, "sanity: the first color should replace the platform accent fill");
+				Assert.AreEqual(themeFill, await GetFill(button), "the accent button already on screen should follow the first color set on the app theme");
+			}
+			finally
+			{
+				colorsBefore.Restore();
+			}
+
+			Assert.AreEqual(platformFill, await GetFill(button), "clearing the first color should restore the platform accent on the same button");
+		}
+		finally
+		{
+			UnitTestsUIContentHelper.Content = null;
+		}
+	}
+
+	/// <summary>Where an app redefines the accent shades, the standard WinUI accent customization.</summary>
+	public enum AppShades
+	{
+		MergedFlat,
+		MergedPerTheme,
+	}
+
+	[TestMethod]
+	[RunsOnUIThread]
+	[DataRow(AppShades.MergedFlat, ElementTheme.Light)]
+	[DataRow(AppShades.MergedFlat, ElementTheme.Dark)]
+	[DataRow(AppShades.MergedPerTheme, ElementTheme.Light)]
+	[DataRow(AppShades.MergedPerTheme, ElementTheme.Dark)]
+	public async Task When_AppRedefinesTheAccentShadesOverUnconfiguredAppTheme_TheAccentButtonFollowsThem(AppShades shape, ElementTheme appearance)
+	{
+		var theme = GetUnconfiguredAppTheme();
+		var shades = shape == AppShades.MergedFlat
+			? CreateAccentShades(AppAccent)
+			: new ResourceDictionary { ThemeDictionaries = { ["Light"] = CreateAccentShades(AppAccent), ["Dark"] = CreateAccentShades(AppAccent) } };
+		var appDictionaries = Application.Current.Resources.MergedDictionaries;
+		appDictionaries.Add(shades);
+		try
+		{
+			// The theme reads the app's shades after the App.xaml resources are parsed: stand in for that read.
+			await RaiseSystemAccentChanged();
+
+			var button = await ShowAccentButton(appearance);
+			Assert.AreEqual(AppAccent, await GetFill(button), "the accent button should follow the accent shades the app redefines");
+			Assert.AreEqual(AppAccent, (Color)theme["PrimaryColor"], "the semantic palette should follow them too");
+		}
+		finally
+		{
+			appDictionaries.Remove(shades);
+			await RaiseSystemAccentChanged();
+			UnitTestsUIContentHelper.Content = null;
+		}
+	}
+
 	/// <summary>
-	/// The app theme's own seeded accent fill for <paramref name="theme"/>, from its Light or Default (dark) branch.
+	/// Makes the App.xaml theme read the platform accent again, as it does once after the App.xaml resources are
+	/// parsed and on every system accent change. Uno-coupled, like <c>Given_FluentThemeLifecycle</c>: Uno's
+	/// internal static <c>UISettings.OnColorValuesChanged</c> raises <c>ColorValuesChanged</c>; switch to
+	/// <c>FeatureConfiguration.AccentColor</c> once the pinned Uno.Sdk includes it.
 	/// </summary>
-	private static Color SeededAccentFill(ElementTheme theme)
+	private static async Task RaiseSystemAccentChanged()
+	{
+		var notify = Assert.IsInstanceOfType<MethodInfo>(
+			typeof(UISettings).GetMethod("OnColorValuesChanged", BindingFlags.NonPublic | BindingFlags.Static),
+			"The Uno platform event seam must be available.");
+		notify.Invoke(null, null);
+		await UnitTestsUIContentHelper.WaitForIdle();
+	}
+
+	[TestMethod]
+	[RunsOnUIThread]
+	[DataRow(ElementTheme.Light)]
+	[DataRow(ElementTheme.Dark)]
+	public async Task When_UnconfiguredAppThemeOverridesOnlyTheAccentShades_TheAccentButtonFollowsThem(ElementTheme appearance)
+	{
+		var theme = GetUnconfiguredAppTheme();
+		var colorsBefore = CaptureAppColors();
+		try
+		{
+			theme.Colors = new ThemeColors { OverrideDictionary = CreateAccentShades(AppAccent) };
+			var button = await ShowAccentButton(appearance);
+			Assert.AreEqual(AppAccent, await GetFill(button), "the accent button should follow the accent shades the override declares");
+		}
+		finally
+		{
+			colorsBefore.Restore();
+			UnitTestsUIContentHelper.Content = null;
+		}
+	}
+
+	private static readonly Color AppAccent = Color.FromArgb(0xFF, 0x6B, 0x00, 0x8E);
+
+	private static readonly string[] AccentShadeKeys =
+	[
+		"SystemAccentColor",
+		"SystemAccentColorLight1",
+		"SystemAccentColorLight2",
+		"SystemAccentColorLight3",
+		"SystemAccentColorDark1",
+		"SystemAccentColorDark2",
+		"SystemAccentColorDark3",
+	];
+
+	/// <summary>Every <c>SystemAccentColor*</c> shade set to <paramref name="color"/>.</summary>
+	private static ResourceDictionary CreateAccentShades(Color color)
+	{
+		var shades = new ResourceDictionary();
+		foreach (var key in AccentShadeKeys)
+		{
+			shades[key] = color;
+		}
+		return shades;
+	}
+
+	/// <summary>The App.xaml theme, asserted to start with no seed and no override.</summary>
+	private static BaseTheme GetUnconfiguredAppTheme()
+	{
+		var theme = SemanticThemeHelper.GetTheme();
+		Assert.IsNull(theme.Colors?.PrimarySeed, "sanity: the App.xaml theme should start without a seed");
+		Assert.IsNull(theme.Colors?.OverrideDictionary, "sanity: the App.xaml theme should start without an override");
+		Assert.IsNull(theme.Colors?.OverrideSource, "sanity: the App.xaml theme should start without an override source");
+		return theme;
+	}
+
+	/// <summary>An accent button inside a host with <paramref name="appearance"/>, shown and loaded.</summary>
+	private static async Task<Button> ShowAccentButton(ElementTheme appearance)
+	{
+		var button = new Button { Content = "accent", Style = (Style)Application.Current.Resources["AccentButtonStyle"] };
+		UnitTestsUIContentHelper.Content = new Grid { RequestedTheme = appearance, Children = { button } };
+		await UnitTestsUIContentHelper.WaitForLoaded(button);
+		return button;
+	}
+
+	/// <summary>
+	/// The app theme's own accent fill for <paramref name="theme"/>, from its Light or Default (dark) branch.
+	/// </summary>
+	private static Color AppThemeAccentFill(ElementTheme theme)
 	{
 		var branch = theme == ElementTheme.Light ? "Light" : "Default";
 		var brush = Assert.IsInstanceOfType<SolidColorBrush>(OwnResources.Find(SemanticThemeHelper.GetTheme(), "AccentFillColorDefaultBrush", branch),
-			$"the seeded app theme should hold AccentFillColorDefaultBrush in its {branch} branch");
+			$"the app theme should hold AccentFillColorDefaultBrush in its {branch} branch");
 		return brush.Color;
 	}
 #endif

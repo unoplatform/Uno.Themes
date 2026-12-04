@@ -4,6 +4,7 @@ using Uno.Themes.ColorGeneration;
 using Uno.Themes.ColorGeneration.Hct;
 using Uno.UI.RuntimeTests;
 using Windows.UI;
+using Windows.UI.ViewManagement;
 
 namespace Uno.Themes.Samples.RuntimeTests;
 
@@ -834,7 +835,8 @@ public class Given_FluentSeedAccent
 		Assert.AreEqual(OverrideBlue, GetPrimaryBrushColor(theme, "Light"), "the accent and PrimaryBrush agree in Light");
 
 		// Default stands in for a missing Dark branch only, not for a key an existing Dark branch lacks.
-		Assert.IsNull(FindBranchColor(theme, "Default", "AccentFillColorDefault"),
+		Assert.AreEqual(new UISettings().GetColorValue(UIColorType.AccentLight2),
+			FindBranchColor(theme, "Default", "AccentFillColorDefault"),
 			"the override does not drive the Dark accent: the platform accent stands");
 		Assert.AreNotEqual(OverrideGreen, GetPrimaryBrushColor(theme, "Default"), "nor PrimaryBrush in Dark");
 	}
