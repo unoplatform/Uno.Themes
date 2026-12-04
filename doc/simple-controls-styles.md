@@ -297,6 +297,7 @@ Set the text's `Foreground` in the template itself: the field doesn't pass one o
 
 - It replaces the framework's icon only when `SimpleTheme` is merged into `Application.Resources`. Merged lower, for example in a page's resources, it is ignored and the framework's icon shows.
 - Merged there, it is the Compact icon of every validated control in the app, whichever design system styles it.
+- `MaterialTheme` defines the key too: with both themes merged into `Application.Resources`, the one merged last provides the icon.
 - To use your own icon, define the key in `Application.Resources` itself, which takes precedence over the merged theme. The Simple styles keep `SimpleInputValidationErrorIconColumnWidth` (28px) beside the field for it, which fits the Simple icon: 24px wide with a 3px left margin. Override that key too for a larger icon.
 
 The error visuals' sizes are [lightweight styling](lightweight-styling.md) keys, which an app or a page can override:
