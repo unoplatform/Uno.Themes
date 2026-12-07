@@ -183,6 +183,43 @@ public class Given_FluentAppTheme
 		}
 	}
 
+	[TestMethod]
+	[RunsOnUIThread]
+	[DataRow(ElementTheme.Light)]
+	[DataRow(ElementTheme.Dark)]
+	public async Task When_AppRedefinesTheAccentShadesWhileTheAccentButtonIsOnScreen_ItFollowsThemInPlace(ElementTheme appearance)
+	{
+		// App.xaml builds the theme before parsing the app's own shades, and controls can load before the queued
+		// re-read runs: the controls already holding the platform accent must follow that read.
+		GetUnconfiguredAppTheme();
+		var shades = CreateAccentShades(AppAccent);
+		var appDictionaries = Application.Current.Resources.MergedDictionaries;
+		try
+		{
+			var button = await ShowAccentButton(appearance);
+			var platformFill = await GetFill(button);
+			Assert.AreNotEqual(AppAccent, platformFill, "sanity: the button should start with the platform accent");
+
+			appDictionaries.Add(shades);
+			try
+			{
+				await RaiseSystemAccentChanged();
+				Assert.AreEqual(AppAccent, await GetFill(button), "the accent button already on screen should follow the shades the app redefines");
+			}
+			finally
+			{
+				appDictionaries.Remove(shades);
+				await RaiseSystemAccentChanged();
+			}
+
+			Assert.AreEqual(platformFill, await GetFill(button), "removing the app's shades should restore the platform accent on the same button");
+		}
+		finally
+		{
+			UnitTestsUIContentHelper.Content = null;
+		}
+	}
+
 	/// <summary>
 	/// Makes the App.xaml theme read the platform accent again, as it does once after the App.xaml resources are
 	/// parsed and on every system accent change. Uno-coupled, like <c>Given_FluentThemeLifecycle</c>: Uno's
