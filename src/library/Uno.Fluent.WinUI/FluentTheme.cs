@@ -39,8 +39,8 @@ public class FluentTheme : BaseTheme
 	private UISettings? _uiSettings;
 	// 1 while a refresh is queued; the event can fire on a background thread (WinUI).
 	private int _refreshQueued;
-	// The accent ThemePalette was last built from: a refresh rebuilds only when it changes.
-	private FluentAccentPalette.PlatformAccent? _paletteAccent;
+	// The platform accent the theme was last built from: a refresh rebuilds only when it changes.
+	private FluentAccentPalette.PlatformAccent? _platformAccent;
 
 	/// <summary>
 	/// Initializes the Fluent theme resources with the default palette and typography.
@@ -62,7 +62,7 @@ public class FluentTheme : BaseTheme
 	public FluentTheme(ResourceDictionary? colorOverride = null, ResourceDictionary? fontOverride = null)
 		: base(CreatePalette(out var platformAccent), colorOverride, fontOverride)
 	{
-		_paletteAccent = platformAccent;
+		_platformAccent = platformAccent;
 
 		// Refreshes rebuild the theme, so they only ever run on its own thread. Without a dispatcher (a
 		// theme built off the UI thread) there is nothing to marshal them to: the accent stays as built.
@@ -92,9 +92,23 @@ public class FluentTheme : BaseTheme
 	private static ResourceDictionary CreatePalette(out FluentAccentPalette.PlatformAccent? platformAccent)
 	{
 		var palette = new ResourceDictionary();
-		platformAccent = null;
-		FluentColorPalette.TryPopulate(palette, ref platformAccent);
+		platformAccent = ReadPlatformAccent();
+		if (platformAccent is { } accent)
+		{
+			FluentColorPalette.TryPopulate(palette, accent);
+		}
 		return palette;
+	}
+
+	private static FluentAccentPalette.PlatformAccent? ReadPlatformAccent()
+	{
+		var accent = FluentAccentPalette.GetPlatformAccent();
+		if (accent is null)
+		{
+			FluentDiagnostics.LogWarning(
+				"FluentTheme could not resolve the Fluent accent; semantic colors keep the shared defaults. Ensure XamlControlsResources is merged before FluentTheme.");
+		}
+		return accent;
 	}
 
 	/// <inheritdoc />
@@ -216,10 +230,18 @@ public class FluentTheme : BaseTheme
 		{
 			// Rebuild only when the accent changed: the system event also fires for unrelated color
 			// values, and the post-construction read usually finds the accent it started with.
-			if (ThemePalette is { } palette && FluentColorPalette.TryPopulate(palette, ref _paletteAccent))
+			if (ReadPlatformAccent() is not { } accent || accent == _platformAccent)
 			{
-				UpdateSource();
+				return;
 			}
+			_platformAccent = accent;
+
+			// The palette is best-effort: the built-in controls follow the new accent even when it fails.
+			if (ThemePalette is { } palette)
+			{
+				FluentColorPalette.TryPopulate(palette, accent);
+			}
+			UpdateSource();
 		}
 		catch (Exception e)
 		{
