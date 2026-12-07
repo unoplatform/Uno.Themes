@@ -251,6 +251,7 @@ Under [`FluentTheme`](fluent-getting-started.md), controls are rendered by the *
 - For **CheckBox, RadioButton, and Slider**, most of the documented key names already *are* WinUI's (`CheckBoxCheckBackgroundFillChecked`, `RadioButtonOuterEllipseStroke`, `SliderTrackValueFill`, …), so the same override works under every theme.
 - The semantic per-control keys that differ from Fluent's (`FilledButtonBackground`, `TextButtonForeground`, `IconButtonForeground`, `OutlinedTextBox*`, `ToggleSwitchKnobOnFill`, …) have no effect under `FluentTheme`.
 - To recolor the accent app-wide, set a seed or a `PrimaryColor` override: the built-in accent controls follow it ([seed → accent cascade](seed-colors.md#fluenttheme-seed--accent-cascade)).
+- `FluentTheme` defines the shared accent resources itself: the `SystemAccentColor*` shades, `AccentFillColor*`, `AccentTextFillColor*`, `TextOnAccentFillColor*` and the legacy `SystemControl*Accent*` brushes. To override one of those at application scope, define it in `Application.Resources` itself or in a dictionary merged after `FluentTheme`; a dictionary merged before it is shadowed. Redefined `SystemAccentColor*` shades are the exception: `FluentTheme` reads them wherever they sit at application scope ([behavior notes](fluent-getting-started.md#behavior-notes)). Per-control keys such as `AccentButtonBackground` work at any scope.
 - `TextButtonStyle` and `IconButtonStyle` are Fluent subtle buttons: transparent at rest, `SubtleFillColorSecondary` / `SubtleFillColorTertiary` on hover / press, no border.
 
 ## Toolkit
