@@ -12,13 +12,17 @@
 	-->
 
 	<!--#region Buttons-->
-	<Style x:Key="MaterialAutoSuggestBoxQueryButtonStyle"
+	<!--
+		M3 standard icon button, shared by the leading query button and the trailing delete button: a circular
+		state layer for hover and press, the icon color set per button (leading OnSurface, trailing OnSurfaceVariant).
+	-->
+	<Style x:Key="MaterialAutoSuggestBoxIconButtonStyle"
 		   TargetType="Button">
 		<Setter Property="Foreground" Value="{ThemeResource AutoSuggestBoxQueryIconForeground}" />
 		<Setter Property="Background" Value="Transparent" />
-		<Setter Property="Width" Value="{ThemeResource AutoSuggestBoxQueryButtonSize}" />
-		<Setter Property="Height" Value="{ThemeResource AutoSuggestBoxQueryButtonSize}" />
-		<Setter Property="FontSize" Value="{ThemeResource AutoSuggestBoxQueryIconFontSize}" />
+		<Setter Property="Width" Value="{ThemeResource AutoSuggestBoxIconButtonSize}" />
+		<Setter Property="Height" Value="{ThemeResource AutoSuggestBoxIconButtonSize}" />
+		<Setter Property="FontSize" Value="{ThemeResource AutoSuggestBoxIconFontSize}" />
 		<Setter Property="Padding" Value="0" />
 		<Setter Property="IsTabStop" Value="False" />
 		<Setter Property="Template">
@@ -31,24 +35,23 @@
 								<VisualState x:Name="Normal" />
 								<VisualState x:Name="PointerOver">
 									<VisualState.Setters>
-										<Setter Target="StateLayer.Background" Value="{ThemeResource AutoSuggestBoxQueryIconBackgroundPointerOver}" />
-										<Setter Target="ContentPresenter.Foreground" Value="{ThemeResource AutoSuggestBoxQueryIconForegroundPointerOver}" />
+										<Setter Target="StateLayer.Background" Value="{ThemeResource AutoSuggestBoxIconButtonBackgroundPointerOver}" />
 									</VisualState.Setters>
 								</VisualState>
 								<VisualState x:Name="Pressed">
 									<VisualState.Setters>
-										<Setter Target="StateLayer.Background" Value="{ThemeResource AutoSuggestBoxQueryIconBackgroundPressed}" />
-										<Setter Target="ContentPresenter.Foreground" Value="{ThemeResource AutoSuggestBoxQueryIconForegroundPressed}" />
+										<Setter Target="StateLayer.Background" Value="{ThemeResource AutoSuggestBoxIconButtonBackgroundPressed}" />
 									</VisualState.Setters>
 								</VisualState>
 								<VisualState x:Name="Disabled">
 									<VisualState.Setters>
-										<Setter Target="ContentPresenter.Foreground" Value="{ThemeResource AutoSuggestBoxQueryIconForegroundDisabled}" />
+										<Setter Target="ContentPresenter.Foreground" Value="{ThemeResource AutoSuggestBoxIconButtonForegroundDisabled}" />
 									</VisualState.Setters>
 								</VisualState>
 							</VisualStateGroup>
 						</VisualStateManager.VisualStateGroups>
 
+						<!-- A circle: half of AutoSuggestBoxIconButtonSize -->
 						<Border x:Name="StateLayer"
 								Background="{TemplateBinding Background}"
 								CornerRadius="20" />
@@ -62,51 +65,6 @@
 										  HorizontalAlignment="Center"
 										  VerticalAlignment="Center"
 										  AutomationProperties.AccessibilityView="Raw" />
-					</Grid>
-				</ControlTemplate>
-			</Setter.Value>
-		</Setter>
-	</Style>
-
-	<Style x:Key="MaterialAutoSuggestBoxDeleteButtonStyle"
-		   TargetType="Button">
-		<Setter Property="Foreground" Value="{ThemeResource TextBoxDeleteButtonForeground}" />
-		<Setter Property="Width" Value="{ThemeResource AutoSuggestBoxQueryButtonSize}" />
-		<Setter Property="IsTabStop" Value="False" />
-		<Setter Property="Template">
-			<Setter.Value>
-				<ControlTemplate TargetType="Button">
-					<Grid Background="Transparent">
-						<VisualStateManager.VisualStateGroups>
-							<VisualStateGroup x:Name="CommonStates">
-								<VisualState x:Name="Normal" />
-								<VisualState x:Name="PointerOver">
-									<VisualState.Setters>
-										<Setter Target="GlyphElement.Fill" Value="{ThemeResource TextBoxDeleteButtonForegroundPointerOver}" />
-									</VisualState.Setters>
-								</VisualState>
-								<VisualState x:Name="Pressed">
-									<VisualState.Setters>
-										<Setter Target="GlyphElement.Fill" Value="{ThemeResource TextBoxDeleteButtonForegroundPressed}" />
-									</VisualState.Setters>
-								</VisualState>
-								<VisualState x:Name="Disabled">
-									<VisualState.Setters>
-										<Setter Target="GlyphElement.Fill" Value="{ThemeResource TextBoxDeleteButtonForegroundDisabled}" />
-									</VisualState.Setters>
-								</VisualState>
-							</VisualStateGroup>
-						</VisualStateManager.VisualStateGroups>
-
-						<Path x:Name="GlyphElement"
-							  Data="{ThemeResource TextBoxClearGlyphData}"
-							  Fill="{TemplateBinding Foreground}"
-							  VerticalAlignment="Center"
-							  HorizontalAlignment="Center"
-							  Stretch="Uniform"
-							  Width="{ThemeResource TextBoxClearGlyphWidth}"
-							  Height="{ThemeResource TextBoxClearGlyphHeight}"
-							  AutomationProperties.AccessibilityView="Raw" />
 					</Grid>
 				</ControlTemplate>
 			</Setter.Value>
@@ -291,7 +249,7 @@
 
 							<!-- Leading icon: AutoSuggestBox fills it with QueryIcon, and collapses it without one -->
 							<Button x:Name="QueryButton"
-									Style="{StaticResource MaterialAutoSuggestBoxQueryButtonStyle}"
+									Style="{StaticResource MaterialAutoSuggestBoxIconButtonStyle}"
 									VerticalAlignment="Center"
 									AutomationProperties.AccessibilityView="Raw" />
 
@@ -321,12 +279,16 @@
 										   Visibility="{Binding Text, Converter={StaticResource EmptyToVisibleConverter}, RelativeSource={RelativeSource TemplatedParent}}" />
 							</Grid>
 
+							<!-- Trailing icon: a plain close X, as the M3 search bar's clear action -->
 							<Button x:Name="DeleteButton"
 									Grid.Column="2"
-									Style="{StaticResource MaterialAutoSuggestBoxDeleteButtonStyle}"
-									VerticalAlignment="Stretch"
+									Style="{StaticResource MaterialAutoSuggestBoxIconButtonStyle}"
+									Foreground="{ThemeResource AutoSuggestBoxDeleteIconForeground}"
+									VerticalAlignment="Center"
 									Visibility="Collapsed"
-									AutomationProperties.AccessibilityView="Raw" />
+									AutomationProperties.AccessibilityView="Raw">
+								<PathIcon Data="{ThemeResource AutoSuggestBoxDeleteGlyphData}" />
+							</Button>
 						</Grid>
 					</Grid>
 				</ControlTemplate>

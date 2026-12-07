@@ -89,6 +89,10 @@
 	<StaticResource x:Key="TitleSmall" ResourceKey="MaterialTitleSmall" />
 
 
+	<!-- AutoSuggestBox.xaml lightweight resources -->
+	<!-- The delete glyph: the M3 close icon (an X without a circle, 14x14 as drawn in its 24 icon), its arms thickened from 2 to 2.1 so it renders as thick as the 2-wide query icon strokes -->
+	<x:String x:Key="AutoSuggestBoxDeleteGlyphData">M14,1.5L12.5,0 7,5.5 1.5,0 0,1.5 5.5,7 0,12.5 1.5,14 7,8.5 12.5,14 14,12.5 8.5,7Z</x:String>
+
 	<!-- Button.xaml lightweight resources -->
 	<x:String x:Key="ButtonVerticalContentAlignment">Center</x:String>
 	<x:String x:Key="ButtonHorizontalContentAlignment">Center</x:String>
@@ -112,15 +116,15 @@
 		<ResourceDictionary x:Key="Default">
 
 			<!-- AutoSuggestBox.xaml lightweight resources -->
-			<StaticResource x:Key="AutoSuggestBoxQueryIconForeground" ResourceKey="OnSurfaceVariantBrush" />
-			<StaticResource x:Key="AutoSuggestBoxQueryIconForegroundPointerOver" ResourceKey="OnSurfaceBrush" />
-			<StaticResource x:Key="AutoSuggestBoxQueryIconForegroundPressed" ResourceKey="OnSurfaceBrush" />
-			<StaticResource x:Key="AutoSuggestBoxQueryIconForegroundDisabled" ResourceKey="OnSurfaceLowBrush" />
-			<StaticResource x:Key="AutoSuggestBoxQueryIconBackgroundPointerOver" ResourceKey="OnSurfaceVariantHoverBrush" />
-			<StaticResource x:Key="AutoSuggestBoxQueryIconBackgroundPressed" ResourceKey="OnSurfaceVariantPressedBrush" />
-			<x:Double x:Key="AutoSuggestBoxQueryIconFontSize">20</x:Double>
-			<!-- The query button state layer is a circle of this size (CornerRadius 20 in AutoSuggestBox.xaml) -->
-			<x:Double x:Key="AutoSuggestBoxQueryButtonSize">40</x:Double>
+			<!-- Icon buttons, as the M3 search bar: leading icon OnSurface, trailing icon OnSurfaceVariant, 24 icons -->
+			<StaticResource x:Key="AutoSuggestBoxQueryIconForeground" ResourceKey="OnSurfaceBrush" />
+			<StaticResource x:Key="AutoSuggestBoxDeleteIconForeground" ResourceKey="OnSurfaceVariantBrush" />
+			<StaticResource x:Key="AutoSuggestBoxIconButtonForegroundDisabled" ResourceKey="OnSurfaceLowBrush" />
+			<StaticResource x:Key="AutoSuggestBoxIconButtonBackgroundPointerOver" ResourceKey="OnSurfaceVariantHoverBrush" />
+			<StaticResource x:Key="AutoSuggestBoxIconButtonBackgroundPressed" ResourceKey="OnSurfaceVariantPressedBrush" />
+			<x:Double x:Key="AutoSuggestBoxIconFontSize">24</x:Double>
+			<!-- The icon button state layer is a circle of this size (CornerRadius 20 in AutoSuggestBox.xaml) -->
+			<x:Double x:Key="AutoSuggestBoxIconButtonSize">40</x:Double>
 			<StaticResource x:Key="AutoSuggestBoxPopupBackground" ResourceKey="SurfaceBrush" />
 			<StaticResource x:Key="AutoSuggestBoxPopupBorderBrush" ResourceKey="SystemControlTransparentBrush" />
 			<Thickness x:Key="AutoSuggestBoxPopupBorderThickness">0</Thickness>
@@ -1216,15 +1220,15 @@
 		<ResourceDictionary x:Key="Light">
 
 			<!-- AutoSuggestBox.xaml lightweight resources -->
-			<StaticResource x:Key="AutoSuggestBoxQueryIconForeground" ResourceKey="OnSurfaceVariantBrush" />
-			<StaticResource x:Key="AutoSuggestBoxQueryIconForegroundPointerOver" ResourceKey="OnSurfaceBrush" />
-			<StaticResource x:Key="AutoSuggestBoxQueryIconForegroundPressed" ResourceKey="OnSurfaceBrush" />
-			<StaticResource x:Key="AutoSuggestBoxQueryIconForegroundDisabled" ResourceKey="OnSurfaceLowBrush" />
-			<StaticResource x:Key="AutoSuggestBoxQueryIconBackgroundPointerOver" ResourceKey="OnSurfaceVariantHoverBrush" />
-			<StaticResource x:Key="AutoSuggestBoxQueryIconBackgroundPressed" ResourceKey="OnSurfaceVariantPressedBrush" />
-			<x:Double x:Key="AutoSuggestBoxQueryIconFontSize">20</x:Double>
-			<!-- The query button state layer is a circle of this size (CornerRadius 20 in AutoSuggestBox.xaml) -->
-			<x:Double x:Key="AutoSuggestBoxQueryButtonSize">40</x:Double>
+			<!-- Icon buttons, as the M3 search bar: leading icon OnSurface, trailing icon OnSurfaceVariant, 24 icons -->
+			<StaticResource x:Key="AutoSuggestBoxQueryIconForeground" ResourceKey="OnSurfaceBrush" />
+			<StaticResource x:Key="AutoSuggestBoxDeleteIconForeground" ResourceKey="OnSurfaceVariantBrush" />
+			<StaticResource x:Key="AutoSuggestBoxIconButtonForegroundDisabled" ResourceKey="OnSurfaceLowBrush" />
+			<StaticResource x:Key="AutoSuggestBoxIconButtonBackgroundPointerOver" ResourceKey="OnSurfaceVariantHoverBrush" />
+			<StaticResource x:Key="AutoSuggestBoxIconButtonBackgroundPressed" ResourceKey="OnSurfaceVariantPressedBrush" />
+			<x:Double x:Key="AutoSuggestBoxIconFontSize">24</x:Double>
+			<!-- The icon button state layer is a circle of this size (CornerRadius 20 in AutoSuggestBox.xaml) -->
+			<x:Double x:Key="AutoSuggestBoxIconButtonSize">40</x:Double>
 			<StaticResource x:Key="AutoSuggestBoxPopupBackground" ResourceKey="SurfaceBrush" />
 			<StaticResource x:Key="AutoSuggestBoxPopupBorderBrush" ResourceKey="SystemControlTransparentBrush" />
 			<Thickness x:Key="AutoSuggestBoxPopupBorderThickness">0</Thickness>
