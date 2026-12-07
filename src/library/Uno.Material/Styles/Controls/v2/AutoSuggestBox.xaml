@@ -3,8 +3,8 @@
 					xmlns:uno="using:Uno.UI.Xaml.Controls">
 
 	<!--
-		Material AutoSuggestBox style: MaterialSearchAutoSuggestBoxStyle, the M3 Search bar (pill on
-		SurfaceVariant, leading query icon, no stroke) with its suggestions in an M3 menu.
+		Material AutoSuggestBox style: MaterialContainedSearchAutoSuggestBoxStyle, the M3 Search bar in its
+		contained style (filled pill, leading query icon, no stroke) with its suggestions in an M3 menu.
 		
 		The outer style sets the colors, fonts, padding, height and corner radius through setters fed by its
 		lightweight resources (SemanticStyles.xaml); the outer template hands them to the inner TextBox, whose
@@ -194,10 +194,10 @@
 
 	<!--#region Inner TextBox styles-->
 	<!-- Search: header above, pill field, leading query icon, trailing clear button -->
-	<Style x:Key="MaterialSearchAutoSuggestBoxTextBoxStyle"
+	<Style x:Key="MaterialContainedSearchAutoSuggestBoxTextBoxStyle"
 		   TargetType="TextBox">
 		<Setter Property="MinWidth" Value="0" />
-		<Setter Property="PlaceholderForeground" Value="{ThemeResource SearchAutoSuggestBoxPlaceholderForeground}" />
+		<Setter Property="PlaceholderForeground" Value="{ThemeResource ContainedSearchAutoSuggestBoxPlaceholderForeground}" />
 		<Setter Property="ScrollViewer.HorizontalScrollMode" Value="Auto" />
 		<Setter Property="ScrollViewer.VerticalScrollMode" Value="Auto" />
 		<Setter Property="ScrollViewer.HorizontalScrollBarVisibility" Value="Hidden" />
@@ -211,25 +211,25 @@
 								<VisualState x:Name="Normal" />
 								<VisualState x:Name="PointerOver">
 									<VisualState.Setters>
-										<Setter Target="StateLayer.Background" Value="{ThemeResource SearchAutoSuggestBoxStateLayerPointerOver}" />
+										<Setter Target="StateLayer.Background" Value="{ThemeResource ContainedSearchAutoSuggestBoxStateLayerPointerOver}" />
 									</VisualState.Setters>
 								</VisualState>
 								<VisualState x:Name="Pressed" />
 								<VisualState x:Name="Disabled">
 									<VisualState.Setters>
-										<Setter Target="BackgroundElement.Background" Value="{ThemeResource SearchAutoSuggestBoxBackgroundDisabled}" />
+										<Setter Target="BackgroundElement.Background" Value="{ThemeResource ContainedSearchAutoSuggestBoxBackgroundDisabled}" />
 										<!-- As in TextBox.xaml: the ContentElement ignores a translucent brush, so it fades by Opacity -->
-										<Setter Target="ContentElement.Foreground" Value="{ThemeResource SearchAutoSuggestBoxForegroundDisabled}" />
-										<Setter Target="ContentElement.Opacity" Value="{ThemeResource SearchAutoSuggestBoxForegroundOpacityDisabled}" />
-										<Setter Target="PlaceholderElement.Foreground" Value="{ThemeResource SearchAutoSuggestBoxPlaceholderForegroundDisabled}" />
-										<Setter Target="HeaderContentPresenter.Foreground" Value="{ThemeResource SearchAutoSuggestBoxHeaderForegroundDisabled}" />
+										<Setter Target="ContentElement.Foreground" Value="{ThemeResource ContainedSearchAutoSuggestBoxForegroundDisabled}" />
+										<Setter Target="ContentElement.Opacity" Value="{ThemeResource ContainedSearchAutoSuggestBoxForegroundOpacityDisabled}" />
+										<Setter Target="PlaceholderElement.Foreground" Value="{ThemeResource ContainedSearchAutoSuggestBoxPlaceholderForegroundDisabled}" />
+										<Setter Target="HeaderContentPresenter.Foreground" Value="{ThemeResource ContainedSearchAutoSuggestBoxHeaderForegroundDisabled}" />
 									</VisualState.Setters>
 								</VisualState>
 								<VisualState x:Name="Focused">
 									<VisualState.Setters>
-										<Setter Target="StateLayer.Background" Value="{ThemeResource SearchAutoSuggestBoxStateLayerFocused}" />
-										<Setter Target="BorderElement.BorderBrush" Value="{ThemeResource SearchAutoSuggestBoxBorderBrushFocused}" />
-										<Setter Target="HeaderContentPresenter.Foreground" Value="{ThemeResource SearchAutoSuggestBoxHeaderForegroundFocused}" />
+										<Setter Target="StateLayer.Background" Value="{ThemeResource ContainedSearchAutoSuggestBoxStateLayerFocused}" />
+										<Setter Target="BorderElement.BorderBrush" Value="{ThemeResource ContainedSearchAutoSuggestBoxBorderBrushFocused}" />
+										<Setter Target="HeaderContentPresenter.Foreground" Value="{ThemeResource ContainedSearchAutoSuggestBoxHeaderForegroundFocused}" />
 									</VisualState.Setters>
 								</VisualState>
 							</VisualStateGroup>
@@ -253,11 +253,11 @@
 						<ContentPresenter x:Name="HeaderContentPresenter"
 										  Content="{TemplateBinding Header}"
 										  ContentTemplate="{TemplateBinding HeaderTemplate}"
-										  Foreground="{ThemeResource SearchAutoSuggestBoxHeaderForeground}"
-										  FontFamily="{ThemeResource SearchAutoSuggestBoxHeaderFontFamily}"
-										  FontWeight="{ThemeResource SearchAutoSuggestBoxHeaderFontWeight}"
-										  FontSize="{ThemeResource SearchAutoSuggestBoxHeaderFontSize}"
-										  Margin="{ThemeResource SearchAutoSuggestBoxHeaderMargin}"
+										  Foreground="{ThemeResource ContainedSearchAutoSuggestBoxHeaderForeground}"
+										  FontFamily="{ThemeResource ContainedSearchAutoSuggestBoxHeaderFontFamily}"
+										  FontWeight="{ThemeResource ContainedSearchAutoSuggestBoxHeaderFontWeight}"
+										  FontSize="{ThemeResource ContainedSearchAutoSuggestBoxHeaderFontSize}"
+										  Margin="{ThemeResource ContainedSearchAutoSuggestBoxHeaderMargin}"
 										  TextWrapping="Wrap"
 										  Visibility="{Binding Header, RelativeSource={RelativeSource TemplatedParent}, Converter={StaticResource NullToCollapsedConverter}, FallbackValue=Collapsed, TargetNullValue=Collapsed}" />
 
@@ -281,7 +281,7 @@
 
 						<!-- The field keeps its own MinHeight: the header shares the TextBox's height -->
 						<Grid Grid.Row="1"
-							  MinHeight="{ThemeResource SearchAutoSuggestBoxMinHeight}"
+							  MinHeight="{ThemeResource ContainedSearchAutoSuggestBoxMinHeight}"
 							  Padding="{TemplateBinding Padding}">
 							<Grid.ColumnDefinitions>
 								<ColumnDefinition Width="Auto" />
@@ -336,7 +336,7 @@
 	<!--#endregion-->
 
 	<!--#region AutoSuggestBox styles-->
-	<Style x:Key="MaterialSearchAutoSuggestBoxStyle"
+	<Style x:Key="MaterialContainedSearchAutoSuggestBoxStyle"
 		   TargetType="AutoSuggestBox">
 		<Setter Property="VerticalAlignment" Value="Top" />
 		<Setter Property="VerticalContentAlignment" Value="Center" />
@@ -344,18 +344,18 @@
 		<Setter Property="IsTabStop" Value="False" />
 		<Setter Property="UseSystemFocusVisuals" Value="False" />
 		<Setter Property="ItemContainerStyle" Value="{StaticResource MaterialAutoSuggestBoxItemStyle}" />
-		<Setter Property="Foreground" Value="{ThemeResource SearchAutoSuggestBoxForeground}" />
-		<Setter Property="Background" Value="{ThemeResource SearchAutoSuggestBoxBackground}" />
-		<Setter Property="BorderBrush" Value="{ThemeResource SearchAutoSuggestBoxBorderBrush}" />
-		<Setter Property="BorderThickness" Value="{ThemeResource SearchAutoSuggestBoxBorderThickness}" />
-		<Setter Property="CornerRadius" Value="{ThemeResource SearchAutoSuggestBoxCornerRadius}" />
-		<Setter Property="Padding" Value="{ThemeResource SearchAutoSuggestBoxPadding}" />
-		<Setter Property="MinHeight" Value="{ThemeResource SearchAutoSuggestBoxMinHeight}" />
-		<Setter Property="FontFamily" Value="{ThemeResource SearchAutoSuggestBoxFontFamily}" />
-		<Setter Property="FontWeight" Value="{ThemeResource SearchAutoSuggestBoxFontWeight}" />
-		<Setter Property="FontSize" Value="{ThemeResource SearchAutoSuggestBoxFontSize}" />
-		<Setter Property="CharacterSpacing" Value="{ThemeResource SearchAutoSuggestBoxCharacterSpacing}" />
-		<Setter Property="TextBoxStyle" Value="{StaticResource MaterialSearchAutoSuggestBoxTextBoxStyle}" />
+		<Setter Property="Foreground" Value="{ThemeResource ContainedSearchAutoSuggestBoxForeground}" />
+		<Setter Property="Background" Value="{ThemeResource ContainedSearchAutoSuggestBoxBackground}" />
+		<Setter Property="BorderBrush" Value="{ThemeResource ContainedSearchAutoSuggestBoxBorderBrush}" />
+		<Setter Property="BorderThickness" Value="{ThemeResource ContainedSearchAutoSuggestBoxBorderThickness}" />
+		<Setter Property="CornerRadius" Value="{ThemeResource ContainedSearchAutoSuggestBoxCornerRadius}" />
+		<Setter Property="Padding" Value="{ThemeResource ContainedSearchAutoSuggestBoxPadding}" />
+		<Setter Property="MinHeight" Value="{ThemeResource ContainedSearchAutoSuggestBoxMinHeight}" />
+		<Setter Property="FontFamily" Value="{ThemeResource ContainedSearchAutoSuggestBoxFontFamily}" />
+		<Setter Property="FontWeight" Value="{ThemeResource ContainedSearchAutoSuggestBoxFontWeight}" />
+		<Setter Property="FontSize" Value="{ThemeResource ContainedSearchAutoSuggestBoxFontSize}" />
+		<Setter Property="CharacterSpacing" Value="{ThemeResource ContainedSearchAutoSuggestBoxCharacterSpacing}" />
+		<Setter Property="TextBoxStyle" Value="{StaticResource MaterialContainedSearchAutoSuggestBoxTextBoxStyle}" />
 		<Setter Property="Template">
 			<Setter.Value>
 				<ControlTemplate TargetType="AutoSuggestBox">
