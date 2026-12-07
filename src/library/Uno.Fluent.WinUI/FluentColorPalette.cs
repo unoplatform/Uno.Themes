@@ -29,33 +29,18 @@ internal static class FluentColorPalette
 	private static Neutrals? _neutrals;
 
 	/// <summary>
-	/// Populates the Light/Default branches of <paramref name="palette"/> from the platform accent, unless it
-	/// is still <paramref name="shades"/> (the accent the palette was last built from, updated on success). A
-	/// constructor override is a separate layer above it (see <c>BaseTheme</c>), so nothing of the
-	/// consumer's is written here.
+	/// Populates the Light/Default branches of <paramref name="palette"/> from the platform
+	/// <paramref name="accent"/>. A constructor override is a separate layer above it (see <c>BaseTheme</c>),
+	/// so nothing of the consumer's is written here.
 	/// </summary>
-	/// <returns><c>true</c> when the palette was (re)built; <c>false</c> when the accent is unchanged or the
-	/// platform accent or the neutrals are unavailable.</returns>
-	internal static bool TryPopulate(ResourceDictionary palette, ref FluentAccentPalette.AccentShades? shades)
+	/// <returns><c>true</c> when the palette was built; <c>false</c> when the neutrals are unavailable.</returns>
+	internal static bool TryPopulate(ResourceDictionary palette, FluentAccentPalette.PlatformAccent accent)
 	{
 		try
 		{
-			if (FluentAccentPalette.GetPlatformShades() is not { } accent)
-			{
-				FluentDiagnostics.LogWarning(
-					"FluentTheme could not resolve the Fluent accent; semantic colors keep the shared defaults. Ensure XamlControlsResources is merged before FluentTheme.");
-				return false;
-			}
-
-			if (accent == shades)
-			{
-				return false;
-			}
-
 			var neutrals = _neutrals ??= LoadNeutrals();
-			palette.ThemeDictionaries["Light"] = BuildBranch(isLight: true, accent, neutrals.Light);
-			palette.ThemeDictionaries["Default"] = BuildBranch(isLight: false, accent, neutrals.Dark);
-			shades = accent;
+			palette.ThemeDictionaries["Light"] = BuildBranch(isLight: true, accent.Light, neutrals.Light);
+			palette.ThemeDictionaries["Default"] = BuildBranch(isLight: false, accent.Dark, neutrals.Dark);
 			return true;
 		}
 		catch (Exception e)
