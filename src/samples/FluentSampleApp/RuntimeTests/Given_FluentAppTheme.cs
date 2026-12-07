@@ -71,12 +71,12 @@ public class Given_FluentAppTheme
 			var seeded = await ShowAccentButton();
 			var seededFill = await GetFill(seeded);
 			Assert.AreNotEqual(platformFill, seededFill, "the seed should recolor the accent button");
-			Assert.AreEqual(AppThemeAccentFill(root.ActualTheme), seededFill, "the accent button should use its branch's seeded fill");
+			Assert.AreEqual(AppThemeBrushColor(root.ActualTheme, "AccentFillColorDefaultBrush"), seededFill, "the accent button should use its branch's seeded fill");
 
 			root.RequestedTheme = other;
 			var seededOtherFill = await GetFill(seeded);
 			Assert.AreNotEqual(platformOtherFill, seededOtherFill, "after the flip the accent button must keep the seed, not the platform accent");
-			Assert.AreEqual(AppThemeAccentFill(other), seededOtherFill, "after the flip the accent button must use the other branch's seeded fill");
+			Assert.AreEqual(AppThemeBrushColor(other, "AccentFillColorDefaultBrush"), seededOtherFill, "after the flip the accent button must use the other branch's seeded fill");
 
 			root.RequestedTheme = requestedBefore;
 			Assert.AreEqual(seededFill, await GetFill(seeded), "flipping back should restore the seeded fill");
@@ -113,6 +113,7 @@ public class Given_FluentAppTheme
 		{
 			var button = await ShowAccentButton(appearance);
 			var platformFill = await GetFill(button);
+			var platformText = GetForeground(button);
 			try
 			{
 				switch (first)
@@ -121,16 +122,27 @@ public class Given_FluentAppTheme
 						SemanticThemeHelper.PrimarySeed = SeedRed;
 						break;
 					case FirstColor.OverrideDictionary:
-						theme.Colors = new ThemeColors { OverrideDictionary = new ResourceDictionary { ["PrimaryColor"] = Microsoft.UI.Colors.Green } };
+						theme.Colors = new ThemeColors
+						{
+							OverrideDictionary = new ResourceDictionary { ["PrimaryColor"] = Microsoft.UI.Colors.Green, ["OnPrimaryColor"] = Microsoft.UI.Colors.Yellow },
+						};
 						break;
 					case FirstColor.OverrideSource:
 						theme.Colors = new ThemeColors { OverrideSource = "ms-appx:///RuntimeTests/FluentColorOverride.xaml" };
 						break;
 				}
 
-				var themeFill = AppThemeAccentFill(appearance);
+				var themeFill = AppThemeBrushColor(appearance, "AccentFillColorDefaultBrush");
 				Assert.AreNotEqual(platformFill, themeFill, "sanity: the first color should replace the platform accent fill");
 				Assert.AreEqual(themeFill, await GetFill(button), "the accent button already on screen should follow the first color set on the app theme");
+				Assert.AreEqual(AppThemeBrushColor(appearance, "TextOnAccentFillColorPrimaryBrush"), GetForeground(button),
+					"its on-accent text should follow the first color too");
+
+				if (first == FirstColor.OverrideDictionary)
+				{
+					Assert.AreEqual(Microsoft.UI.Colors.Green, themeFill, "an overridden PrimaryColor is the fill, verbatim");
+					Assert.AreEqual(Microsoft.UI.Colors.Yellow, GetForeground(button), "an overridden OnPrimaryColor is the on-accent text");
+				}
 			}
 			finally
 			{
@@ -138,6 +150,7 @@ public class Given_FluentAppTheme
 			}
 
 			Assert.AreEqual(platformFill, await GetFill(button), "clearing the first color should restore the platform accent on the same button");
+			Assert.AreEqual(platformText, GetForeground(button), "and the platform on-accent text");
 		}
 		finally
 		{
@@ -300,15 +313,19 @@ public class Given_FluentAppTheme
 	}
 
 	/// <summary>
-	/// The app theme's own accent fill for <paramref name="theme"/>, from its Light or Default (dark) branch.
+	/// The color of the app theme's own <paramref name="key"/> brush for <paramref name="theme"/>, from its Light or
+	/// Default (dark) branch.
 	/// </summary>
-	private static Color AppThemeAccentFill(ElementTheme theme)
+	private static Color AppThemeBrushColor(ElementTheme theme, string key)
 	{
 		var branch = theme == ElementTheme.Light ? "Light" : "Default";
-		var brush = Assert.IsInstanceOfType<SolidColorBrush>(OwnResources.Find(SemanticThemeHelper.GetTheme(), "AccentFillColorDefaultBrush", branch),
-			$"the app theme should hold AccentFillColorDefaultBrush in its {branch} branch");
+		var brush = Assert.IsInstanceOfType<SolidColorBrush>(OwnResources.Find(SemanticThemeHelper.GetTheme(), key, branch),
+			$"the app theme should hold {key} in its {branch} branch");
 		return brush.Color;
 	}
+
+	private static Color GetForeground(Button button)
+		=> Assert.IsInstanceOfType<SolidColorBrush>(button.Foreground, "the accent button should have a solid foreground").Color;
 #endif
 
 	/// <summary>
