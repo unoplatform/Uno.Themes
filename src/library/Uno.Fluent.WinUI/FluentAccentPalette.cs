@@ -257,13 +257,13 @@ internal static class FluentAccentPalette
 	/// explicit consumer value always wins.
 	/// </summary>
 	/// <param name="platformAccent">
-	/// The platform accent (<see cref="GetPlatformAccent"/>), written when nothing drives the accent, under the
-	/// shades an override declares: built-in controls then hold the layer's own brushes from the start, so
-	/// they follow the first seed or override too. <c>null</c> when unavailable, leaving the platform's own
-	/// resources.
+	/// The platform accent (<see cref="GetPlatformAccent"/>), read and written only when nothing drives the
+	/// accent, under the shades an override declares: built-in controls then hold the layer's own brushes from
+	/// the start, so they follow the first seed or override too. <c>null</c> when unavailable, leaving the
+	/// platform's own resources.
 	/// </param>
 	/// <returns>Colors and <see cref="BrushSpec"/>s, by key.</returns>
-	internal static Dictionary<string, object> Build(bool isLight, IReadOnlyList<ColorLayer> layers, AccentShades? seedShades, PlatformAccent? platformAccent)
+	internal static Dictionary<string, object> Build(bool isLight, IReadOnlyList<ColorLayer> layers, AccentShades? seedShades, Lazy<PlatformAccent?> platformAccent)
 	{
 		// Read through the semantic resolver, for the requested appearance only: the platform defines the
 		// accent keys too. Resolved once per override: every key below is looked up in these snapshots.
@@ -318,7 +318,7 @@ internal static class FluentAccentPalette
 			var fill = basis is { } ? accent.Accent : isLight ? accent.Dark1 : accent.Light2;
 			WriteAccent(entries, accent, isLight, fill, primaryBrush?.Opacity ?? 1, PickOnAccentText(fill));
 		}
-		else if (platformAccent is { } platform)
+		else if (platformAccent.Value is { } platform)
 		{
 			// Shades an override declares customize the platform accent, as they would XamlControlsResources':
 			// the fills and accent text follow them.
@@ -342,16 +342,11 @@ internal static class FluentAccentPalette
 	}
 
 	/// <summary>
-	/// The platform's own accent resources of one appearance, to restore built-in controls when the
-	/// driver clears; <c>null</c> when the platform accent is unavailable.
+	/// The platform's own accent resources of one appearance, to restore built-in controls holding a
+	/// brush the layer no longer generates.
 	/// </summary>
-	internal static Dictionary<string, object>? BuildPlatform(bool isLight)
+	internal static Dictionary<string, object> BuildPlatform(PlatformAccent accent, bool isLight)
 	{
-		if (GetPlatformAccent() is not { } accent)
-		{
-			return null;
-		}
-
 		var entries = new Dictionary<string, object>(StringComparer.Ordinal);
 		WritePlatformAccent(entries, accent.For(isLight), isLight);
 		return entries;

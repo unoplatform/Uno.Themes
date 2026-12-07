@@ -1,5 +1,6 @@
 #nullable enable
 
+using System;
 using System.Collections.Generic;
 
 #if WinUI
@@ -37,16 +38,15 @@ internal sealed class FluentAccentLayer
 
 	/// <param name="isLight">The Light branch, else the Default (dark) branch.</param>
 	/// <param name="entries">The accent resources (<see cref="FluentAccentPalette.Build"/>).</param>
-	public void Update(bool isLight, Dictionary<string, object> entries)
+	/// <param name="platformAccent">The platform accent, shared with <see cref="FluentAccentPalette.Build"/> so a rebuild reads it once.</param>
+	public void Update(bool isLight, Dictionary<string, object> entries, Lazy<FluentAccentPalette.PlatformAccent?> platformAccent)
 	{
 		var branch = (ResourceDictionary)Resources.ThemeDictionaries[isLight ? "Light" : "Default"];
 		var brushes = isLight ? _lightBrushes : _darkBrushes;
 
-		// Brushes no longer generated (a key an override now declares, or the platform accent became
-		// unavailable) return to the platform value for the controls still holding them.
-		// The platform values are read at most once, even when that read fails (null).
+		// Brushes no longer generated (a key an override now declares) return to the platform value for the
+		// controls still holding them. When the platform accent is unavailable, they keep their last value.
 		Dictionary<string, object>? platform = null;
-		var platformRead = false;
 		foreach (var pair in brushes)
 		{
 			if (entries.ContainsKey(pair.Key))
@@ -54,10 +54,9 @@ internal sealed class FluentAccentLayer
 				continue;
 			}
 
-			if (!platformRead)
+			if (platformAccent.Value is { } accent)
 			{
-				platform = FluentAccentPalette.BuildPlatform(isLight);
-				platformRead = true;
+				platform ??= FluentAccentPalette.BuildPlatform(accent, isLight);
 			}
 
 			if (platform?.TryGetValue(pair.Key, out var value) == true && value is FluentAccentPalette.BrushSpec spec)
