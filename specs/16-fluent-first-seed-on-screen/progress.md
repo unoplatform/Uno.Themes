@@ -31,7 +31,8 @@ instances. Once a layer brush is held, later changes reach it in place, which is
 - [x] `Build` takes the platform shades and, when nothing drives the accent, writes the platform accent
       (`WritePlatformAccent`, the structure `BuildPlatform` already restored to on clear). The layer's
       branches are never empty, so controls hold its brushes from the start and follow the first color in
-      place. `FluentTheme` reads the platform shades once per rebuild, only when there is no seed.
+      place. `FluentTheme` reads the platform accent at most once per rebuild, only when the layer needs it
+      (nothing drives the accent, or a brush an override took over goes back to the platform value).
       Rebuilds only: a Light/Dark switch does not run this path.
 - [x] The written values match XCR on Uno: fills / accent text per the S4 closure table
       (`specs/05-fluent-theme/spike-results.md`), the legacy `SystemControl*Accent*` brushes are
@@ -80,7 +81,11 @@ that customization.
 Results, Release net10.0-desktop, Windows, filter `Given_`: Fluent 263 passed, Light and Dark (257 + the 6 new rows).
 Simple not rerun: it does not reference `Uno.Fluent.WinUI`, and `Uno.Themes` did not change.
 
+Also from the review (2026-12-07): `Build` and `FluentAccentLayer.Update` share one lazy platform-accent read per
+rebuild (it was read for every unseeded rebuild and again per branch for restores); `lightweight-styling.md` says
+where an app-scope override of the shared accent resources wins; spec 15 records that a nested unconfigured theme now
+gives its subtree the platform accent. Fluent 263 passed, Light and Dark.
+
 Still open from the review (tracked outside the repo): the platform accent is now a snapshot refreshed on
 system accent changes (an OS accent change on an unconfigured app is untested until the Uno SDK bump with
-`FeatureConfiguration.AccentColor`), the UISettings fallback when XamlControlsResources is unreachable, and the
-repeated platform reads in `FluentAccentLayer.Update`.
+`FeatureConfiguration.AccentColor`), and the UISettings fallback when XamlControlsResources is unreachable.
