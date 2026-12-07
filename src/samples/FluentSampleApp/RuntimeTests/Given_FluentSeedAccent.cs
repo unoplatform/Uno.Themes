@@ -850,6 +850,40 @@ public class Given_FluentSeedAccent
 		Assert.AreNotEqual(OverrideGreen, GetPrimaryBrushColor(theme, "Default"), "nor PrimaryBrush in Dark");
 	}
 
+#if HAS_UNO // On WinUI the shades are framework resources: XamlControlsResources does not hold them.
+	[TestMethod]
+	[RunsOnUIThread]
+	public void When_XamlControlsResourcesIsNotMergedInTheApp_TheLayerKeepsTheFrameworkAccent()
+	{
+		// A theme whose XamlControlsResources sits next to it in a page, not in the application resources: the
+		// layer's copy shadows that XamlControlsResources, so it must hold the accent the controls resolved there.
+		var appDictionaries = Application.Current.Resources.MergedDictionaries;
+		var appXcr = appDictionaries.OfType<XamlControlsResources>().Single();
+		var index = appDictionaries.IndexOf(appXcr);
+		FluentTheme theme;
+		appDictionaries.RemoveAt(index);
+		try
+		{
+			theme = new FluentTheme();
+		}
+		finally
+		{
+			appDictionaries.Insert(index, appXcr);
+		}
+
+		var scopedXcr = new XamlControlsResources();
+		var expected = Assert.IsInstanceOfType<Color>(scopedXcr["SystemAccentColor"], "sanity: XamlControlsResources holds the accent on Uno");
+		foreach (var branch in new[] { "Light", "Default" })
+		{
+			Assert.AreEqual(expected, GetBranchColor(theme, branch, "SystemAccentColor"),
+				$"[{branch}] the layer should keep the accent XamlControlsResources gives the controls");
+			var legacy = Assert.IsInstanceOfType<SolidColorBrush>(OwnResources.Find(theme, "SystemControlHighlightAccentBrush", branch),
+				$"[{branch}] the layer should hold the legacy accent brushes");
+			Assert.AreEqual(expected, legacy.Color, $"[{branch}] the legacy accent brushes follow the same accent");
+		}
+	}
+#endif
+
 	[TestMethod]
 	[RunsOnUIThread]
 	public void When_PrimaryDeclaredFlatAndPerTheme_TheFlatValueDrivesTheAccent()

@@ -134,7 +134,9 @@ internal static class FluentAccentPalette
 
 	/// <summary>
 	/// The platform accent, read where FluentTheme's own resources cannot shadow it: the app's
-	/// <c>XamlControlsResources</c>, else <see cref="UISettings"/> (the source of the system accent on WinUI,
+	/// <c>XamlControlsResources</c>, else the framework's shades (Uno's system resources, which the controls
+	/// resolve when no <c>XamlControlsResources</c> is in scope; their base accent differs from
+	/// <see cref="UISettings"/>'), else <see cref="UISettings"/> (the source of the system accent on WinUI,
 	/// where the shades are framework resources); then the shades the application resources redefine, the
 	/// standard WinUI accent customization, resolved per appearance as the built-in controls resolve them
 	/// (see <see cref="ApplyShades"/>). <c>null</c> when unavailable.
@@ -143,7 +145,7 @@ internal static class FluentAccentPalette
 	{
 		var light = new Color[ShadeKeys.Length];
 		var appResources = Application.Current?.Resources;
-		if (!(FindXamlControlsResources(appResources) is { } xcr && TryReadShades(xcr, light)) && !TryReadSystemShades(light))
+		if (!(FindXamlControlsResources(appResources) is { } xcr && TryReadShades(xcr, light)) && !TryReadFrameworkShades(light) && !TryReadSystemShades(light))
 		{
 			return null;
 		}
@@ -158,6 +160,14 @@ internal static class FluentAccentPalette
 
 	private static AccentShades ToShades(Color[] colors)
 		=> new(colors[0], colors[1], colors[2], colors[3], colors[4], colors[5], colors[6]);
+
+	// An empty dictionary resolves only the framework's own resources: the app's cannot shadow them.
+	private static bool TryReadFrameworkShades(Color[] colors)
+#if HAS_UNO
+		=> TryReadShades(new ResourceDictionary(), colors);
+#else
+		=> false;
+#endif
 
 	private static bool TryReadSystemShades(Color[] colors)
 	{
