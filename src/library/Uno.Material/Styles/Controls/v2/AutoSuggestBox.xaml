@@ -1,0 +1,342 @@
+﻿<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+					xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+	<!--
+		Material AutoSuggestBox style: MaterialSearchAutoSuggestBoxStyle, the M3 Search bar (pill on
+		SurfaceVariant, leading query icon, no stroke).
+		
+		The outer style sets the colors, fonts, padding, height and corner radius through setters fed by its
+		lightweight resources (SemanticStyles.xaml); the outer template hands them to the inner TextBox, whose
+		style draws the field and its states.
+	-->
+
+	<!--#region Buttons-->
+	<Style x:Key="MaterialAutoSuggestBoxQueryButtonStyle"
+		   TargetType="Button">
+		<Setter Property="Foreground" Value="{ThemeResource AutoSuggestBoxQueryIconForeground}" />
+		<Setter Property="Background" Value="Transparent" />
+		<Setter Property="Width" Value="{ThemeResource AutoSuggestBoxQueryButtonSize}" />
+		<Setter Property="Height" Value="{ThemeResource AutoSuggestBoxQueryButtonSize}" />
+		<Setter Property="FontSize" Value="{ThemeResource AutoSuggestBoxQueryIconFontSize}" />
+		<Setter Property="Padding" Value="0" />
+		<Setter Property="IsTabStop" Value="False" />
+		<Setter Property="Template">
+			<Setter.Value>
+				<ControlTemplate TargetType="Button">
+					<Grid x:Name="RootGrid"
+						  Background="Transparent">
+						<VisualStateManager.VisualStateGroups>
+							<VisualStateGroup x:Name="CommonStates">
+								<VisualState x:Name="Normal" />
+								<VisualState x:Name="PointerOver">
+									<VisualState.Setters>
+										<Setter Target="StateLayer.Background" Value="{ThemeResource AutoSuggestBoxQueryIconBackgroundPointerOver}" />
+										<Setter Target="ContentPresenter.Foreground" Value="{ThemeResource AutoSuggestBoxQueryIconForegroundPointerOver}" />
+									</VisualState.Setters>
+								</VisualState>
+								<VisualState x:Name="Pressed">
+									<VisualState.Setters>
+										<Setter Target="StateLayer.Background" Value="{ThemeResource AutoSuggestBoxQueryIconBackgroundPressed}" />
+										<Setter Target="ContentPresenter.Foreground" Value="{ThemeResource AutoSuggestBoxQueryIconForegroundPressed}" />
+									</VisualState.Setters>
+								</VisualState>
+								<VisualState x:Name="Disabled">
+									<VisualState.Setters>
+										<Setter Target="ContentPresenter.Foreground" Value="{ThemeResource AutoSuggestBoxQueryIconForegroundDisabled}" />
+									</VisualState.Setters>
+								</VisualState>
+							</VisualStateGroup>
+						</VisualStateManager.VisualStateGroups>
+
+						<Border x:Name="StateLayer"
+								Background="{TemplateBinding Background}"
+								CornerRadius="20" />
+
+						<ContentPresenter x:Name="ContentPresenter"
+										  Content="{TemplateBinding Content}"
+										  ContentTemplate="{TemplateBinding ContentTemplate}"
+										  Foreground="{TemplateBinding Foreground}"
+										  FontSize="{TemplateBinding FontSize}"
+										  Padding="{TemplateBinding Padding}"
+										  HorizontalAlignment="Center"
+										  VerticalAlignment="Center"
+										  AutomationProperties.AccessibilityView="Raw" />
+					</Grid>
+				</ControlTemplate>
+			</Setter.Value>
+		</Setter>
+	</Style>
+
+	<Style x:Key="MaterialAutoSuggestBoxDeleteButtonStyle"
+		   TargetType="Button">
+		<Setter Property="Foreground" Value="{ThemeResource TextBoxDeleteButtonForeground}" />
+		<Setter Property="Width" Value="{ThemeResource AutoSuggestBoxQueryButtonSize}" />
+		<Setter Property="IsTabStop" Value="False" />
+		<Setter Property="Template">
+			<Setter.Value>
+				<ControlTemplate TargetType="Button">
+					<Grid Background="Transparent">
+						<VisualStateManager.VisualStateGroups>
+							<VisualStateGroup x:Name="CommonStates">
+								<VisualState x:Name="Normal" />
+								<VisualState x:Name="PointerOver">
+									<VisualState.Setters>
+										<Setter Target="GlyphElement.Fill" Value="{ThemeResource TextBoxDeleteButtonForegroundPointerOver}" />
+									</VisualState.Setters>
+								</VisualState>
+								<VisualState x:Name="Pressed">
+									<VisualState.Setters>
+										<Setter Target="GlyphElement.Fill" Value="{ThemeResource TextBoxDeleteButtonForegroundPressed}" />
+									</VisualState.Setters>
+								</VisualState>
+								<VisualState x:Name="Disabled">
+									<VisualState.Setters>
+										<Setter Target="GlyphElement.Fill" Value="{ThemeResource TextBoxDeleteButtonForegroundDisabled}" />
+									</VisualState.Setters>
+								</VisualState>
+							</VisualStateGroup>
+						</VisualStateManager.VisualStateGroups>
+
+						<Path x:Name="GlyphElement"
+							  Data="{ThemeResource TextBoxClearGlyphData}"
+							  Fill="{TemplateBinding Foreground}"
+							  VerticalAlignment="Center"
+							  HorizontalAlignment="Center"
+							  Stretch="Uniform"
+							  Width="{ThemeResource TextBoxClearGlyphWidth}"
+							  Height="{ThemeResource TextBoxClearGlyphHeight}"
+							  AutomationProperties.AccessibilityView="Raw" />
+					</Grid>
+				</ControlTemplate>
+			</Setter.Value>
+		</Setter>
+	</Style>
+	<!--#endregion-->
+
+	<!--#region Inner TextBox styles-->
+	<!-- Search: header above, pill field, leading query icon, trailing clear button -->
+	<Style x:Key="MaterialSearchAutoSuggestBoxTextBoxStyle"
+		   TargetType="TextBox">
+		<Setter Property="MinWidth" Value="0" />
+		<Setter Property="PlaceholderForeground" Value="{ThemeResource SearchAutoSuggestBoxPlaceholderForeground}" />
+		<Setter Property="ScrollViewer.HorizontalScrollMode" Value="Auto" />
+		<Setter Property="ScrollViewer.VerticalScrollMode" Value="Auto" />
+		<Setter Property="ScrollViewer.HorizontalScrollBarVisibility" Value="Hidden" />
+		<Setter Property="ScrollViewer.VerticalScrollBarVisibility" Value="Hidden" />
+		<Setter Property="Template">
+			<Setter.Value>
+				<ControlTemplate TargetType="TextBox">
+					<Grid>
+						<VisualStateManager.VisualStateGroups>
+							<VisualStateGroup x:Name="CommonStates">
+								<VisualState x:Name="Normal" />
+								<VisualState x:Name="PointerOver">
+									<VisualState.Setters>
+										<Setter Target="StateLayer.Background" Value="{ThemeResource SearchAutoSuggestBoxStateLayerPointerOver}" />
+									</VisualState.Setters>
+								</VisualState>
+								<VisualState x:Name="Pressed" />
+								<VisualState x:Name="Disabled">
+									<VisualState.Setters>
+										<Setter Target="BackgroundElement.Background" Value="{ThemeResource SearchAutoSuggestBoxBackgroundDisabled}" />
+										<!-- As in TextBox.xaml: the ContentElement ignores a translucent brush, so it fades by Opacity -->
+										<Setter Target="ContentElement.Foreground" Value="{ThemeResource SearchAutoSuggestBoxForegroundDisabled}" />
+										<Setter Target="ContentElement.Opacity" Value="{ThemeResource SearchAutoSuggestBoxForegroundOpacityDisabled}" />
+										<Setter Target="PlaceholderElement.Foreground" Value="{ThemeResource SearchAutoSuggestBoxPlaceholderForegroundDisabled}" />
+										<Setter Target="HeaderContentPresenter.Foreground" Value="{ThemeResource SearchAutoSuggestBoxHeaderForegroundDisabled}" />
+									</VisualState.Setters>
+								</VisualState>
+								<VisualState x:Name="Focused">
+									<VisualState.Setters>
+										<Setter Target="StateLayer.Background" Value="{ThemeResource SearchAutoSuggestBoxStateLayerFocused}" />
+										<Setter Target="BorderElement.BorderBrush" Value="{ThemeResource SearchAutoSuggestBoxBorderBrushFocused}" />
+										<Setter Target="HeaderContentPresenter.Foreground" Value="{ThemeResource SearchAutoSuggestBoxHeaderForegroundFocused}" />
+									</VisualState.Setters>
+								</VisualState>
+							</VisualStateGroup>
+
+							<VisualStateGroup x:Name="ButtonStates">
+								<VisualState x:Name="ButtonVisible">
+									<VisualState.Setters>
+										<Setter Target="DeleteButton.Visibility" Value="Visible" />
+									</VisualState.Setters>
+								</VisualState>
+								<VisualState x:Name="ButtonCollapsed" />
+							</VisualStateGroup>
+						</VisualStateManager.VisualStateGroups>
+
+						<Grid.RowDefinitions>
+							<RowDefinition Height="Auto" />
+							<RowDefinition Height="*" />
+						</Grid.RowDefinitions>
+
+						<!-- Named HeaderContentPresenter: Uno's AutoSuggestBox reads its height to place the popup -->
+						<ContentPresenter x:Name="HeaderContentPresenter"
+										  Content="{TemplateBinding Header}"
+										  ContentTemplate="{TemplateBinding HeaderTemplate}"
+										  Foreground="{ThemeResource SearchAutoSuggestBoxHeaderForeground}"
+										  FontFamily="{ThemeResource SearchAutoSuggestBoxHeaderFontFamily}"
+										  FontWeight="{ThemeResource SearchAutoSuggestBoxHeaderFontWeight}"
+										  FontSize="{ThemeResource SearchAutoSuggestBoxHeaderFontSize}"
+										  Margin="{ThemeResource SearchAutoSuggestBoxHeaderMargin}"
+										  TextWrapping="Wrap"
+										  Visibility="{Binding Header, RelativeSource={RelativeSource TemplatedParent}, Converter={StaticResource NullToCollapsedConverter}, FallbackValue=Collapsed, TargetNullValue=Collapsed}" />
+
+						<Border x:Name="BackgroundElement"
+								Grid.Row="1"
+								Background="{TemplateBinding Background}"
+								CornerRadius="{TemplateBinding CornerRadius}" />
+
+						<Border x:Name="StateLayer"
+								Grid.Row="1"
+								Background="Transparent"
+								CornerRadius="{TemplateBinding CornerRadius}"
+								IsHitTestVisible="False" />
+
+						<Border x:Name="BorderElement"
+								Grid.Row="1"
+								BorderBrush="{TemplateBinding BorderBrush}"
+								BorderThickness="{TemplateBinding BorderThickness}"
+								CornerRadius="{TemplateBinding CornerRadius}"
+								IsHitTestVisible="False" />
+
+						<!-- The field keeps its own MinHeight: the header shares the TextBox's height -->
+						<Grid Grid.Row="1"
+							  MinHeight="{ThemeResource SearchAutoSuggestBoxMinHeight}"
+							  Padding="{TemplateBinding Padding}">
+							<Grid.ColumnDefinitions>
+								<ColumnDefinition Width="Auto" />
+								<ColumnDefinition Width="*" />
+								<ColumnDefinition Width="Auto" />
+							</Grid.ColumnDefinitions>
+
+							<!-- Leading icon: AutoSuggestBox fills it with QueryIcon, and collapses it without one -->
+							<Button x:Name="QueryButton"
+									Style="{StaticResource MaterialAutoSuggestBoxQueryButtonStyle}"
+									VerticalAlignment="Center"
+									AutomationProperties.AccessibilityView="Raw" />
+
+							<Grid Grid.Column="1"
+								  Margin="12,0,0,0">
+								<ScrollViewer x:Name="ContentElement"
+											  HorizontalScrollMode="{TemplateBinding ScrollViewer.HorizontalScrollMode}"
+											  HorizontalScrollBarVisibility="{TemplateBinding ScrollViewer.HorizontalScrollBarVisibility}"
+											  VerticalScrollMode="{TemplateBinding ScrollViewer.VerticalScrollMode}"
+											  VerticalScrollBarVisibility="{TemplateBinding ScrollViewer.VerticalScrollBarVisibility}"
+											  IsHorizontalRailEnabled="{TemplateBinding ScrollViewer.IsHorizontalRailEnabled}"
+											  IsVerticalRailEnabled="{TemplateBinding ScrollViewer.IsVerticalRailEnabled}"
+											  IsDeferredScrollingEnabled="{TemplateBinding ScrollViewer.IsDeferredScrollingEnabled}"
+											  VerticalAlignment="Center"
+											  IsTabStop="False"
+											  ZoomMode="Disabled"
+											  AutomationProperties.AccessibilityView="Raw" />
+
+								<TextBlock x:Name="PlaceholderElement"
+										   Text="{Binding PlaceholderText, RelativeSource={RelativeSource TemplatedParent}}"
+										   Foreground="{Binding PlaceholderForeground, RelativeSource={RelativeSource TemplatedParent}}"
+										   TextAlignment="{TemplateBinding TextAlignment}"
+										   HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+										   VerticalAlignment="Center"
+										   TextTrimming="CharacterEllipsis"
+										   IsHitTestVisible="False"
+										   Visibility="{Binding Text, Converter={StaticResource EmptyToVisibleConverter}, RelativeSource={RelativeSource TemplatedParent}}" />
+							</Grid>
+
+							<Button x:Name="DeleteButton"
+									Grid.Column="2"
+									Style="{StaticResource MaterialAutoSuggestBoxDeleteButtonStyle}"
+									VerticalAlignment="Stretch"
+									Visibility="Collapsed"
+									AutomationProperties.AccessibilityView="Raw" />
+						</Grid>
+					</Grid>
+				</ControlTemplate>
+			</Setter.Value>
+		</Setter>
+	</Style>
+	<!--#endregion-->
+
+	<!--#region AutoSuggestBox styles-->
+	<Style x:Key="MaterialSearchAutoSuggestBoxStyle"
+		   TargetType="AutoSuggestBox">
+		<Setter Property="VerticalAlignment" Value="Top" />
+		<Setter Property="VerticalContentAlignment" Value="Center" />
+		<Setter Property="HorizontalContentAlignment" Value="Left" />
+		<Setter Property="IsTabStop" Value="False" />
+		<Setter Property="UseSystemFocusVisuals" Value="False" />
+		<Setter Property="Foreground" Value="{ThemeResource SearchAutoSuggestBoxForeground}" />
+		<Setter Property="Background" Value="{ThemeResource SearchAutoSuggestBoxBackground}" />
+		<Setter Property="BorderBrush" Value="{ThemeResource SearchAutoSuggestBoxBorderBrush}" />
+		<Setter Property="BorderThickness" Value="{ThemeResource SearchAutoSuggestBoxBorderThickness}" />
+		<Setter Property="CornerRadius" Value="{ThemeResource SearchAutoSuggestBoxCornerRadius}" />
+		<Setter Property="Padding" Value="{ThemeResource SearchAutoSuggestBoxPadding}" />
+		<Setter Property="MinHeight" Value="{ThemeResource SearchAutoSuggestBoxMinHeight}" />
+		<Setter Property="FontFamily" Value="{ThemeResource SearchAutoSuggestBoxFontFamily}" />
+		<Setter Property="FontWeight" Value="{ThemeResource SearchAutoSuggestBoxFontWeight}" />
+		<Setter Property="FontSize" Value="{ThemeResource SearchAutoSuggestBoxFontSize}" />
+		<Setter Property="CharacterSpacing" Value="{ThemeResource SearchAutoSuggestBoxCharacterSpacing}" />
+		<Setter Property="TextBoxStyle" Value="{StaticResource MaterialSearchAutoSuggestBoxTextBoxStyle}" />
+		<Setter Property="Template">
+			<Setter.Value>
+				<ControlTemplate TargetType="AutoSuggestBox">
+					<Grid x:Name="LayoutRoot">
+						<VisualStateManager.VisualStateGroups>
+							<VisualStateGroup x:Name="Orientation">
+								<VisualState x:Name="Landscape" />
+								<VisualState x:Name="Portrait" />
+							</VisualStateGroup>
+						</VisualStateManager.VisualStateGroups>
+
+						<TextBox x:Name="TextBox"
+								 Style="{TemplateBinding TextBoxStyle}"
+								 PlaceholderText="{TemplateBinding PlaceholderText}"
+								 Header="{TemplateBinding Header}"
+								 Description="{TemplateBinding Description}"
+								 Foreground="{TemplateBinding Foreground}"
+								 Background="{TemplateBinding Background}"
+								 BorderBrush="{TemplateBinding BorderBrush}"
+								 BorderThickness="{TemplateBinding BorderThickness}"
+								 CornerRadius="{TemplateBinding CornerRadius}"
+								 Padding="{TemplateBinding Padding}"
+								 MinHeight="{TemplateBinding MinHeight}"
+								 FontFamily="{TemplateBinding FontFamily}"
+								 FontWeight="{TemplateBinding FontWeight}"
+								 FontSize="{TemplateBinding FontSize}"
+								 FontStretch="{TemplateBinding FontStretch}"
+								 CharacterSpacing="{TemplateBinding CharacterSpacing}"
+								 VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}"
+								 HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}"
+								 ScrollViewer.BringIntoViewOnFocusChange="False"
+								 Canvas.ZIndex="0"
+								 Margin="0"
+								 DesiredCandidateWindowAlignment="BottomEdge"
+								 UseSystemFocusVisuals="{TemplateBinding UseSystemFocusVisuals}" />
+
+						<Popup x:Name="SuggestionsPopup"
+							   ShouldConstrainToRootBounds="False">
+							<Border x:Name="SuggestionsContainer"
+									Margin="{ThemeResource AutoSuggestBoxPopupMargin}"
+									Padding="{ThemeResource AutoSuggestBoxPopupPadding}"
+									Background="{ThemeResource AutoSuggestBoxPopupBackground}"
+									BorderBrush="{ThemeResource AutoSuggestBoxPopupBorderBrush}"
+									BorderThickness="{ThemeResource AutoSuggestBoxPopupBorderThickness}"
+									CornerRadius="{ThemeResource AutoSuggestBoxPopupCornerRadius}">
+								<ListView x:Name="SuggestionsList"
+										  DisplayMemberPath="{TemplateBinding DisplayMemberPath}"
+										  IsItemClickEnabled="True"
+										  ItemTemplate="{TemplateBinding ItemTemplate}"
+										  ItemTemplateSelector="{TemplateBinding ItemTemplateSelector}"
+										  ItemContainerStyle="{TemplateBinding ItemContainerStyle}"
+										  MaxHeight="{ThemeResource AutoSuggestListMaxHeight}">
+									<ListView.ItemContainerTransitions />
+								</ListView>
+							</Border>
+						</Popup>
+					</Grid>
+				</ControlTemplate>
+			</Setter.Value>
+		</Setter>
+	</Style>
+	<!--#endregion-->
+
+</ResourceDictionary>
