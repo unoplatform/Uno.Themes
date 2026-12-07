@@ -131,7 +131,8 @@
 			<!-- Suggestions popup: elevation level 2, M3 docked contained results shape (corner medium, 12), rows edge to edge -->
 			<StaticResource x:Key="AutoSuggestBoxPopupCornerRadius" ResourceKey="Radius300CornerRadius" />
 			<Thickness x:Key="AutoSuggestBoxPopupPadding">0</Thickness>
-			<Thickness x:Key="AutoSuggestBoxPopupMargin">0,4,0,0</Thickness>
+			<!-- M3 docked contained search: 2 between the bar and the results -->
+			<Thickness x:Key="AutoSuggestBoxPopupMargin">0,2,0,0</Thickness>
 			<x:Double x:Key="AutoSuggestBoxPopupElevation">3</x:Double>
 			<StaticResource x:Key="AutoSuggestBoxItemForeground" ResourceKey="OnSurfaceBrush" />
 			<StaticResource x:Key="AutoSuggestBoxItemForegroundDisabled" ResourceKey="OnSurfaceLowBrush" />
@@ -170,7 +171,8 @@
 			<StaticResource x:Key="ContainedSearchAutoSuggestBoxCharacterSpacing" ResourceKey="BodyLargeCharacterSpacing" />
 			<!-- Pill: half of ContainedSearchAutoSuggestBoxMinHeight (RadiusFull draws an ellipse, see doc/design-tokens.md); override both together -->
 			<CornerRadius x:Key="ContainedSearchAutoSuggestBoxCornerRadius">28</CornerRadius>
-			<Thickness x:Key="ContainedSearchAutoSuggestBoxPadding">4,0,8,0</Thickness>
+			<!-- M3: 4 outside the 48 icon tap targets, so 8 outside the 40 icon buttons -->
+			<Thickness x:Key="ContainedSearchAutoSuggestBoxPadding">8,0,8,0</Thickness>
 			<x:Double x:Key="ContainedSearchAutoSuggestBoxMinHeight">56</x:Double>
 
 			<!-- Button.xaml lightweight resources -->
@@ -1235,7 +1237,8 @@
 			<!-- Suggestions popup: elevation level 2, M3 docked contained results shape (corner medium, 12), rows edge to edge -->
 			<StaticResource x:Key="AutoSuggestBoxPopupCornerRadius" ResourceKey="Radius300CornerRadius" />
 			<Thickness x:Key="AutoSuggestBoxPopupPadding">0</Thickness>
-			<Thickness x:Key="AutoSuggestBoxPopupMargin">0,4,0,0</Thickness>
+			<!-- M3 docked contained search: 2 between the bar and the results -->
+			<Thickness x:Key="AutoSuggestBoxPopupMargin">0,2,0,0</Thickness>
 			<x:Double x:Key="AutoSuggestBoxPopupElevation">3</x:Double>
 			<StaticResource x:Key="AutoSuggestBoxItemForeground" ResourceKey="OnSurfaceBrush" />
 			<StaticResource x:Key="AutoSuggestBoxItemForegroundDisabled" ResourceKey="OnSurfaceLowBrush" />
@@ -1274,7 +1277,8 @@
 			<StaticResource x:Key="ContainedSearchAutoSuggestBoxCharacterSpacing" ResourceKey="BodyLargeCharacterSpacing" />
 			<!-- Pill: half of ContainedSearchAutoSuggestBoxMinHeight (RadiusFull draws an ellipse, see doc/design-tokens.md); override both together -->
 			<CornerRadius x:Key="ContainedSearchAutoSuggestBoxCornerRadius">28</CornerRadius>
-			<Thickness x:Key="ContainedSearchAutoSuggestBoxPadding">4,0,8,0</Thickness>
+			<!-- M3: 4 outside the 48 icon tap targets, so 8 outside the 40 icon buttons -->
+			<Thickness x:Key="ContainedSearchAutoSuggestBoxPadding">8,0,8,0</Thickness>
 			<x:Double x:Key="ContainedSearchAutoSuggestBoxMinHeight">56</x:Double>
 
 			<!-- Button.xaml lightweight resources -->
