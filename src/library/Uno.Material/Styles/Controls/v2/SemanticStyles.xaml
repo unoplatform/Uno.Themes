@@ -122,11 +122,25 @@
 			<!-- The query button state layer is a circle of this size (CornerRadius 20 in AutoSuggestBox.xaml) -->
 			<x:Double x:Key="AutoSuggestBoxQueryButtonSize">40</x:Double>
 			<StaticResource x:Key="AutoSuggestBoxPopupBackground" ResourceKey="SurfaceBrush" />
-			<StaticResource x:Key="AutoSuggestBoxPopupBorderBrush" ResourceKey="OutlineVariantBrush" />
-			<Thickness x:Key="AutoSuggestBoxPopupBorderThickness">1</Thickness>
-			<StaticResource x:Key="AutoSuggestBoxPopupCornerRadius" ResourceKey="Radius100CornerRadius" />
-			<StaticResource x:Key="AutoSuggestBoxPopupPadding" ResourceKey="Space050Thickness" />
-			<StaticResource x:Key="AutoSuggestBoxPopupMargin" ResourceKey="Space050Thickness" />
+			<StaticResource x:Key="AutoSuggestBoxPopupBorderBrush" ResourceKey="SystemControlTransparentBrush" />
+			<Thickness x:Key="AutoSuggestBoxPopupBorderThickness">0</Thickness>
+			<!-- Suggestions popup: elevation level 2, M3 docked contained results shape (corner medium, 12), rows edge to edge -->
+			<StaticResource x:Key="AutoSuggestBoxPopupCornerRadius" ResourceKey="Radius300CornerRadius" />
+			<Thickness x:Key="AutoSuggestBoxPopupPadding">0</Thickness>
+			<Thickness x:Key="AutoSuggestBoxPopupMargin">0,4,0,0</Thickness>
+			<x:Double x:Key="AutoSuggestBoxPopupElevation">3</x:Double>
+			<StaticResource x:Key="AutoSuggestBoxItemForeground" ResourceKey="OnSurfaceBrush" />
+			<StaticResource x:Key="AutoSuggestBoxItemForegroundDisabled" ResourceKey="OnSurfaceLowBrush" />
+			<StaticResource x:Key="AutoSuggestBoxItemBackground" ResourceKey="SystemControlTransparentBrush" />
+			<StaticResource x:Key="AutoSuggestBoxItemBackgroundPointerOver" ResourceKey="OnSurfaceHoverBrush" />
+			<StaticResource x:Key="AutoSuggestBoxItemBackgroundPressed" ResourceKey="OnSurfacePressedBrush" />
+			<StaticResource x:Key="AutoSuggestBoxItemBackgroundSelected" ResourceKey="OnSurfaceFocusedBrush" />
+			<StaticResource x:Key="AutoSuggestBoxItemFontFamily" ResourceKey="BodyLargeFontFamily" />
+			<StaticResource x:Key="AutoSuggestBoxItemFontWeight" ResourceKey="BodyLargeFontWeight" />
+			<StaticResource x:Key="AutoSuggestBoxItemFontSize" ResourceKey="BodyLargeFontSize" />
+			<StaticResource x:Key="AutoSuggestBoxItemCharacterSpacing" ResourceKey="BodyLargeCharacterSpacing" />
+			<Thickness x:Key="AutoSuggestBoxItemPadding">12,0</Thickness>
+			<x:Double x:Key="AutoSuggestBoxItemMinHeight">48</x:Double>
 			<StaticResource x:Key="SearchAutoSuggestBoxForeground" ResourceKey="OnSurfaceBrush" />
 			<StaticResource x:Key="SearchAutoSuggestBoxForegroundDisabled" ResourceKey="OnSurfaceBrush" />
 			<StaticResource x:Key="SearchAutoSuggestBoxForegroundOpacityDisabled" ResourceKey="LowOpacity" />
@@ -1212,11 +1226,25 @@
 			<!-- The query button state layer is a circle of this size (CornerRadius 20 in AutoSuggestBox.xaml) -->
 			<x:Double x:Key="AutoSuggestBoxQueryButtonSize">40</x:Double>
 			<StaticResource x:Key="AutoSuggestBoxPopupBackground" ResourceKey="SurfaceBrush" />
-			<StaticResource x:Key="AutoSuggestBoxPopupBorderBrush" ResourceKey="OutlineVariantBrush" />
-			<Thickness x:Key="AutoSuggestBoxPopupBorderThickness">1</Thickness>
-			<StaticResource x:Key="AutoSuggestBoxPopupCornerRadius" ResourceKey="Radius100CornerRadius" />
-			<StaticResource x:Key="AutoSuggestBoxPopupPadding" ResourceKey="Space050Thickness" />
-			<StaticResource x:Key="AutoSuggestBoxPopupMargin" ResourceKey="Space050Thickness" />
+			<StaticResource x:Key="AutoSuggestBoxPopupBorderBrush" ResourceKey="SystemControlTransparentBrush" />
+			<Thickness x:Key="AutoSuggestBoxPopupBorderThickness">0</Thickness>
+			<!-- Suggestions popup: elevation level 2, M3 docked contained results shape (corner medium, 12), rows edge to edge -->
+			<StaticResource x:Key="AutoSuggestBoxPopupCornerRadius" ResourceKey="Radius300CornerRadius" />
+			<Thickness x:Key="AutoSuggestBoxPopupPadding">0</Thickness>
+			<Thickness x:Key="AutoSuggestBoxPopupMargin">0,4,0,0</Thickness>
+			<x:Double x:Key="AutoSuggestBoxPopupElevation">3</x:Double>
+			<StaticResource x:Key="AutoSuggestBoxItemForeground" ResourceKey="OnSurfaceBrush" />
+			<StaticResource x:Key="AutoSuggestBoxItemForegroundDisabled" ResourceKey="OnSurfaceLowBrush" />
+			<StaticResource x:Key="AutoSuggestBoxItemBackground" ResourceKey="SystemControlTransparentBrush" />
+			<StaticResource x:Key="AutoSuggestBoxItemBackgroundPointerOver" ResourceKey="OnSurfaceHoverBrush" />
+			<StaticResource x:Key="AutoSuggestBoxItemBackgroundPressed" ResourceKey="OnSurfacePressedBrush" />
+			<StaticResource x:Key="AutoSuggestBoxItemBackgroundSelected" ResourceKey="OnSurfaceFocusedBrush" />
+			<StaticResource x:Key="AutoSuggestBoxItemFontFamily" ResourceKey="BodyLargeFontFamily" />
+			<StaticResource x:Key="AutoSuggestBoxItemFontWeight" ResourceKey="BodyLargeFontWeight" />
+			<StaticResource x:Key="AutoSuggestBoxItemFontSize" ResourceKey="BodyLargeFontSize" />
+			<StaticResource x:Key="AutoSuggestBoxItemCharacterSpacing" ResourceKey="BodyLargeCharacterSpacing" />
+			<Thickness x:Key="AutoSuggestBoxItemPadding">12,0</Thickness>
+			<x:Double x:Key="AutoSuggestBoxItemMinHeight">48</x:Double>
 			<StaticResource x:Key="SearchAutoSuggestBoxForeground" ResourceKey="OnSurfaceBrush" />
 			<StaticResource x:Key="SearchAutoSuggestBoxForegroundDisabled" ResourceKey="OnSurfaceBrush" />
 			<StaticResource x:Key="SearchAutoSuggestBoxForegroundOpacityDisabled" ResourceKey="LowOpacity" />
