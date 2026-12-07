@@ -41,7 +41,8 @@ instances. Once a layer brush is held, later changes reach it in place, which is
       looks the same.
 - [x] `Given_FluentSeedAccent.When_DarkBranchLacksPrimary_TheDefaultBranchDoesNotFillIt` asserted "the
       platform accent stands" as "the Default branch holds no `AccentFillColorDefault`". Same intent, now
-      asserted as the platform value (`UISettings` AccentLight2).
+      asserted as the platform value (`UISettings` AccentLight2; since f52c5f89, where FluentTheme reads it:
+      XamlControlsResources' `SystemAccentColorLight2`, else `UISettings`).
 
 ## Results
 
@@ -86,6 +87,30 @@ rebuild (it was read for every unseeded rebuild and again per branch for restore
 where an app-scope override of the shared accent resources wins; spec 15 records that a nested unconfigured theme now
 gives its subtree the platform accent. Fluent 263 passed, Light and Dark.
 
-Still open from the review (tracked outside the repo): the platform accent is now a snapshot refreshed on
-system accent changes (an OS accent change on an unconfigured app is untested until the Uno SDK bump with
-`FeatureConfiguration.AccentColor`), and the UISettings fallback when XamlControlsResources is unreachable.
+Last review items (2026-12-07):
+
+- Startup order (Fluent head, desktop, temporary probe): App.xaml has merged only XamlControlsResources when
+  `FluentTheme` is built, and XamlControlsResources is found then. The queued re-read runs after `Activate`, before
+  the first render. So an App.xaml shade redefinition is applied before the first frame there.
+  `When_AppRedefinesTheAccentShadesWhileTheAccentButtonIsOnScreen_ItFollowsThemInPlace` guards the case where
+  controls load first: the same button follows the redefined shades, then returns to the platform accent.
+- XamlControlsResources vs `UISettings` on Uno (same probe): six shades agree; the base accent does not
+  (XamlControlsResources and Uno's system resources `#FF0078D7`, `UISettings` `#FF3399FF`). Without
+  XamlControlsResources in the application resources (merged next to a scoped theme instead), the layer took
+  `UISettings`' base accent and shadowed the scoped XamlControlsResources' in `SystemAccentColor`, the legacy
+  `SystemControl*Accent*` brushes and the selected-text background. Red:
+  `Given_FluentSeedAccent.When_XamlControlsResourcesIsNotMergedInTheApp_TheLayerKeepsTheFrameworkAccent`
+  (`#FF3399FF`). Fix: on Uno, `GetPlatformAccent` reads the framework's shades (an empty dictionary resolves only
+  the system resources) before `UISettings`; WinUI keeps `UISettings`.
+- `RefreshSystemAccent` tracks the platform accent itself and rebuilds when it changes; the semantic palette is
+  rebuilt best-effort, so a palette failure no longer also leaves the built-in controls on the old accent. No red
+  test: nothing can make the embedded neutrals fail to load.
+- `When_FirstColorSetOnUnconfiguredAppTheme_TheAccentButtonOnScreenFollows` also checks the on-accent text (and
+  its restore), and, for the `OverrideDictionary` row, the overridden `PrimaryColor` as the fill verbatim and
+  `OnPrimaryColor` as the text.
+
+Results, Release net10.0-desktop, Windows, filter `Given_`: Fluent 266 passed, Light and Dark (263 + the V3 test and the
+two on-screen rows); `dotnet format whitespace --verify-no-changes` clean on the Fluent library and head.
+
+Still open (tracked outside the repo): an OS accent change on an unconfigured app is untested until the Uno SDK
+bump with `FeatureConfiguration.AccentColor`; the WinAppSDK head was not run for these changes.
