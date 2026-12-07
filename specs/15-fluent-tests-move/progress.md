@@ -93,6 +93,11 @@ TFM, so after the move nothing compiles them for WinUI. The library itself is st
       They pass because the last merged theme wins (the unseeded App.xaml theme's accent branches were empty then; since
       `specs/16-fluent-first-seed-on-screen` they hold the platform accent);
       the redesign has to keep them green.
+      Also since spec 16: an unconfigured `FluentTheme` nested under a seeded or overridden one (merged at page
+      scope, say only to set `DefaultCornerRadius`) gives its subtree the platform accent, where its empty branches
+      used to let the outer accent through. Accepted: the nested theme already gives that subtree its own semantic
+      palette (`PrimaryColor` from the platform accent), so the built-in controls now agree with it. The redesign
+      should keep or revisit this deliberately.
 - [ ] A real OS accent change: deferred to the observer redesign. Also not feasible headless on the pinned Uno (no public
       accent override; see T2) until the SDK bump that brings `FeatureConfiguration.AccentColor`.
 
