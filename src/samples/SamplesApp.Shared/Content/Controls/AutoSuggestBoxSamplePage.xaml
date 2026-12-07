@@ -9,6 +9,62 @@
 
 	<Grid Background="{ThemeResource ApplicationPageBackgroundThemeBrush}">
 		<sample:SamplePageLayout>
+			<sample:SamplePageLayout.MaterialTemplate>
+				<DataTemplate>
+					<StackPanel Spacing="8">
+
+						<!-- Search bar -->
+						<TextBlock Text="Search bar"
+								   Style="{StaticResource MaterialTitleMedium}" />
+
+						<smtx:XamlDisplay UniqueKey="Material_AutoSuggestBox_Search_Basic"
+										  Style="{StaticResource XamlDisplayBelowStyle}">
+							<AutoSuggestBox PlaceholderText="Search fruits"
+											QueryIcon="Find"
+											Style="{StaticResource MaterialSearchAutoSuggestBoxStyle}"
+											TextChanged="SuggestBox_TextChanged" />
+						</smtx:XamlDisplay>
+
+						<smtx:XamlDisplay UniqueKey="Material_AutoSuggestBox_Search_Header"
+										  Style="{StaticResource XamlDisplayBelowStyle}">
+							<AutoSuggestBox Header="Fruit"
+											PlaceholderText="Search fruits"
+											QueryIcon="Find"
+											Style="{StaticResource MaterialSearchAutoSuggestBoxStyle}"
+											TextChanged="SuggestBox_TextChanged" />
+						</smtx:XamlDisplay>
+
+						<smtx:XamlDisplay UniqueKey="Material_AutoSuggestBox_Search_NoIcon"
+										  Style="{StaticResource XamlDisplayBelowStyle}">
+							<AutoSuggestBox PlaceholderText="Without a QueryIcon"
+											Style="{StaticResource MaterialSearchAutoSuggestBoxStyle}"
+											TextChanged="SuggestBox_TextChanged" />
+						</smtx:XamlDisplay>
+
+						<smtx:XamlDisplay UniqueKey="Material_AutoSuggestBox_Search_Disabled"
+										  Style="{StaticResource XamlDisplayBelowStyle}">
+							<AutoSuggestBox Text="Cannot edit"
+											PlaceholderText="Search fruits"
+											QueryIcon="Find"
+											IsEnabled="False"
+											Style="{StaticResource MaterialSearchAutoSuggestBoxStyle}" />
+						</smtx:XamlDisplay>
+
+						<smtx:XamlDisplay UniqueKey="Material_AutoSuggestBox_Search_Customized"
+										  Style="{StaticResource XamlDisplayBelowStyle}">
+							<AutoSuggestBox PlaceholderText="Customized through properties"
+											QueryIcon="Find"
+											Background="{ThemeResource PrimaryContainerBrush}"
+											Foreground="{ThemeResource OnPrimaryContainerBrush}"
+											CornerRadius="8"
+											MinHeight="48"
+											FontSize="14"
+											Style="{StaticResource MaterialSearchAutoSuggestBoxStyle}"
+											TextChanged="SuggestBox_TextChanged" />
+						</smtx:XamlDisplay>
+					</StackPanel>
+				</DataTemplate>
+			</sample:SamplePageLayout.MaterialTemplate>
 			<sample:SamplePageLayout.SimpleTemplate>
 				<DataTemplate>
 					<StackPanel>
