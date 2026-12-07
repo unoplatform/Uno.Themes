@@ -316,6 +316,15 @@ public class Given_FluentSeedAccent
 			$"[{branchKey}] {key} should be written by the accent cascade");
 	}
 
+	/// <summary>
+	/// A platform accent shade where FluentTheme reads it: the app's XamlControlsResources, else the system accent
+	/// (WinUI, where the shades are framework resources). The Fluent head redefines no shade of its own.
+	/// </summary>
+	private static Color GetPlatformAccentShade(string key, UIColorType systemShade)
+		=> Application.Current.Resources.MergedDictionaries.OfType<XamlControlsResources>().Single().TryGetValue(key, out var value) && value is Color color
+			? color
+			: new UISettings().GetColorValue(systemShade);
+
 	[TestMethod]
 	[RunsOnUIThread]
 	[DataRow(true)]
@@ -821,7 +830,7 @@ public class Given_FluentSeedAccent
 
 	[TestMethod]
 	[RunsOnUIThread]
-	public void When_DarkBranchLacksPrimary_TheDefaultBranchDoesNotFillIt()
+	public void When_DarkBranchLacksPrimary_TheDefaultBranchKeepsThePlatformAccent()
 	{
 		var overrides = new ResourceDictionary();
 		overrides.ThemeDictionaries["Light"] = new ResourceDictionary { ["PrimaryColor"] = OverrideBlue };
@@ -835,8 +844,8 @@ public class Given_FluentSeedAccent
 		Assert.AreEqual(OverrideBlue, GetPrimaryBrushColor(theme, "Light"), "the accent and PrimaryBrush agree in Light");
 
 		// Default stands in for a missing Dark branch only, not for a key an existing Dark branch lacks.
-		Assert.AreEqual(new UISettings().GetColorValue(UIColorType.AccentLight2),
-			FindBranchColor(theme, "Default", "AccentFillColorDefault"),
+		Assert.AreEqual(GetPlatformAccentShade("SystemAccentColorLight2", UIColorType.AccentLight2),
+			GetBranchColor(theme, "Default", "AccentFillColorDefault"),
 			"the override does not drive the Dark accent: the platform accent stands");
 		Assert.AreNotEqual(OverrideGreen, GetPrimaryBrushColor(theme, "Default"), "nor PrimaryBrush in Dark");
 	}
