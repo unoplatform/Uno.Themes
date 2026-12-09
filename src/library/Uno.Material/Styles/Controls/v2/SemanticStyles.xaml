@@ -89,6 +89,10 @@
 	<StaticResource x:Key="TitleSmall" ResourceKey="MaterialTitleSmall" />
 
 
+	<!-- AutoSuggestBox.xaml lightweight resources -->
+	<!-- The delete glyph: the M3 close icon (an X without a circle, 14x14 as drawn in its 24 icon), its arms thickened from 2 to 2.1 so it renders as thick as the 2-wide query icon strokes -->
+	<x:String x:Key="AutoSuggestBoxDeleteGlyphData">M14,1.5L12.5,0 7,5.5 1.5,0 0,1.5 5.5,7 0,12.5 1.5,14 7,8.5 12.5,14 14,12.5 8.5,7Z</x:String>
+
 	<!-- Button.xaml lightweight resources -->
 	<x:String x:Key="ButtonVerticalContentAlignment">Center</x:String>
 	<x:String x:Key="ButtonHorizontalContentAlignment">Center</x:String>
@@ -110,6 +114,66 @@
 
 	<ResourceDictionary.ThemeDictionaries>
 		<ResourceDictionary x:Key="Default">
+
+			<!-- AutoSuggestBox.xaml lightweight resources -->
+			<!-- Icon buttons, as the M3 search bar: leading icon OnSurface, trailing icon OnSurfaceVariant, 24 icons -->
+			<StaticResource x:Key="AutoSuggestBoxQueryIconForeground" ResourceKey="OnSurfaceBrush" />
+			<StaticResource x:Key="AutoSuggestBoxDeleteIconForeground" ResourceKey="OnSurfaceVariantBrush" />
+			<StaticResource x:Key="AutoSuggestBoxIconButtonForegroundDisabled" ResourceKey="OnSurfaceLowBrush" />
+			<StaticResource x:Key="AutoSuggestBoxIconButtonBackgroundPointerOver" ResourceKey="OnSurfaceVariantHoverBrush" />
+			<StaticResource x:Key="AutoSuggestBoxIconButtonBackgroundPressed" ResourceKey="OnSurfaceVariantPressedBrush" />
+			<x:Double x:Key="AutoSuggestBoxIconFontSize">24</x:Double>
+			<!-- The icon button state layer is a circle of this size (CornerRadius 20 in AutoSuggestBox.xaml) -->
+			<x:Double x:Key="AutoSuggestBoxIconButtonSize">40</x:Double>
+			<StaticResource x:Key="AutoSuggestBoxPopupBackground" ResourceKey="SurfaceBrush" />
+			<StaticResource x:Key="AutoSuggestBoxPopupBorderBrush" ResourceKey="SystemControlTransparentBrush" />
+			<Thickness x:Key="AutoSuggestBoxPopupBorderThickness">0</Thickness>
+			<!-- Suggestions popup: elevation level 2, M3 docked contained results shape (corner medium, 12), rows edge to edge -->
+			<StaticResource x:Key="AutoSuggestBoxPopupCornerRadius" ResourceKey="Radius300CornerRadius" />
+			<Thickness x:Key="AutoSuggestBoxPopupPadding">0</Thickness>
+			<!-- M3 docked contained search: 2 between the bar and the results -->
+			<Thickness x:Key="AutoSuggestBoxPopupMargin">0,2,0,0</Thickness>
+			<x:Double x:Key="AutoSuggestBoxPopupElevation">3</x:Double>
+			<StaticResource x:Key="AutoSuggestBoxItemForeground" ResourceKey="OnSurfaceBrush" />
+			<StaticResource x:Key="AutoSuggestBoxItemForegroundDisabled" ResourceKey="OnSurfaceLowBrush" />
+			<StaticResource x:Key="AutoSuggestBoxItemBackground" ResourceKey="SystemControlTransparentBrush" />
+			<StaticResource x:Key="AutoSuggestBoxItemBackgroundPointerOver" ResourceKey="OnSurfaceHoverBrush" />
+			<StaticResource x:Key="AutoSuggestBoxItemBackgroundPressed" ResourceKey="OnSurfacePressedBrush" />
+			<StaticResource x:Key="AutoSuggestBoxItemBackgroundSelected" ResourceKey="OnSurfaceFocusedBrush" />
+			<StaticResource x:Key="AutoSuggestBoxItemFontFamily" ResourceKey="BodyLargeFontFamily" />
+			<StaticResource x:Key="AutoSuggestBoxItemFontWeight" ResourceKey="BodyLargeFontWeight" />
+			<StaticResource x:Key="AutoSuggestBoxItemFontSize" ResourceKey="BodyLargeFontSize" />
+			<StaticResource x:Key="AutoSuggestBoxItemCharacterSpacing" ResourceKey="BodyLargeCharacterSpacing" />
+			<Thickness x:Key="AutoSuggestBoxItemPadding">12,0</Thickness>
+			<x:Double x:Key="AutoSuggestBoxItemMinHeight">48</x:Double>
+			<StaticResource x:Key="ContainedSearchAutoSuggestBoxForeground" ResourceKey="OnSurfaceBrush" />
+			<StaticResource x:Key="ContainedSearchAutoSuggestBoxForegroundDisabled" ResourceKey="OnSurfaceBrush" />
+			<StaticResource x:Key="ContainedSearchAutoSuggestBoxForegroundOpacityDisabled" ResourceKey="LowOpacity" />
+			<StaticResource x:Key="ContainedSearchAutoSuggestBoxPlaceholderForeground" ResourceKey="OnSurfaceVariantBrush" />
+			<StaticResource x:Key="ContainedSearchAutoSuggestBoxPlaceholderForegroundDisabled" ResourceKey="OnSurfaceLowBrush" />
+			<StaticResource x:Key="ContainedSearchAutoSuggestBoxBackground" ResourceKey="SurfaceVariantBrush" />
+			<StaticResource x:Key="ContainedSearchAutoSuggestBoxBackgroundDisabled" ResourceKey="OnSurfaceDisabledBrush" />
+			<StaticResource x:Key="ContainedSearchAutoSuggestBoxStateLayerPointerOver" ResourceKey="OnSurfaceHoverBrush" />
+			<StaticResource x:Key="ContainedSearchAutoSuggestBoxStateLayerFocused" ResourceKey="OnSurfaceFocusedBrush" />
+			<StaticResource x:Key="ContainedSearchAutoSuggestBoxBorderBrush" ResourceKey="SystemControlTransparentBrush" />
+			<StaticResource x:Key="ContainedSearchAutoSuggestBoxBorderBrushFocused" ResourceKey="SystemControlTransparentBrush" />
+			<Thickness x:Key="ContainedSearchAutoSuggestBoxBorderThickness">0</Thickness>
+			<StaticResource x:Key="ContainedSearchAutoSuggestBoxHeaderForeground" ResourceKey="OnSurfaceVariantBrush" />
+			<StaticResource x:Key="ContainedSearchAutoSuggestBoxHeaderForegroundFocused" ResourceKey="PrimaryBrush" />
+			<StaticResource x:Key="ContainedSearchAutoSuggestBoxHeaderForegroundDisabled" ResourceKey="OnSurfaceLowBrush" />
+			<StaticResource x:Key="ContainedSearchAutoSuggestBoxHeaderFontFamily" ResourceKey="LabelLargeFontFamily" />
+			<StaticResource x:Key="ContainedSearchAutoSuggestBoxHeaderFontWeight" ResourceKey="LabelLargeFontWeight" />
+			<StaticResource x:Key="ContainedSearchAutoSuggestBoxHeaderFontSize" ResourceKey="LabelLargeFontSize" />
+			<StaticResource x:Key="ContainedSearchAutoSuggestBoxHeaderMargin" ResourceKey="Space050Thickness" />
+			<StaticResource x:Key="ContainedSearchAutoSuggestBoxFontFamily" ResourceKey="BodyLargeFontFamily" />
+			<StaticResource x:Key="ContainedSearchAutoSuggestBoxFontWeight" ResourceKey="BodyLargeFontWeight" />
+			<StaticResource x:Key="ContainedSearchAutoSuggestBoxFontSize" ResourceKey="BodyLargeFontSize" />
+			<StaticResource x:Key="ContainedSearchAutoSuggestBoxCharacterSpacing" ResourceKey="BodyLargeCharacterSpacing" />
+			<!-- Pill: half of ContainedSearchAutoSuggestBoxMinHeight (RadiusFull draws an ellipse, see doc/design-tokens.md); override both together -->
+			<CornerRadius x:Key="ContainedSearchAutoSuggestBoxCornerRadius">28</CornerRadius>
+			<!-- M3: 4 outside the 48 icon tap targets, so 8 outside the 40 icon buttons -->
+			<Thickness x:Key="ContainedSearchAutoSuggestBoxPadding">8,0,8,0</Thickness>
+			<x:Double x:Key="ContainedSearchAutoSuggestBoxMinHeight">56</x:Double>
 
 			<!-- Button.xaml lightweight resources -->
 			<StaticResource x:Key="ElevatedButtonForeground" ResourceKey="PrimaryBrush" />
@@ -1156,6 +1220,66 @@
 			<Thickness x:Key="SwitchKnobOffShadowMargin">0,0,20,0</Thickness>
 		</ResourceDictionary>
 		<ResourceDictionary x:Key="Light">
+
+			<!-- AutoSuggestBox.xaml lightweight resources -->
+			<!-- Icon buttons, as the M3 search bar: leading icon OnSurface, trailing icon OnSurfaceVariant, 24 icons -->
+			<StaticResource x:Key="AutoSuggestBoxQueryIconForeground" ResourceKey="OnSurfaceBrush" />
+			<StaticResource x:Key="AutoSuggestBoxDeleteIconForeground" ResourceKey="OnSurfaceVariantBrush" />
+			<StaticResource x:Key="AutoSuggestBoxIconButtonForegroundDisabled" ResourceKey="OnSurfaceLowBrush" />
+			<StaticResource x:Key="AutoSuggestBoxIconButtonBackgroundPointerOver" ResourceKey="OnSurfaceVariantHoverBrush" />
+			<StaticResource x:Key="AutoSuggestBoxIconButtonBackgroundPressed" ResourceKey="OnSurfaceVariantPressedBrush" />
+			<x:Double x:Key="AutoSuggestBoxIconFontSize">24</x:Double>
+			<!-- The icon button state layer is a circle of this size (CornerRadius 20 in AutoSuggestBox.xaml) -->
+			<x:Double x:Key="AutoSuggestBoxIconButtonSize">40</x:Double>
+			<StaticResource x:Key="AutoSuggestBoxPopupBackground" ResourceKey="SurfaceBrush" />
+			<StaticResource x:Key="AutoSuggestBoxPopupBorderBrush" ResourceKey="SystemControlTransparentBrush" />
+			<Thickness x:Key="AutoSuggestBoxPopupBorderThickness">0</Thickness>
+			<!-- Suggestions popup: elevation level 2, M3 docked contained results shape (corner medium, 12), rows edge to edge -->
+			<StaticResource x:Key="AutoSuggestBoxPopupCornerRadius" ResourceKey="Radius300CornerRadius" />
+			<Thickness x:Key="AutoSuggestBoxPopupPadding">0</Thickness>
+			<!-- M3 docked contained search: 2 between the bar and the results -->
+			<Thickness x:Key="AutoSuggestBoxPopupMargin">0,2,0,0</Thickness>
+			<x:Double x:Key="AutoSuggestBoxPopupElevation">3</x:Double>
+			<StaticResource x:Key="AutoSuggestBoxItemForeground" ResourceKey="OnSurfaceBrush" />
+			<StaticResource x:Key="AutoSuggestBoxItemForegroundDisabled" ResourceKey="OnSurfaceLowBrush" />
+			<StaticResource x:Key="AutoSuggestBoxItemBackground" ResourceKey="SystemControlTransparentBrush" />
+			<StaticResource x:Key="AutoSuggestBoxItemBackgroundPointerOver" ResourceKey="OnSurfaceHoverBrush" />
+			<StaticResource x:Key="AutoSuggestBoxItemBackgroundPressed" ResourceKey="OnSurfacePressedBrush" />
+			<StaticResource x:Key="AutoSuggestBoxItemBackgroundSelected" ResourceKey="OnSurfaceFocusedBrush" />
+			<StaticResource x:Key="AutoSuggestBoxItemFontFamily" ResourceKey="BodyLargeFontFamily" />
+			<StaticResource x:Key="AutoSuggestBoxItemFontWeight" ResourceKey="BodyLargeFontWeight" />
+			<StaticResource x:Key="AutoSuggestBoxItemFontSize" ResourceKey="BodyLargeFontSize" />
+			<StaticResource x:Key="AutoSuggestBoxItemCharacterSpacing" ResourceKey="BodyLargeCharacterSpacing" />
+			<Thickness x:Key="AutoSuggestBoxItemPadding">12,0</Thickness>
+			<x:Double x:Key="AutoSuggestBoxItemMinHeight">48</x:Double>
+			<StaticResource x:Key="ContainedSearchAutoSuggestBoxForeground" ResourceKey="OnSurfaceBrush" />
+			<StaticResource x:Key="ContainedSearchAutoSuggestBoxForegroundDisabled" ResourceKey="OnSurfaceBrush" />
+			<StaticResource x:Key="ContainedSearchAutoSuggestBoxForegroundOpacityDisabled" ResourceKey="LowOpacity" />
+			<StaticResource x:Key="ContainedSearchAutoSuggestBoxPlaceholderForeground" ResourceKey="OnSurfaceVariantBrush" />
+			<StaticResource x:Key="ContainedSearchAutoSuggestBoxPlaceholderForegroundDisabled" ResourceKey="OnSurfaceLowBrush" />
+			<StaticResource x:Key="ContainedSearchAutoSuggestBoxBackground" ResourceKey="SurfaceVariantBrush" />
+			<StaticResource x:Key="ContainedSearchAutoSuggestBoxBackgroundDisabled" ResourceKey="OnSurfaceDisabledBrush" />
+			<StaticResource x:Key="ContainedSearchAutoSuggestBoxStateLayerPointerOver" ResourceKey="OnSurfaceHoverBrush" />
+			<StaticResource x:Key="ContainedSearchAutoSuggestBoxStateLayerFocused" ResourceKey="OnSurfaceFocusedBrush" />
+			<StaticResource x:Key="ContainedSearchAutoSuggestBoxBorderBrush" ResourceKey="SystemControlTransparentBrush" />
+			<StaticResource x:Key="ContainedSearchAutoSuggestBoxBorderBrushFocused" ResourceKey="SystemControlTransparentBrush" />
+			<Thickness x:Key="ContainedSearchAutoSuggestBoxBorderThickness">0</Thickness>
+			<StaticResource x:Key="ContainedSearchAutoSuggestBoxHeaderForeground" ResourceKey="OnSurfaceVariantBrush" />
+			<StaticResource x:Key="ContainedSearchAutoSuggestBoxHeaderForegroundFocused" ResourceKey="PrimaryBrush" />
+			<StaticResource x:Key="ContainedSearchAutoSuggestBoxHeaderForegroundDisabled" ResourceKey="OnSurfaceLowBrush" />
+			<StaticResource x:Key="ContainedSearchAutoSuggestBoxHeaderFontFamily" ResourceKey="LabelLargeFontFamily" />
+			<StaticResource x:Key="ContainedSearchAutoSuggestBoxHeaderFontWeight" ResourceKey="LabelLargeFontWeight" />
+			<StaticResource x:Key="ContainedSearchAutoSuggestBoxHeaderFontSize" ResourceKey="LabelLargeFontSize" />
+			<StaticResource x:Key="ContainedSearchAutoSuggestBoxHeaderMargin" ResourceKey="Space050Thickness" />
+			<StaticResource x:Key="ContainedSearchAutoSuggestBoxFontFamily" ResourceKey="BodyLargeFontFamily" />
+			<StaticResource x:Key="ContainedSearchAutoSuggestBoxFontWeight" ResourceKey="BodyLargeFontWeight" />
+			<StaticResource x:Key="ContainedSearchAutoSuggestBoxFontSize" ResourceKey="BodyLargeFontSize" />
+			<StaticResource x:Key="ContainedSearchAutoSuggestBoxCharacterSpacing" ResourceKey="BodyLargeCharacterSpacing" />
+			<!-- Pill: half of ContainedSearchAutoSuggestBoxMinHeight (RadiusFull draws an ellipse, see doc/design-tokens.md); override both together -->
+			<CornerRadius x:Key="ContainedSearchAutoSuggestBoxCornerRadius">28</CornerRadius>
+			<!-- M3: 4 outside the 48 icon tap targets, so 8 outside the 40 icon buttons -->
+			<Thickness x:Key="ContainedSearchAutoSuggestBoxPadding">8,0,8,0</Thickness>
+			<x:Double x:Key="ContainedSearchAutoSuggestBoxMinHeight">56</x:Double>
 
 			<!-- Button.xaml lightweight resources -->
 			<StaticResource x:Key="ElevatedButtonForeground" ResourceKey="PrimaryBrush" />
