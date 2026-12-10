@@ -1,6 +1,5 @@
 ﻿<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
 					xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-					xmlns:input="using:Uno.UI.Xaml.Controls"
 					xmlns:um="using:Uno.Material"
 					xmlns:ut="using:Uno.Themes"
 					xmlns:uno="using:Uno.UI.Xaml.Controls">
@@ -221,7 +220,7 @@
 		<!-- Workaround for WinUI issue: https://github.com/microsoft/microsoft-ui-xaml/issues/6388 -->
 		<Setter Property="ut:ControlExtensions.Icon" Value="{x:Null}" />
 
-		<Setter Property="input:Validation.ErrorTemplate" Value="{StaticResource MaterialInputValidationErrorTemplate}" />
+		<Setter Property="uno:Validation.ErrorTemplate" Value="{StaticResource MaterialInputValidationErrorTemplate}" />
 
 		<Setter Property="ItemsPanel">
 			<Setter.Value>
