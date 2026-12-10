@@ -685,6 +685,66 @@ public class Given_InputValidation
 		Assert.AreEqual((probe.Background as SolidColorBrush)?.Color, GetErrorColor(errorPart), "The error outline should use the Dark ErrorBrush");
 	}
 
+	/// <summary>
+	/// The Filled templates' visual state groups moved to a new template root, above <c>Root</c>, to hold the error
+	/// column and row. Guards that their own states still reach the parts they set.
+	/// </summary>
+	[TestMethod]
+	[RunsOnUIThread]
+	[DataRow(FilledTextBox, "FilledTextBox")]
+	[DataRow(FilledPasswordBox, "FilledPasswordBox")]
+	public async Task When_FilledStyleDisabledThenFocused_Then_CommonStatesStillApply(string styleKey, string keyPrefix)
+	{
+		// Arrange: a disabled Filled control, next to probes that resolve the expected backgrounds
+		var container = CreateThemedContainer();
+		var control = CreateControl(styleKey, container.Resources);
+		control.IsEnabled = false;
+		Border CreateBackgroundProbe(string key) => (Border)XamlReader.Load($$"""
+			<Border xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+					Width="1"
+					Height="1"
+					Background="{ThemeResource {{key}}}" />
+			""");
+		var disabledProbe = CreateBackgroundProbe($"{keyPrefix}BackgroundDisabled");
+		var focusedProbe = CreateBackgroundProbe($"{keyPrefix}BackgroundFocused");
+		var panel = new StackPanel();
+		panel.Children.Add(control);
+		panel.Children.Add(disabledProbe);
+		panel.Children.Add(focusedProbe);
+		container.Children.Add(panel);
+
+		UnitTestsUIContentHelper.Content = container;
+		await UnitTestsUIContentHelper.WaitForLoaded(control);
+		await UnitTestsUIContentHelper.WaitForIdle();
+
+		var root = FindPart(control, "Root") as Grid;
+		var focusedScale = FindPart(control, "FocusedBorder")?.RenderTransform as ScaleTransform;
+		Assert.IsNotNull(root, "Root should be part of the template");
+		Assert.IsNotNull(focusedScale, "The focused indicator's ScaleTransform should be part of the template");
+		void AssertBackground(Border probe, string when)
+		{
+			var expected = (SolidColorBrush)probe.Background;
+			var actual = root.Background as SolidColorBrush;
+			Assert.AreEqual(expected.Color, actual?.Color, $"Root should take the {when} background color");
+			Assert.AreEqual(expected.Opacity, actual?.Opacity ?? double.NaN, 0.001, $"Root should take the {when} background opacity");
+		}
+
+		// Assert: disabled
+		Assert.AreEqual("Disabled", GetCurrentState(control, "CommonStates"), "The control should be in the Disabled state");
+		AssertBackground(disabledProbe, "disabled");
+
+		// Act: enabled and focused
+		control.IsEnabled = true;
+		await UnitTestsUIContentHelper.WaitForIdle();
+		Assert.IsTrue(control.Focus(FocusState.Programmatic), "The control should take focus");
+		await UnitTestsUIContentHelper.WaitForIdle();
+
+		// Assert: focused, with the focused indicator growing to full width
+		Assert.AreEqual("Focused", GetCurrentState(control, "CommonStates"), "The control should be in the Focused state");
+		AssertBackground(focusedProbe, "focused");
+		Assert.IsTrue(await TestHelper.TryWaitFor(() => focusedScale.ScaleX == 1, TimeSpan.FromSeconds(2)), $"The focused indicator should scale to full width (ScaleX {focusedScale.ScaleX})");
+	}
+
 	[TestMethod]
 	[RunsOnUIThread]
 	public async Task When_ModeDisabledThenAuto_Then_ValidationDisablesAndReturns()
