@@ -3,13 +3,12 @@
 // Uno targets only: input validation is an Uno Platform feature. On WinAppSDK the Validation properties
 // exist (Uno.UI.Extras) but have no effect: the Simple styles' validation setters and templates load unused.
 #if HAS_UNO
-using System.Collections;
-using System.ComponentModel;
 using System.Runtime.CompilerServices;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using Uno.Simple;
 using Uno.Themes.Samples.Helpers;
 using Uno.UI.RuntimeTests;
+using static Uno.Themes.Samples.RuntimeTests.InputValidationTestHelpers;
 // Aliases, not `using Uno.UI.Xaml.Controls`: that namespace also declares a ComboBox, which would clash with
 // Microsoft.UI.Xaml.Controls.ComboBox.
 using InputValidationKind = Uno.UI.Xaml.Controls.InputValidationKind;
@@ -26,7 +25,7 @@ namespace Uno.Themes.Samples.RuntimeTests;
 /// </summary>
 /// <remarks>
 /// FeatureConfiguration.InputValidation is off by default and process-wide: each test that validates turns it on
-/// through <see cref="EnableInputValidation"/>, which puts the previous value back once the test is done.
+/// through <see cref="InputValidationTestHelpers.EnableInputValidation"/>, which puts the previous value back once the test is done.
 /// </remarks>
 [TestClass]
 public class Given_InputValidation
@@ -36,24 +35,6 @@ public class Given_InputValidation
 	// Leak guard state lives in fields: locals would keep the tracked control reachable while the GC runs.
 	private ErrorSource? _longLivedSource;
 	private WeakReference<Control>? _removedControl;
-
-	/// <summary>Snapshots FeatureConfiguration.InputValidation.IsEnabled and puts it back on dispose.</summary>
-	private static IDisposable PreserveInputValidationFlag()
-	{
-		var wasEnabled = Uno.UI.FeatureConfiguration.InputValidation.IsEnabled;
-		return new ActionDisposable(() => Uno.UI.FeatureConfiguration.InputValidation.IsEnabled = wasEnabled);
-	}
-
-	/// <summary>
-	/// Turns input validation on until disposed. Uno reads the switch when each binding is set and on every
-	/// validation state change, so it must stay on for as long as the test's controls validate.
-	/// </summary>
-	private static IDisposable EnableInputValidation()
-	{
-		var scope = PreserveInputValidationFlag();
-		Uno.UI.FeatureConfiguration.InputValidation.IsEnabled = true;
-		return scope;
-	}
 
 	private static Grid CreateThemedContainer(ElementTheme theme = ElementTheme.Default)
 	{
@@ -75,39 +56,6 @@ public class Given_InputValidation
 		control.Style = (Style)resources[styleKey];
 		return control;
 	}
-
-	/// <summary>Binds the property each control type validates, the way an app would: through its DataContext.</summary>
-	private static void BindValidatedProperty(Control control, ErrorSource source)
-	{
-		var property = control switch
-		{
-			TextBox => TextBox.TextProperty,
-			PasswordBox => PasswordBox.PasswordProperty,
-			AutoSuggestBox => AutoSuggestBox.TextProperty,
-			ComboBox => ComboBox.SelectedItemProperty,
-			_ => throw new ArgumentOutOfRangeException(nameof(control)),
-		};
-
-		control.DataContext = source;
-		control.SetBinding(property, new Binding { Path = new PropertyPath(nameof(ErrorSource.Value)), Mode = BindingMode.TwoWay });
-	}
-
-	private static FrameworkElement? FindPart(Control control, string name) =>
-		control.EnumerateDescendants().OfType<FrameworkElement>().FirstOrDefault(x => x.Name == name);
-
-	/// <summary>A 1px Border painted with ErrorBrush: once in the tree, its Background tracks the theme it sits in.</summary>
-	private static Border CreateErrorBrushProbe() => (Border)XamlReader.Load("""
-		<Border xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
-				Width="1"
-				Height="1"
-				Background="{ThemeResource ErrorBrush}" />
-		""");
-
-	/// <summary>Gets the name of the current state of a visual state group declared on the control's template root.</summary>
-	private static string? GetCurrentState(Control control, string groupName) =>
-		VisualTreeHelper.GetChild(control, 0) is FrameworkElement root
-			? VisualStateManager.GetVisualStateGroups(root).FirstOrDefault(x => x.Name == groupName)?.CurrentState?.Name
-			: null;
 
 	[TestMethod]
 	[RunsOnUIThread]
@@ -420,9 +368,6 @@ public class Given_InputValidation
 		Assert.AreEqual(plain.ActualHeight + 32, inline.ActualHeight, 0.5, "The inline error row should reserve the overridden height");
 	}
 
-	private static Rect GetBounds(FrameworkElement element, UIElement relativeTo) =>
-		element.TransformToVisual(relativeTo).TransformBounds(new Rect(0, 0, element.ActualWidth, element.ActualHeight));
-
 	[TestMethod]
 	[RunsOnUIThread]
 	[DataRow(InputValidationKind.Compact)]
@@ -590,7 +535,7 @@ public class Given_InputValidation
 		AssertErrorLook("in error");
 
 		// Act + Assert: focused (the common states must not clear it)
-		control.Focus(FocusState.Programmatic);
+		Assert.IsTrue(control.Focus(FocusState.Programmatic), "The control should take focus");
 		await UnitTestsUIContentHelper.WaitForIdle();
 		AssertErrorLook("while focused");
 
@@ -657,10 +602,6 @@ public class Given_InputValidation
 		Assert.AreEqual(darkError, (ring.BorderBrush as SolidColorBrush)?.Color, "The error ring should use the Dark ErrorBrush");
 		Assert.AreEqual(darkError, (tint.Background as SolidColorBrush)?.Color, "The error tint should use the Dark ErrorBrush");
 	}
-
-	/// <summary>Finds a template part that is loaded: not there at all, or still an x:Load placeholder, gives null.</summary>
-	private static FrameworkElement? FindLoadedPart(Control control, string name) =>
-		FindPart(control, name) is { } part and not ElementStub ? part : null;
 
 	private static void SetHeader(Control control, object header)
 	{
@@ -751,50 +692,6 @@ public class Given_InputValidation
 
 		Assert.IsTrue(Validation.GetHasErrors(control), "The control should be subscribed to the source");
 		_removedControl = new WeakReference<Control>(control);
-	}
-
-	[MethodImpl(MethodImplOptions.NoInlining)]
-	private static async Task CollectGarbage()
-	{
-		for (var i = 0; i < 3; i++)
-		{
-			GC.Collect();
-			GC.WaitForPendingFinalizers();
-			await UnitTestsUIContentHelper.WaitForIdle();
-		}
-	}
-
-	/// <summary>A one-property INotifyDataErrorInfo source whose errors are set by the test.</summary>
-	private sealed class ErrorSource : INotifyPropertyChanged, INotifyDataErrorInfo
-	{
-		private string[] _errors;
-
-		public ErrorSource(params string[] errors) => _errors = errors;
-
-		public string? Value
-		{
-			get;
-			set
-			{
-				field = value;
-				PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(Value)));
-			}
-		}
-
-		public void SetErrors(params string[] errors)
-		{
-			_errors = errors;
-			ErrorsChanged?.Invoke(this, new DataErrorsChangedEventArgs(nameof(Value)));
-		}
-
-		public bool HasErrors => _errors.Length != 0;
-
-		public IEnumerable GetErrors(string? propertyName) =>
-			string.IsNullOrEmpty(propertyName) || propertyName == nameof(Value) ? _errors : Array.Empty<string>();
-
-		public event EventHandler<DataErrorsChangedEventArgs>? ErrorsChanged;
-
-		public event PropertyChangedEventHandler? PropertyChanged;
 	}
 }
 #endif

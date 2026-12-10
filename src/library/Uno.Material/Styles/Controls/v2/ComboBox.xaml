@@ -220,6 +220,8 @@
 		<!-- Workaround for WinUI issue: https://github.com/microsoft/microsoft-ui-xaml/issues/6388 -->
 		<Setter Property="ut:ControlExtensions.Icon" Value="{x:Null}" />
 
+		<Setter Property="uno:Validation.ErrorTemplate" Value="{StaticResource MaterialInputValidationErrorTemplate}" />
+
 		<Setter Property="ItemsPanel">
 			<Setter.Value>
 				<ItemsPanelTemplate>
@@ -232,6 +234,19 @@
 			<Setter.Value>
 				<ControlTemplate TargetType="ComboBox">
 					<Grid>
+						<!-- ErrorIconColumn and ErrorPresenterRow stay at zero size until a validation state opens them. -->
+						<Grid.ColumnDefinitions>
+							<ColumnDefinition Width="*" />
+							<ColumnDefinition x:Name="ErrorIconColumn"
+											  MaxWidth="0" />
+						</Grid.ColumnDefinitions>
+						<Grid.RowDefinitions>
+							<RowDefinition Height="*" />
+							<RowDefinition x:Name="ErrorPresenterRow"
+										   Height="Auto"
+										   MinHeight="0" />
+						</Grid.RowDefinitions>
+
 						<VisualStateManager.VisualStateGroups>
 							<VisualStateGroup x:Name="CommonStates">
 								<VisualState x:Name="Normal" />
@@ -350,9 +365,56 @@
 									</Storyboard>
 								</VisualState>
 							</VisualStateGroup>
+							<!--
+								Input validation (Uno). The error states only write properties no other group writes: VisualState
+								setters share one slot per property, so an error brush set on BorderBorder would be
+								overwritten by the common, focus and drop-down states and then cleared when they leave theirs.
+							-->
+							<VisualStateGroup x:Name="InputValidationEnabledStates">
+								<VisualState x:Name="CompactValidationEnabled" />
+
+								<VisualState x:Name="InlineValidationEnabled">
+									<VisualState.Setters>
+										<!-- Reserves the inline row up front, so the form does not jump on the first error. -->
+										<Setter Target="ErrorPresenterRow.MinHeight" Value="{ThemeResource MaterialInputValidationInlineErrorsMinHeight}" />
+									</VisualState.Setters>
+								</VisualState>
+
+								<VisualState x:Name="ValidationDisabled" />
+							</VisualStateGroup>
+
+							<VisualStateGroup x:Name="InputValidationErrorStates">
+								<VisualState x:Name="CompactErrors">
+									<VisualState.Setters>
+										<!-- Sized to DefaultCompactErrorIconTemplate (see InputValidation.xaml). -->
+										<Setter Target="ErrorIconColumn.MaxWidth" Value="{ThemeResource MaterialInputValidationErrorIconColumnWidth}" />
+										<Setter Target="ErrorPresenter.Visibility" Value="Visible" />
+										<Setter Target="ErrorBorderElement.Visibility" Value="Visible" />
+										<Setter Target="BorderBorder.Visibility" Value="Collapsed" />
+									</VisualState.Setters>
+								</VisualState>
+
+								<VisualState x:Name="InlineErrors">
+									<VisualState.Setters>
+										<Setter Target="ErrorPresenter.(Grid.Row)" Value="1" />
+										<Setter Target="ErrorPresenter.(Grid.Column)" Value="0" />
+										<Setter Target="ErrorPresenter.(Grid.ColumnSpan)" Value="2" />
+										<Setter Target="ErrorPresenter.Margin" Value="{ThemeResource MaterialInputValidationInlineErrorsMargin}" />
+										<Setter Target="ErrorPresenter.VerticalAlignment" Value="Top" />
+										<Setter Target="ErrorPresenter.Visibility" Value="Visible" />
+										<Setter Target="ErrorBorderElement.Visibility" Value="Visible" />
+										<Setter Target="BorderBorder.Visibility" Value="Collapsed" />
+									</VisualState.Setters>
+								</VisualState>
+
+								<!-- Empty: leaving an error state reverts its setters to the parts' local values. -->
+								<VisualState x:Name="ErrorsCleared" />
+							</VisualStateGroup>
 						</VisualStateManager.VisualStateGroups>
 
+						<!-- MinHeight is the control's, so the Inline error row adds to the field rather than eating into it. -->
 						<Grid x:Name="ComboBoxContent"
+							  MinHeight="{TemplateBinding MinHeight}"
 							  Padding="{TemplateBinding Padding}"
 							  Background="{TemplateBinding Background}"
 							  CornerRadius="{ThemeResource ComboBoxCornerRadius}">
@@ -457,6 +519,26 @@
 								BorderBrush="{TemplateBinding BorderBrush}"
 								BorderThickness="{TemplateBinding BorderThickness}"
 								CornerRadius="{ThemeResource ComboBoxCornerRadius}" />
+
+						<!-- Error outline: drawn instead of BorderBorder, which the error states collapse, at the opened thickness. -->
+						<Border x:Name="ErrorBorderElement"
+								x:Load="False"
+								BorderBrush="{ThemeResource ErrorBrush}"
+								BorderThickness="{ThemeResource ComboBoxOpenedBorderThickness}"
+								CornerRadius="{ThemeResource ComboBoxCornerRadius}"
+								IsHitTestVisible="False"
+								Visibility="Collapsed" />
+
+						<!--
+							Filled by the framework: the error list (Inline) or the compact icon (Compact). Collapsed is
+							load-bearing: once realized the part stays realized, and only the error states show it.
+						-->
+						<ContentPresenter x:Name="ErrorPresenter"
+										  x:Load="False"
+										  Grid.Column="1"
+										  Visibility="Collapsed"
+										  VerticalAlignment="Center"
+										  AutomationProperties.AccessibilityView="Raw" />
 
 						<!-- Popup -->
 						<Popup x:Name="Popup">
