@@ -366,7 +366,7 @@
 								</VisualState>
 							</VisualStateGroup>
 							<!--
-								Input validation (Uno). The error states only write parts no other group writes: VisualState
+								Input validation (Uno). The error states only write properties no other group writes: VisualState
 								setters share one slot per property, so an error brush set on BorderBorder would be
 								overwritten by the common, focus and drop-down states and then cleared when they leave theirs.
 							-->

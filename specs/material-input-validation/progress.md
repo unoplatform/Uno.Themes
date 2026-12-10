@@ -5,8 +5,8 @@
 The Simple input styles gained input validation visuals in unoplatform/Uno.Themes#1744 (see
 `specs/simple-input-validation/progress.md`), on top of Uno's `Uno.UI.Xaml.Controls.Validation`. This brings the same
 support to the Material v2 input styles, with the same template contract (state groups, `ErrorPresenter`,
-`DefaultCompactErrorIconTemplate`) and the same rules learned there: the error states only write parts no other group
-writes, the error parts are `x:Load` deferred, and a clean control renders as before.
+`DefaultCompactErrorIconTemplate`) and the same rules learned there: the error states only write properties no other
+group writes, the error parts are `x:Load` deferred, and a clean control renders as before.
 
 ## Design
 
