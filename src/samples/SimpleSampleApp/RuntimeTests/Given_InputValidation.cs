@@ -535,7 +535,7 @@ public class Given_InputValidation
 		AssertErrorLook("in error");
 
 		// Act + Assert: focused (the common states must not clear it)
-		control.Focus(FocusState.Programmatic);
+		Assert.IsTrue(control.Focus(FocusState.Programmatic), "The control should take focus");
 		await UnitTestsUIContentHelper.WaitForIdle();
 		AssertErrorLook("while focused");
 
