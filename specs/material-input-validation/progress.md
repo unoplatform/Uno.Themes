@@ -96,7 +96,9 @@ Verdict fix-first; no blocker. Addressed:
   (unoplatform/uno#26758); with Simple and Material both merged, the last one provides
   `DefaultCompactErrorIconTemplate` (also noted in the Simple doc).
 - Sample page: page instances count themselves, so a second instance no longer leaves the switch on.
-- Dropped: aligning the Filled PasswordBox error indicator with `FocusedBorder`'s `TextBoxFocusStrokeWidth`. The
-  Focused state sets the indicator height from `FilledPasswordBoxBorderHeightFocused`, which the error indicator uses.
+- Filled PasswordBox: the error indicator keeps `FilledPasswordBoxBorderHeightFocused` (the style's own focused key,
+  which the Focused state also uses), and after review `FocusedBorder` takes it too instead of
+  `TextBoxFocusStrokeWidth`, as the Filled TextBox does: with the key overridden below 2, the focus bar no longer
+  shows around the error indicator. Both default to 2.
 
 Desktop Debug after the changes: Material 209/209, Simple 851 passed + 1 skipped (pre-existing `[Ignore]`).

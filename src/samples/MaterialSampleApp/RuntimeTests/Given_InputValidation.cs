@@ -412,6 +412,15 @@ public class Given_InputValidation
 		var errorPart = FindLoadedPart(control, "ErrorBorderElement");
 		Assert.IsNotNull(errorPart, "The error state should load the error outline");
 		Assert.AreEqual(3, GetErrorStroke(errorPart), 0.5, $"The error outline should follow {key}");
+
+		// The Filled styles' error indicator is drawn over their focus indicator: both must follow the key, or a
+		// focused control in error shows the focus color around the error indicator.
+		if (IsFilled(styleKey))
+		{
+			var focusIndicator = FindPart(control, "FocusedBorder");
+			Assert.IsNotNull(focusIndicator, "FocusedBorder should be part of the template");
+			Assert.AreEqual(3, focusIndicator.ActualHeight, 0.5, $"The focus indicator should follow {key} too");
+		}
 	}
 
 	[TestMethod]
