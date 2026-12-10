@@ -153,6 +153,8 @@ To list the errors your own way, set `input:Validation.ErrorTemplate` on the con
 
 Set the text's `Foreground` in the template itself: the field doesn't pass one on to its errors, so text without one takes the field's text color.
 
+The template needs no margin of its own: in Inline mode the field insets it by `MaterialInputValidationInlineErrorsMargin`, and in Compact mode the same content fills the error icon's tooltip, where an inline inset would be out of place.
+
 `DefaultCompactErrorIconTemplate` is app-wide:
 
 - It replaces the framework's icon only when `MaterialTheme` is merged into `Application.Resources`. Merged lower, for example in a page's resources, it is ignored and the framework's icon shows.
@@ -166,7 +168,7 @@ The error visuals' sizes are [lightweight styling](lightweight-styling.md) keys,
 |------------------------------------------------|-------------|-----------------------------------------------------------------------------|
 | `MaterialInputValidationErrorIconColumnWidth`  | `28`        | Width of the column beside the field that holds the Compact error icon.     |
 | `MaterialInputValidationInlineErrorsMinHeight` | `20`        | Height of the Inline error row, reserved even when the field has no errors. |
-| `MaterialInputValidationInlineErrorsMargin`    | `16,4,16,0` | Margin of the Inline error list, from the field's edges.                    |
+| `MaterialInputValidationInlineErrorsMargin`    | `16,4,16,0` | Inset of the Inline errors from the field, any `ErrorTemplate` included.    |
 
 The error outline takes its thickness from each control's focused-border key, such as `OutlinedTextBoxBorderThicknessFocused`, `FilledTextBoxBorderThicknessFocused` or `ComboBoxOpenedBorderThickness`, so it matches the control's focus state.
 

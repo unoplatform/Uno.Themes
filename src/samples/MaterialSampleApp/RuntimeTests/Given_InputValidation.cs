@@ -246,6 +246,8 @@ public class Given_InputValidation
 			Assert.IsTrue(icon.Children.OfType<Path>().Any(), "Compact: the icon should draw the M3 error glyph");
 			var toolTip = ToolTipService.GetToolTip(icon) as ToolTip;
 			Assert.IsNotNull(toolTip?.Content, "Compact: the icon's tooltip should carry the errors");
+			// The framework reuses the ErrorTemplate's content in the tooltip: the inline inset must not come with it.
+			Assert.AreEqual(default(Thickness), (toolTip.Content as FrameworkElement)?.Margin, "Compact: the tooltip's errors should not take the inline margin");
 
 			var iconBounds = GetBounds(presenter, control);
 			Assert.AreEqual(fieldBounds.Right, iconBounds.X, 0.5, "Compact: the icon should sit beside the field, not over it");
@@ -310,7 +312,15 @@ public class Given_InputValidation
 		// Assert
 		var presenter = FindPart(control, "ErrorPresenter") as ContentPresenter;
 		Assert.IsNotNull(presenter, "ErrorPresenter should be realized while in error");
-		Assert.AreEqual("custom", (presenter.Content as TextBlock)?.Text, "The inline errors should use the control's own ErrorTemplate");
+		var text = presenter.Content as TextBlock;
+		Assert.IsNotNull(text, "ErrorPresenter should hold the custom template's content");
+		Assert.AreEqual("custom", text.Text, "The inline errors should use the control's own ErrorTemplate");
+
+		// The inline inset belongs to the template's error row, not to the default ErrorTemplate: a custom one gets it too.
+		var fieldBounds = GetFieldCell(control);
+		var textBounds = GetBounds(text, control);
+		Assert.AreEqual(fieldBounds.X + 16, textBounds.X, 0.5, "A custom ErrorTemplate should be inset 16px from the field's start");
+		Assert.AreEqual(fieldBounds.Bottom + 4, textBounds.Y, 0.5, "A custom ErrorTemplate should sit 4px under the field");
 	}
 
 	[TestMethod]

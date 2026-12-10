@@ -26,16 +26,19 @@
 	<x:Double x:Key="MaterialInputValidationErrorIconColumnWidth">28</x:Double>
 	<!-- 4px gap + one BodySmall line; reserved so the form doesn't jump on the first error. -->
 	<x:Double x:Key="MaterialInputValidationInlineErrorsMinHeight">20</x:Double>
-	<!-- M3 supporting text: 4px below the field, 16px from its sides. -->
+	<!--
+		M3 supporting text: 4px below the field, 16px from its sides. Set on the ErrorPresenter by the
+		InlineErrors states, so it insets any ErrorTemplate and stays out of the compact tooltip.
+	-->
 	<Thickness x:Key="MaterialInputValidationInlineErrorsMargin">16,4,16,0</Thickness>
 
 	<!--
 		The error list: inline under the field (M3 supporting text), or in the compact icon's tooltip.
-		Its DataContext is the validated control.
+		Its DataContext is the validated control. No margin here: the framework reuses this content
+		as the tooltip's, and the inline inset comes from the templates' InlineErrors states.
 	-->
 	<DataTemplate x:Key="MaterialInputValidationErrorTemplate">
-		<ItemsControl Margin="{ThemeResource MaterialInputValidationInlineErrorsMargin}"
-					  ItemsSource="{Binding (input:Validation.Errors)}">
+		<ItemsControl ItemsSource="{Binding (input:Validation.Errors)}">
 			<ItemsControl.ItemTemplate>
 				<DataTemplate>
 					<!-- Foreground is set here: the templates' ErrorPresenter does not pass one on to the loaded content. -->

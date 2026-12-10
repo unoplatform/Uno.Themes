@@ -32,7 +32,8 @@ Material-specific choices (M3 text field error state):
 
 - No error tint: M3 colors the outline / indicator, not the container. Hence no opacity key.
 - Inline errors are M3 supporting text: Body Small, `ErrorBrush`, 4px under the field and 16px from its sides
-  (`MaterialInputValidationInlineErrorsMargin`).
+  (`MaterialInputValidationInlineErrorsMargin`), set on the `ErrorPresenter` by the `InlineErrors` states so it insets
+  any `ErrorTemplate` and stays out of the Compact tooltip (the framework reuses the template content there).
 - The compact icon is the M3 "error" glyph (filled circle with an exclamation mark) as a `Path` in `ErrorBrush`, so it
   doesn't depend on a symbol font. M3 places that icon inside the field as a trailing icon; here it sits in a column
   beside the field, like Simple, because the framework moves the single `ErrorPresenter` between the Compact and Inline

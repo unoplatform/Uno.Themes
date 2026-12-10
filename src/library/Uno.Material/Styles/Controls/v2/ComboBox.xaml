@@ -400,6 +400,7 @@
 										<Setter Target="ErrorPresenter.(Grid.Row)" Value="1" />
 										<Setter Target="ErrorPresenter.(Grid.Column)" Value="0" />
 										<Setter Target="ErrorPresenter.(Grid.ColumnSpan)" Value="2" />
+										<Setter Target="ErrorPresenter.Margin" Value="{ThemeResource MaterialInputValidationInlineErrorsMargin}" />
 										<Setter Target="ErrorPresenter.VerticalAlignment" Value="Top" />
 										<Setter Target="ErrorPresenter.Visibility" Value="Visible" />
 										<Setter Target="ErrorBorderElement.Visibility" Value="Visible" />
