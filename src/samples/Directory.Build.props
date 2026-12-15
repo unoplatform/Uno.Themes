@@ -24,5 +24,15 @@
     <UnoCoreLoggingSingletonVersion>5.0.0</UnoCoreLoggingSingletonVersion>
   </PropertyGroup>
 
+  <!--
+    WinAppSDK heads (Simple, Material, Fluent): the Uno.UI.HotDesign package the SDK adds in Debug transitively
+    deploys Uno.Toolkit.WinUI without the Uno.UI.Toolkit assembly its XAML metadata provider needs, so WinUI's
+    first type lookup (XamlControlsResources in App.xaml) fails fast. Its global usings also clash with the
+    samples' helpers. Kept in .props so it is set before the Uno SDK's targets read it.
+  -->
+  <PropertyGroup Condition="$(TargetFramework.Contains('-windows'))">
+    <UnoDisableHotDesign>true</UnoDisableHotDesign>
+  </PropertyGroup>
+
   <Import Project="..\..\Directory.Build.props" />
 </Project>

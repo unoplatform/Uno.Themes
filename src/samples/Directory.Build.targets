@@ -1,2 +1,15 @@
 ﻿<Project>
+
+  <!--
+    WinAppSDK heads (Simple, Material, Fluent) declare their UnoIcon from SamplesApp.Shared. Uno.Resizetizer falls
+    back to Link=Identity for an icon outside the project folder, so the generated Package.appxmanifest points at
+    '..\SamplesApp.Shared\...' logos, which MSIX rejects and which are never copied to the output. Give the shared
+    icon a project-relative link instead.
+  -->
+  <Target Name="LinkSharedUnoIcon" AfterTargets="UpdatePathOfUnoIcon" BeforeTargets="UnoResizetizeCollectItems" Condition="'$(TargetPlatformIdentifier)'=='windows'">
+    <ItemGroup>
+      <UnoIcon Update="@(UnoIcon)" Link="Assets\Icons\%(Filename)%(Extension)" />
+    </ItemGroup>
+  </Target>
+
 </Project>
