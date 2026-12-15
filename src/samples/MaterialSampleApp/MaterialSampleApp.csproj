@@ -44,16 +44,6 @@
     </UnoFeatures>
   </PropertyGroup>
 
-
-  <PropertyGroup Condition="$(TargetFramework.Contains('-windows'))">
-    <!--
-      On WinAppSDK, the Uno.UI.HotDesign package the SDK adds in Debug transitively deploys Uno.Toolkit.WinUI
-      without the Uno.UI.Toolkit assembly its XAML metadata provider needs, so WinUI's first type lookup
-      (XamlControlsResources in App.xaml) fails fast. Its global usings also clash with the samples' helpers.
-    -->
-    <UnoDisableHotDesign>true</UnoDisableHotDesign>
-  </PropertyGroup>
-
   <Import Project="..\SamplesApp.Shared\SamplesApp.Shared.projitems" Label="Shared" />
 
   <ItemGroup>
