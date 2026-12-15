@@ -4,6 +4,9 @@ uid: Uno.Themes.Simple.Styles.CheckBox
 
 # CheckBox Control
 
+> [!NOTE]
+> The label uses the matching `CheckBoxForegroundUnchecked*`, `CheckBoxForegroundChecked*`, or `CheckBoxForegroundIndeterminate*` family for its check state, including pointer-over, pressed, and disabled. Glyph, background, and border overrides also use their matching check-state keys. See [semantic styles](../../semantic-styles.md) for cross-theme mappings.
+
 <!-- BEGIN GENERATED -->
 <!-- This region is generated from the Styles XAML by `dotnet run build/scripts/GenerateStyleDocs.cs`; do not edit it by hand. -->
 
@@ -32,52 +35,58 @@ IsDefaultStyle\*: Styles in this column will be set as the default implicit styl
 
 ### Themed
 
-| Key                                               | Type              | Light                     |
-| ------------------------------------------------- | ----------------- | ------------------------- |
-| `CheckBoxBackgroundChecked`                       | `SolidColorBrush` | `PrimaryBrush`            |
-| `CheckBoxBackgroundCheckedDisabled`               | `SolidColorBrush` | `OnSurfaceDisabledBrush`  |
-| `CheckBoxBackgroundCheckedPointerOver`            | `SolidColorBrush` | `PrimaryBrush`            |
-| `CheckBoxBackgroundCheckedPressed`                | `SolidColorBrush` | `PrimaryVariantDarkBrush` |
-| `CheckBoxBackgroundIndeterminate`                 | `SolidColorBrush` | `PrimaryBrush`            |
-| `CheckBoxBackgroundIndeterminateDisabled`         | `SolidColorBrush` | `OnSurfaceDisabledBrush`  |
-| `CheckBoxBackgroundIndeterminatePointerOver`      | `SolidColorBrush` | `PrimaryBrush`            |
-| `CheckBoxBackgroundIndeterminatePressed`          | `SolidColorBrush` | `PrimaryVariantDarkBrush` |
-| `CheckBoxBackgroundUnchecked`                     | `SolidColorBrush` | `SurfaceBrush`            |
-| `CheckBoxBackgroundUncheckedDisabled`             | `SolidColorBrush` | `OnSurfaceDisabledBrush`  |
-| `CheckBoxBackgroundUncheckedPointerOver`          | `SolidColorBrush` | `SurfaceBrush`            |
-| `CheckBoxBackgroundUncheckedPressed`              | `SolidColorBrush` | `PrimaryContainerBrush`   |
-| `CheckBoxBorderBrushChecked`                      | `SolidColorBrush` | `PrimaryBrush`            |
-| `CheckBoxBorderBrushCheckedDisabled`              | `SolidColorBrush` | `OutlineDisabledBrush`    |
-| `CheckBoxBorderBrushCheckedPointerOver`           | `SolidColorBrush` | `PrimaryBrush`            |
-| `CheckBoxBorderBrushCheckedPressed`               | `SolidColorBrush` | `PrimaryVariantDarkBrush` |
-| `CheckBoxBorderBrushIndeterminate`                | `SolidColorBrush` | `PrimaryBrush`            |
-| `CheckBoxBorderBrushIndeterminateDisabled`        | `SolidColorBrush` | `OutlineDisabledBrush`    |
-| `CheckBoxBorderBrushIndeterminatePointerOver`     | `SolidColorBrush` | `PrimaryBrush`            |
-| `CheckBoxBorderBrushIndeterminatePressed`         | `SolidColorBrush` | `PrimaryVariantDarkBrush` |
-| `CheckBoxBorderBrushUnchecked`                    | `SolidColorBrush` | `OutlineBrush`            |
-| `CheckBoxBorderBrushUncheckedDisabled`            | `SolidColorBrush` | `OutlineDisabledBrush`    |
-| `CheckBoxBorderBrushUncheckedPointerOver`         | `SolidColorBrush` | `OutlineBrush`            |
-| `CheckBoxBorderBrushUncheckedPressed`             | `SolidColorBrush` | `OutlineBrush`            |
-| `CheckBoxForegroundChecked`                       | `SolidColorBrush` | `OnSurfaceBrush`          |
-| `CheckBoxForegroundCheckedDisabled`               | `SolidColorBrush` | `OnSurfaceDisabledBrush`  |
-| `CheckBoxForegroundCheckedPointerOver`            | `SolidColorBrush` | `OnSurfaceBrush`          |
-| `CheckBoxForegroundCheckedPressed`                | `SolidColorBrush` | `OnSurfaceBrush`          |
-| `CheckBoxForegroundIndeterminate`                 | `SolidColorBrush` | `OnSurfaceBrush`          |
-| `CheckBoxForegroundIndeterminateDisabled`         | `SolidColorBrush` | `OnSurfaceDisabledBrush`  |
-| `CheckBoxForegroundIndeterminatePointerOver`      | `SolidColorBrush` | `OnSurfaceBrush`          |
-| `CheckBoxForegroundIndeterminatePressed`          | `SolidColorBrush` | `OnSurfaceBrush`          |
-| `CheckBoxForegroundUnchecked`                     | `SolidColorBrush` | `OnSurfaceBrush`          |
-| `CheckBoxForegroundUncheckedDisabled`             | `SolidColorBrush` | `OnSurfaceDisabledBrush`  |
-| `CheckBoxForegroundUncheckedPointerOver`          | `SolidColorBrush` | `OnSurfaceBrush`          |
-| `CheckBoxForegroundUncheckedPressed`              | `SolidColorBrush` | `OnSurfaceBrush`          |
-| `CheckBoxGlyphForegroundChecked`                  | `SolidColorBrush` | `OnPrimaryBrush`          |
-| `CheckBoxGlyphForegroundCheckedDisabled`          | `SolidColorBrush` | `OnSurfaceDisabledBrush`  |
-| `CheckBoxGlyphForegroundCheckedPointerOver`       | `SolidColorBrush` | `OnPrimaryBrush`          |
-| `CheckBoxGlyphForegroundCheckedPressed`           | `SolidColorBrush` | `OnPrimaryBrush`          |
-| `CheckBoxGlyphForegroundIndeterminate`            | `SolidColorBrush` | `OnPrimaryBrush`          |
-| `CheckBoxGlyphForegroundIndeterminateDisabled`    | `SolidColorBrush` | `OnSurfaceDisabledBrush`  |
-| `CheckBoxGlyphForegroundIndeterminatePointerOver` | `SolidColorBrush` | `OnPrimaryBrush`          |
-| `CheckBoxGlyphForegroundIndeterminatePressed`     | `SolidColorBrush` | `OnPrimaryBrush`          |
+| Key                                                    | Type              | Light                    |
+| ------------------------------------------------------ | ----------------- | ------------------------ |
+| `CheckBoxBackgroundChecked`                            | `SolidColorBrush` | `PrimaryBrush`           |
+| `CheckBoxBackgroundCheckedDisabled`                    | `SolidColorBrush` | `OnSurfaceDisabledBrush` |
+| `CheckBoxBackgroundCheckedPointerOver`                 | `SolidColorBrush` | `PrimaryBrush`           |
+| `CheckBoxBackgroundCheckedPressed`                     | `SolidColorBrush` | `PrimaryBrush`           |
+| `CheckBoxBackgroundIndeterminate`                      | `SolidColorBrush` | `PrimaryBrush`           |
+| `CheckBoxBackgroundIndeterminateDisabled`              | `SolidColorBrush` | `OnSurfaceDisabledBrush` |
+| `CheckBoxBackgroundIndeterminatePointerOver`           | `SolidColorBrush` | `PrimaryBrush`           |
+| `CheckBoxBackgroundIndeterminatePressed`               | `SolidColorBrush` | `PrimaryBrush`           |
+| `CheckBoxBackgroundUnchecked`                          | `SolidColorBrush` | `SurfaceBrush`           |
+| `CheckBoxBackgroundUncheckedDisabled`                  | `SolidColorBrush` | `OnSurfaceDisabledBrush` |
+| `CheckBoxBackgroundUncheckedPointerOver`               | `SolidColorBrush` | `SurfaceBrush`           |
+| `CheckBoxBackgroundUncheckedPressed`                   | `SolidColorBrush` | `SurfaceBrush`           |
+| `CheckBoxBorderBrushChecked`                           | `SolidColorBrush` | `PrimaryBrush`           |
+| `CheckBoxBorderBrushCheckedDisabled`                   | `SolidColorBrush` | `OutlineDisabledBrush`   |
+| `CheckBoxBorderBrushCheckedPointerOver`                | `SolidColorBrush` | `PrimaryBrush`           |
+| `CheckBoxBorderBrushCheckedPressed`                    | `SolidColorBrush` | `PrimaryBrush`           |
+| `CheckBoxBorderBrushIndeterminate`                     | `SolidColorBrush` | `PrimaryBrush`           |
+| `CheckBoxBorderBrushIndeterminateDisabled`             | `SolidColorBrush` | `OutlineDisabledBrush`   |
+| `CheckBoxBorderBrushIndeterminatePointerOver`          | `SolidColorBrush` | `PrimaryBrush`           |
+| `CheckBoxBorderBrushIndeterminatePressed`              | `SolidColorBrush` | `PrimaryBrush`           |
+| `CheckBoxBorderBrushUnchecked`                         | `SolidColorBrush` | `OutlineBrush`           |
+| `CheckBoxBorderBrushUncheckedDisabled`                 | `SolidColorBrush` | `OutlineDisabledBrush`   |
+| `CheckBoxBorderBrushUncheckedPointerOver`              | `SolidColorBrush` | `OutlineBrush`           |
+| `CheckBoxBorderBrushUncheckedPressed`                  | `SolidColorBrush` | `OutlineBrush`           |
+| `CheckBoxForegroundChecked`                            | `SolidColorBrush` | `OnSurfaceBrush`         |
+| `CheckBoxForegroundCheckedDisabled`                    | `SolidColorBrush` | `OnSurfaceDisabledBrush` |
+| `CheckBoxForegroundCheckedPointerOver`                 | `SolidColorBrush` | `OnSurfaceBrush`         |
+| `CheckBoxForegroundCheckedPressed`                     | `SolidColorBrush` | `OnSurfaceBrush`         |
+| `CheckBoxForegroundIndeterminate`                      | `SolidColorBrush` | `OnSurfaceBrush`         |
+| `CheckBoxForegroundIndeterminateDisabled`              | `SolidColorBrush` | `OnSurfaceDisabledBrush` |
+| `CheckBoxForegroundIndeterminatePointerOver`           | `SolidColorBrush` | `OnSurfaceBrush`         |
+| `CheckBoxForegroundIndeterminatePressed`               | `SolidColorBrush` | `OnSurfaceBrush`         |
+| `CheckBoxForegroundUnchecked`                          | `SolidColorBrush` | `OnSurfaceBrush`         |
+| `CheckBoxForegroundUncheckedDisabled`                  | `SolidColorBrush` | `OnSurfaceDisabledBrush` |
+| `CheckBoxForegroundUncheckedPointerOver`               | `SolidColorBrush` | `OnSurfaceBrush`         |
+| `CheckBoxForegroundUncheckedPressed`                   | `SolidColorBrush` | `OnSurfaceBrush`         |
+| `CheckBoxGlyphForegroundChecked`                       | `SolidColorBrush` | `OnPrimaryBrush`         |
+| `CheckBoxGlyphForegroundCheckedDisabled`               | `SolidColorBrush` | `OnSurfaceDisabledBrush` |
+| `CheckBoxGlyphForegroundCheckedPointerOver`            | `SolidColorBrush` | `OnPrimaryBrush`         |
+| `CheckBoxGlyphForegroundCheckedPressed`                | `SolidColorBrush` | `OnPrimaryBrush`         |
+| `CheckBoxGlyphForegroundIndeterminate`                 | `SolidColorBrush` | `OnPrimaryBrush`         |
+| `CheckBoxGlyphForegroundIndeterminateDisabled`         | `SolidColorBrush` | `OnSurfaceDisabledBrush` |
+| `CheckBoxGlyphForegroundIndeterminatePointerOver`      | `SolidColorBrush` | `OnPrimaryBrush`         |
+| `CheckBoxGlyphForegroundIndeterminatePressed`          | `SolidColorBrush` | `OnPrimaryBrush`         |
+| `CheckBoxStateLayerBackgroundCheckedPointerOver`       | `SolidColorBrush` | `OnPrimaryHoverBrush`    |
+| `CheckBoxStateLayerBackgroundCheckedPressed`           | `SolidColorBrush` | `OnPrimaryPressedBrush`  |
+| `CheckBoxStateLayerBackgroundIndeterminatePointerOver` | `SolidColorBrush` | `OnPrimaryHoverBrush`    |
+| `CheckBoxStateLayerBackgroundIndeterminatePressed`     | `SolidColorBrush` | `OnPrimaryPressedBrush`  |
+| `CheckBoxStateLayerBackgroundUncheckedPointerOver`     | `SolidColorBrush` | `OnSurfaceHoverBrush`    |
+| `CheckBoxStateLayerBackgroundUncheckedPressed`         | `SolidColorBrush` | `OnSurfacePressedBrush`  |
 
 The Dark theme uses the same values as Light.
 

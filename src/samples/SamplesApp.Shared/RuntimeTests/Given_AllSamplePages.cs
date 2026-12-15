@@ -49,6 +49,11 @@ public class Given_AllSamplePages
 					failures.Add($"{sample.ViewType.Name}: {ex.GetBaseException().Message}");
 				}
 			}
+
+			// Unload the last page here: a page that puts process-wide state back when it unloads (Input
+			// Validation) must not do it in the middle of the next test.
+			UnitTestsUIContentHelper.Content = null;
+			await UnitTestsUIContentHelper.WaitForIdle();
 		}
 
 		Assert.AreEqual(0, failures.Count, "Sample pages failed to open:\n" + string.Join("\n", failures));

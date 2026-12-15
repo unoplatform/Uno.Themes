@@ -4,6 +4,8 @@ uid: Uno.Themes.Styles.RatingControl
 
 # RatingControl Control
 
+The tables below describe Material. A selected rating uses `RatingControlSelectedForeground` normally and `RatingControlSelectedForegroundPointerOver` while hovered. The secondary style uses the corresponding `SecondaryRatingControl*` keys. Override these state resources independently to customize the selected and hovered appearances.
+
 <!-- BEGIN GENERATED -->
 <!-- This region is generated from the Styles XAML by `dotnet run build/scripts/GenerateStyleDocs.cs`; do not edit it by hand. -->
 

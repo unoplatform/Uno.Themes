@@ -4,6 +4,8 @@ uid: Uno.Themes.Styles.CalendarDatePicker
 
 # CalendarDatePicker Control
 
+The tables below describe Material. Use `CalendarDatePickerCalendarGlyphForeground` for the normal calendar icon and `CalendarDatePickerCalendarGlyphForegroundDisabled` for its disabled state. These resources customize the icon independently of the displayed date text.
+
 <!-- BEGIN GENERATED -->
 <!-- This region is generated from the Styles XAML by `dotnet run build/scripts/GenerateStyleDocs.cs`; do not edit it by hand. -->
 

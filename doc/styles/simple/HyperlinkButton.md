@@ -4,6 +4,9 @@ uid: Uno.Themes.Simple.Styles.HyperlinkButton
 
 # HyperlinkButton Control
 
+> [!NOTE]
+> `SimpleSecondaryHyperlinkButtonStyle` consumes its own `SecondaryHyperlinkButtonForeground*` keys for normal, pointer-over, pressed, and disabled states, for both content and underline, without changing primary links in the same resource scope.
+
 <!-- BEGIN GENERATED -->
 <!-- This region is generated from the Styles XAML by `dotnet run build/scripts/GenerateStyleDocs.cs`; do not edit it by hand. -->
 

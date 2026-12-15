@@ -13,6 +13,8 @@ Overriding resources from Uno Material can be done at the App level, Page level,
 
 Lightweight styling is surgical — one key at a time. To change the app's whole color theme at once, generate it from a single [seed color](seed-colors.md) instead; a lightweight override you define always wins over seed-generated values, so the two combine cleanly.
 
+The examples below use Material v2. All three themes expose the semantic style names, with design-system-specific mappings and resource scopes. Check [semantic override compatibility](semantic-styles.md#override-compatibility), the [Simple control reference](simple-controls-styles.md), and the [Fluent section](#fluent-theme) when sharing overrides across themes. For a color-role change that should regenerate brushes, put the `*Color` override in the theme's `Colors.OverrideDictionary`; a page-local color resource alone does not rebuild the theme's brushes.
+
 > [!Video https://www.youtube-nocookie.com/embed/5CsJHMTlNAw]
 
 ## App/Page level styling
@@ -50,7 +52,7 @@ The most common way to override resources is at the App level. This is done by a
 </ResourceDictionary.MergedDictionaries>
 ```
 
-Notice the `ResourceDictionary.ThemeDictionaries` element. This is where you can override resources for each theme. In the example above, we are overriding the resources for both the Light and Default themes. The Light theme is used when the device is in Light mode, and the Default theme is used when the device is in Dark mode. Below is an example of the same `Button` using the `FilledButtonStyle` from Uno Material, but with the overrides from above applied to both the Light and Dark themes.
+Use `ResourceDictionary.ThemeDictionaries` to override resources per appearance. In the example above, `Light` supplies the Light values and `Default` supplies the fallback for other appearances, including Dark. Use a `Dark` dictionary when an override should apply only in Dark mode. Nested merged dictionaries are supported; later merged children win, while entries declared directly in their parent dictionary take precedence over those children. Below is the same `Button` using `FilledButtonStyle` with the overrides applied in Light and Dark.
 
 ![Material - Button lightweight styling themes](assets/lightweight-styling-theme-comparison.png)
 
@@ -140,7 +142,7 @@ With this XAML, we are given the following visual result, notice the third Butto
 
 ## C# Markup
 
-All Lightweight Styling resource keys can also be used in C# Markup through a collection of static helper classes available in the [Uno.Themes.WinUI.Markup](https://www.nuget.org/packages/Uno.Themes.WinUI.Markup/) NuGet package. The following code shows how to override several `FilledButton` resources in C# from the previous XAML example above. Notice that the `Button` is still using the `FilledButtonStyle` from Uno Material, but the resources are being overridden.
+Many lightweight styling resource keys have C# Markup helpers in the [Uno.Themes.WinUI.Markup](https://www.nuget.org/packages/Uno.Themes.WinUI.Markup/) package. The following code shows how to override several `FilledButton` resources from the previous XAML example. The `Button` keeps its semantic style while its resources change. Helpers name the same underlying XAML keys and inherit the same theme/override limitations; see [C# Markup compatibility](semantic-styles.md#c-markup-compatibility) for typed resources, upgrade guidance, and scoped binding behavior.
 
 ```csharp
 // basic filled button
@@ -232,6 +234,25 @@ For more information about the lightweight styling resource keys used in each co
 
 > [!NOTE]
 > The per-control pages, the Material pages above and their Simple counterparts, list every resource key the control's styles define. An override takes effect only for a key that the control template actually reads, and some listed keys are defined without being read. For example, the [Simple Slider page](styles/simple/Slider.md) lists both `SimpleSliderCornerRadius` and `SliderCornerRadius`, but the style reads `SliderCornerRadius`, so only an override of that key changes the corner radius. If an override has no visible effect, check which key the template uses in the style's XAML source in the [Uno.Themes repository](https://github.com/unoplatform/Uno.Themes/tree/master/src/library).
+
+## Fluent theme
+
+Under [`FluentTheme`](fluent-getting-started.md), controls are rendered by the **built-in WinUI templates**, which read Fluent's own per-control resources (`AccentButtonBackground`, `TextControlForeground`, `ToggleSwitchFillOn`, …) rather than the semantic keys above. Lightweight styling works exactly as in a plain WinUI app: override the Fluent key, at any scope.
+
+```xml
+<Page.Resources>
+    <SolidColorBrush x:Key="AccentButtonBackground" Color="DarkGreen" />
+</Page.Resources>
+
+<!-- FilledButtonStyle is the Fluent accent button -->
+<Button Content="Save" Style="{StaticResource FilledButtonStyle}" />
+```
+
+- For **CheckBox, RadioButton, and Slider**, most of the documented key names already *are* WinUI's (`CheckBoxCheckBackgroundFillChecked`, `RadioButtonOuterEllipseStroke`, `SliderTrackValueFill`, …), so the same override works under every theme.
+- The semantic per-control keys that differ from Fluent's (`FilledButtonBackground`, `TextButtonForeground`, `IconButtonForeground`, `OutlinedTextBox*`, `ToggleSwitchKnobOnFill`, …) have no effect under `FluentTheme`.
+- To recolor the accent app-wide, set a seed or a `PrimaryColor` override: the built-in accent controls follow it ([seed → accent cascade](seed-colors.md#fluenttheme-seed--accent-cascade)).
+- `FluentTheme` defines the shared accent resources itself: the `SystemAccentColor*` shades, `AccentFillColor*`, `AccentTextFillColor*`, `TextOnAccentFillColor*` and the legacy `SystemControl*Accent*` brushes. To override one of those at application scope, define it in `Application.Resources` itself or in a dictionary merged after `FluentTheme`; a dictionary merged before it is shadowed. Redefined `SystemAccentColor*` shades are the exception: `FluentTheme` reads them wherever they sit at application scope ([behavior notes](fluent-getting-started.md#behavior-notes)). Per-control keys such as `AccentButtonBackground` work at any scope.
+- `TextButtonStyle` and `IconButtonStyle` are Fluent subtle buttons: transparent at rest, `SubtleFillColorSecondary` / `SubtleFillColorTertiary` on hover / press, no border.
 
 ## Toolkit
 

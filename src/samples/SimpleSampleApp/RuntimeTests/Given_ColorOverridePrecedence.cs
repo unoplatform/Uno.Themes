@@ -23,6 +23,91 @@ namespace Uno.Themes.Samples.RuntimeTests;
 [TestClass]
 public class Given_ColorOverridePrecedence
 {
+	[TestMethod]
+	[RunsOnUIThread]
+	[DataRow(false)]
+	[DataRow(true)]
+	public void When_ColorOverridesAreNested_SharedBrushesPreserveBothAppearances(bool nestedInsideAppearance)
+	{
+		var overrides = new ResourceDictionary();
+		var earlier = new ResourceDictionary { ["PrimaryColor"] = Microsoft.UI.Colors.Yellow };
+		var child = new ResourceDictionary();
+		var light = new ResourceDictionary { ["PrimaryColor"] = Microsoft.UI.Colors.Red, ["HoverOpacity"] = 0.21 };
+		var dark = new ResourceDictionary { ["PrimaryColor"] = Microsoft.UI.Colors.Blue, ["HoverOpacity"] = 0.67 };
+		if (nestedInsideAppearance)
+		{
+			var lightWrapper = new ResourceDictionary();
+			lightWrapper.MergedDictionaries.Add(light);
+			var darkWrapper = new ResourceDictionary();
+			darkWrapper.MergedDictionaries.Add(dark);
+			child.ThemeDictionaries["Light"] = lightWrapper;
+			child.ThemeDictionaries["Default"] = darkWrapper;
+		}
+		else
+		{
+			child.ThemeDictionaries["Light"] = light;
+			child.ThemeDictionaries["Default"] = dark;
+		}
+		overrides.MergedDictionaries.Add(earlier);
+		overrides.MergedDictionaries.Add(child);
+		var theme = new SimpleTheme();
+		theme.Colors = new ThemeColors { PrimarySeed = SeedPurple, OverrideDictionary = overrides };
+		AssertBranchBrush(theme, "Light", "PrimaryBrush", Microsoft.UI.Colors.Red, 1);
+		AssertBranchBrush(theme, "Default", "PrimaryBrush", Microsoft.UI.Colors.Blue, 1);
+		AssertBranchBrush(theme, "Light", "PrimaryHoverBrush", Microsoft.UI.Colors.Red, 0.21);
+		AssertBranchBrush(theme, "Default", "PrimaryHoverBrush", Microsoft.UI.Colors.Blue, 0.67);
+
+		// An own value outranks merged children in normal XAML resolution.
+		overrides["PrimaryColor"] = Microsoft.UI.Colors.Green;
+		theme.DefaultSpacing = 6;
+		AssertBranchBrush(theme, "Light", "PrimaryBrush", Microsoft.UI.Colors.Green, 1);
+		AssertBranchBrush(theme, "Default", "PrimaryBrush", Microsoft.UI.Colors.Green, 1);
+	}
+
+	[TestMethod]
+	[RunsOnUIThread]
+	public void When_HighContrastOverrideIsAbsent_SharedBrushesPreferDarkOverDefault()
+	{
+		var overrides = new ResourceDictionary();
+		overrides.ThemeDictionaries["Dark"] = new ResourceDictionary { ["PrimaryColor"] = Microsoft.UI.Colors.Blue };
+		overrides.ThemeDictionaries["Default"] = new ResourceDictionary { ["PrimaryColor"] = Microsoft.UI.Colors.Red };
+		var theme = new SimpleTheme { Colors = new ThemeColors { OverrideDictionary = overrides } };
+		AssertBranchBrush(theme, "HighContrast", "PrimaryBrush", Microsoft.UI.Colors.Blue, 1);
+		overrides.ThemeDictionaries["HighContrast"] = new ResourceDictionary { ["PrimaryColor"] = Microsoft.UI.Colors.Green };
+		theme.DefaultSpacing = 6;
+		AssertBranchBrush(theme, "HighContrast", "PrimaryBrush", Microsoft.UI.Colors.Green, 1);
+	}
+
+	private static void AssertBranchBrush(ResourceDictionary dictionary, string appearance, string key, Color color, double opacity)
+	{
+		var brush = FindOwnBranchBrush(dictionary, appearance, key);
+		Assert.IsNotNull(brush, $"[{appearance}] {key} must resolve from the theme's own dictionaries.");
+		Assert.AreEqual(color, brush.Color, $"[{appearance}] {key}");
+		Assert.AreEqual(opacity, brush.Opacity, 0.001, $"[{appearance}] {key} opacity");
+	}
+
+	private static SolidColorBrush? FindOwnBranchBrush(ResourceDictionary dictionary, string appearance, string key)
+	{
+		for (var i = dictionary.MergedDictionaries.Count - 1; i >= 0; i--)
+		{
+			if (FindOwnBranchBrush(dictionary.MergedDictionaries[i], appearance, key) is { } merged)
+			{
+				return merged;
+			}
+		}
+		if (dictionary.ThemeDictionaries.TryGetValue(appearance, out var value) && value is ResourceDictionary branch)
+		{
+			foreach (var entry in branch)
+			{
+				if (Equals(entry.Key, key) && entry.Value is SolidColorBrush brush)
+				{
+					return brush;
+				}
+			}
+		}
+		return null;
+	}
+
 	// A distinctive blue that is clearly not from any default palette.
 	private static readonly Color OverrideBlue = Color.FromArgb(0xFF, 0x21, 0x96, 0xF3);
 
@@ -161,9 +246,9 @@ public class Given_ColorOverridePrecedence
 	[RunsOnUIThread]
 	public void When_ConstructedWithColorOverride_Then_OverrideResolvesThroughTheTheme()
 	{
-		// SimpleTheme merges the constructor override into its URI-backed palette, which BaseTheme
-		// then clones on WinUI. The clone re-reads the palette's Source, so this guards that the
-		// runtime-merged override is carried over rather than dropped with the reload.
+		// The constructor override is its own color layer, merged next to Simple's URI-backed palette,
+		// which BaseTheme clones on WinUI by re-reading its Source. This guards that the override's
+		// keys still resolve through the theme alongside that reload.
 		const string MarkerKey = "CtorOverrideMarkerColor";
 		var theme = new SimpleTheme(colorOverride: CreateColorAndBrushOverride(MarkerKey, "CtorOverrideMarkerBrush", OverrideBlue));
 		var container = new Grid();
@@ -172,6 +257,71 @@ public class Given_ColorOverridePrecedence
 		Assert.IsTrue(container.Resources.TryGetValue(MarkerKey, out var value),
 			"A key from the constructor color override should resolve through the theme.");
 		Assert.AreEqual(OverrideBlue, (Color)value);
+	}
+
+	// SimpleTheme used to merge the constructor override into its own palette, whose Light/Default
+	// branches are read before its merged dictionaries: an override of a palette key such as PrimaryColor
+	// lost to the Simple value, in the brushes and in a plain lookup alike.
+	[TestMethod]
+	[RunsOnUIThread]
+	[DataRow("Light", null)]
+	[DataRow("Default", null)]
+	[DataRow("Light", "Light")]
+	[DataRow("Default", "Dark")]
+	[DataRow("Default", "Default")]
+	public void When_ConstructedWithPaletteKeyOverride_Then_ItWinsOverTheSimplePalette(string branchKey, string? overrideThemeKey)
+	{
+		var overrideDict = new ResourceDictionary();
+		var overrideTarget = overrideDict;
+		if (overrideThemeKey is { })
+		{
+			overrideDict.ThemeDictionaries[overrideThemeKey] = overrideTarget = new ResourceDictionary();
+		}
+		overrideTarget["PrimaryColor"] = OverrideBlue;
+
+		var theme = new SimpleTheme(colorOverride: overrideDict);
+
+		Assert.AreEqual(OverrideBlue, FindThemedValue(theme, branchKey, "PrimaryColor"),
+			$"PrimaryColor ({branchKey}) must follow the constructor override");
+		foreach (var brushKey in new[] { "PrimaryBrush", "PrimaryHoverBrush", "PrimaryPressedBrush" })
+		{
+			var brush = FindThemedValue(theme, branchKey, brushKey) as SolidColorBrush;
+			Assert.IsNotNull(brush, $"{brushKey} ({branchKey}) should resolve to a SolidColorBrush");
+			Assert.AreEqual(OverrideBlue, brush.Color, $"{brushKey} ({branchKey}) must follow the constructor override");
+		}
+	}
+
+	// The framework's order: a dictionary's own theme branch (exact key, then Default), its own entries,
+	// then its merged dictionaries, last merged first.
+	private static object? FindThemedValue(ResourceDictionary dictionary, string branchKey, string key)
+	{
+		foreach (var themeKey in branchKey == "Light" ? new[] { "Light", "Default" } : new[] { "Dark", "Default" })
+		{
+			if (dictionary.ThemeDictionaries.TryGetValue(themeKey, out var candidate)
+				&& candidate is ResourceDictionary branch
+				&& FindThemedValue(branch, branchKey, key) is { } themed)
+			{
+				return themed;
+			}
+		}
+
+		foreach (var pair in dictionary)
+		{
+			if (Equals(pair.Key, key))
+			{
+				return pair.Value;
+			}
+		}
+
+		for (var i = dictionary.MergedDictionaries.Count - 1; i >= 0; i--)
+		{
+			if (FindThemedValue(dictionary.MergedDictionaries[i], branchKey, key) is { } nested)
+			{
+				return nested;
+			}
+		}
+
+		return null;
 	}
 
 	[TestMethod]

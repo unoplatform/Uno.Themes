@@ -64,8 +64,21 @@ internal static class ThemesConstants
 	public static readonly string[] ThemeDictionaryKeys = { "Light", "Default" };
 
 	/// <summary>
-	/// Every theme dictionary declared by <c>SharedColors.xaml</c>, paired with the color theme keys
-	/// its brushes are resolved from, in decreasing precedence.
+	/// The theme dictionary keys a light-theme color is read from, in probing order: a consumer writes
+	/// <c>Light</c>; <c>Default</c> is the framework's fallback for any theme.
+	/// </summary>
+	public static readonly string[] LightColorThemes = { "Light", "Default" };
+
+	/// <summary>
+	/// The theme dictionary keys a dark-theme color is read from, in probing order: a consumer writes
+	/// <c>Dark</c>, the libraries write <c>Default</c>.
+	/// </summary>
+	public static readonly string[] DarkColorThemes = { "Dark", "Default" };
+
+	/// <summary>
+	/// Every theme dictionary of the semantic brush dictionary — the one
+	/// <c>SemanticBrushUpdater.CreateBrushes</c> builds, mirroring <c>SharedColors.xaml</c> — paired
+	/// with the color theme keys its brushes are resolved from, in decreasing precedence.
 	/// </summary>
 	/// <remarks>
 	/// <para>
@@ -85,37 +98,30 @@ internal static class ThemesConstants
 	/// </remarks>
 	public static readonly (string BrushTheme, string[] ColorThemes)[] BrushThemeSources =
 	{
-		("Light", new[] { "Light", "Default" }),
-		("Default", new[] { "Dark", "Default" }),
+		("Light", LightColorThemes),
+		("Default", DarkColorThemes),
 		("HighContrast", new[] { "HighContrast", "Dark", "Default" }),
 	};
 
 	/// <summary>
-	/// Every semantic color role declared in <c>SharedColorPalette.xaml</c> and consumed by the
-	/// brushes in <c>SharedColors.xaml</c>. Order is irrelevant; completeness is not — a role
-	/// missing here keeps its parse-time brush color when a seed or override changes it.
-	/// </summary>
-	public static readonly string[] SemanticColorKeys =
-	{
-		"PrimaryColor", "OnPrimaryColor", "PrimaryContainerColor", "OnPrimaryContainerColor",
-		"PrimaryInverseColor", "PrimaryVariantDarkColor", "PrimaryVariantLightColor",
-		"SecondaryColor", "OnSecondaryColor", "SecondaryContainerColor", "OnSecondaryContainerColor",
-		"SecondaryVariantDarkColor", "SecondaryVariantLightColor",
-		"TertiaryColor", "OnTertiaryColor", "TertiaryContainerColor", "OnTertiaryContainerColor",
-		"ErrorColor", "OnErrorColor", "ErrorContainerColor", "OnErrorContainerColor",
-		"BackgroundColor", "OnBackgroundColor",
-		"SurfaceColor", "OnSurfaceColor", "SurfaceVariantColor", "OnSurfaceVariantColor",
-		"SurfaceInverseColor", "OnSurfaceInverseColor", "SurfaceTintColor",
-		"OutlineColor", "OutlineVariantColor",
-	};
-
-	/// <summary>
-	/// The interaction-state suffixes <c>SharedColors.xaml</c> appends between a color role and
-	/// <c>Brush</c> — e.g. <c>Primary</c> + <c>Hover</c> + <c>Brush</c>. The empty entry is the
+	/// The interaction-state suffixes appended between a color role (<see cref="SemanticColorKeys"/>)
+	/// and <c>Brush</c> — e.g. <c>Primary</c> + <c>Hover</c> + <c>Brush</c>. The empty entry is the
 	/// opaque base brush.
 	/// </summary>
 	public static readonly string[] BrushStateSuffixes =
 	{
 		"", "Hover", "Focused", "Pressed", "Dragged", "Selected", "Medium", "Low", "Disabled",
 	};
+
+	/// <summary>
+	/// The one role in <see cref="SemanticColorKeys.All"/> with only the base brush: it has none of the
+	/// <see cref="BrushStateSuffixes"/> variants.
+	/// </summary>
+	public const string StatelessBrushColorKey = SemanticColorKeys.SurfaceTint;
+
+	/// <summary>
+	/// The one role in <see cref="SemanticColorKeys.All"/> with no brushes at all: <c>SharedColors.xaml</c>
+	/// declares none for it, so the brush dictionary built in code must not either.
+	/// </summary>
+	public const string BrushlessColorKey = SemanticColorKeys.Shadow;
 }

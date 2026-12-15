@@ -1,5 +1,6 @@
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
+using Microsoft.UI.Xaml.Controls.Primitives;
 using Microsoft.UI.Xaml.Markup;
 using Microsoft.UI.Xaml.Shapes;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
@@ -17,6 +18,26 @@ namespace Uno.Themes.Samples.RuntimeTests;
 [TestClass]
 public class Given_DesignTokens
 {
+	[TestMethod]
+	[RunsOnUIThread]
+	[DataRow(-1.0)]
+	[DataRow(double.NaN)]
+	[DataRow(double.PositiveInfinity)]
+	[DataRow(double.NegativeInfinity)]
+	[DataRow(double.MaxValue)]
+	public void When_CornerRadiusIsInvalid_SemanticTokensUseValidDefaults(double radius)
+	{
+		// FluentTheme's half (it also re-points the native ControlCornerRadius) lives in Given_FluentDesignTokens.
+		var theme = new SimpleTheme { DefaultCornerRadius = radius };
+		Assert.AreEqual(0.0, (double)theme["Radius0"]);
+		Assert.AreEqual(4.0, (double)theme["Radius100"]);
+		Assert.AreEqual(new CornerRadius(20), (CornerRadius)theme["Radius500CornerRadius"]);
+		theme.DefaultCornerRadius = 0;
+		Assert.AreEqual(new CornerRadius(0), (CornerRadius)theme["Radius500CornerRadius"], "Zero is an explicit valid shape setting.");
+		theme.DefaultCornerRadius = 6;
+		Assert.AreEqual(new CornerRadius(30), (CornerRadius)theme["Radius500CornerRadius"]);
+	}
+
 	// ─────────────────────────────────────────────────────────────────────
 	// Helpers
 	// ─────────────────────────────────────────────────────────────────────
@@ -443,6 +464,35 @@ public class Given_DesignTokens
 		Assert.AreEqual(track.ActualHeight / 2, track.RadiusY, 0.001);
 	}
 
+	// The icon buttons are fixed 40px circles at every DefaultCornerRadius. They used RadiusFull (9999),
+	// which only draws a circle while the button is square: Uno and WinUI fit an oversized radius to each
+	// edge apart, so it becomes half the width by half the height (unoplatform/Uno.Themes#1789).
+	[TestMethod]
+	[RunsOnUIThread]
+	[DataRow("SimpleIconButtonStyle", 0.0)]
+	[DataRow("SimpleIconButtonStyle", 4.0)]
+	[DataRow("SimpleIconButtonStyle", 16.0)]
+	[DataRow("SimpleIconToggleButtonStyle", 0.0)]
+	[DataRow("SimpleIconToggleButtonStyle", 4.0)]
+	[DataRow("SimpleIconToggleButtonStyle", 16.0)]
+	public async Task When_IconButtonLoaded_Then_RadiusIsHalfItsSide(string styleKey, double baseRadius)
+	{
+		var (container, _) = CreateThemedContainer(cornerRadius: baseRadius);
+		var style = (Style)container.Resources[styleKey];
+		Control button = style.TargetType == typeof(ToggleButton)
+			? new ToggleButton { Content = "+", Style = style }
+			: new Button { Content = "+", Style = style };
+		container.Children.Add(button);
+
+		UnitTestsUIContentHelper.Content = container;
+		await UnitTestsUIContentHelper.WaitForLoaded(button);
+		await UnitTestsUIContentHelper.WaitForIdle();
+
+		Assert.AreEqual(40.0, button.ActualHeight, 0.001, $"{styleKey} is a fixed 40px square.");
+		Assert.AreEqual(new CornerRadius(button.ActualHeight / 2), button.CornerRadius,
+			$"{styleKey} at base={baseRadius}: a circle is half its side, not an unbounded radius.");
+	}
+
 	// ═══════════════════════════════════════════════════════════════════════
 	// 8. DEFAULT SPACING — base unit; the density mode scales it (×0.75/×1/×1.25)
 	// ═══════════════════════════════════════════════════════════════════════
@@ -695,5 +745,124 @@ public class Given_DesignTokens
 			Assert.AreEqual(expected, GetResource<double>(container, key), 0.001,
 				$"{key} must not follow DefaultSpacing (DefaultSpacing={spacing})");
 		}
+	}
+
+	// ═══════════════════════════════════════════════════════════════════════
+	// LAYER REUSE — a rebuild regenerates only the layers whose input changed (#1786)
+	// ═══════════════════════════════════════════════════════════════════════
+
+	/// <summary>The generated layer of <paramref name="theme"/> declaring <paramref name="tokenKey"/>.</summary>
+	private static ResourceDictionary FindTokenLayer(SimpleTheme theme, string tokenKey)
+	{
+		foreach (var merged in theme.MergedDictionaries)
+		{
+			if (merged.ThemeDictionaries.TryGetValue("Default", out var themed)
+				&& themed is ResourceDictionary dictionary
+				&& dictionary.ContainsKey(tokenKey))
+			{
+				return merged;
+			}
+		}
+
+		Assert.Fail($"No generated layer declares '{tokenKey}'");
+		return null!;
+	}
+
+	[TestMethod]
+	[RunsOnUIThread]
+	public void When_ColorsChange_Then_TokenLayersAreReused()
+	{
+		// Arrange
+		var theme = new SimpleTheme();
+		var spacing = FindTokenLayer(theme, "Space100");
+		var shape = FindTokenLayer(theme, "Radius100");
+		var cappedRadii = FindTokenLayer(theme, "SimpleShapeControl");
+		var density = FindTokenLayer(theme, "TouchTargetMinSize");
+
+		// Act: the usual App.xaml shape assigns Colors after construction, then a seed changes.
+		theme.Colors = new ThemeColors { PrimarySeed = Microsoft.UI.Colors.Purple };
+		theme.Colors.PrimarySeed = Microsoft.UI.Colors.Teal;
+
+		// Assert
+		Assert.AreSame(spacing, FindTokenLayer(theme, "Space100"), "A color change must not regenerate the spacing scale");
+		Assert.AreSame(shape, FindTokenLayer(theme, "Radius100"), "A color change must not regenerate the shape scale");
+		Assert.AreSame(cappedRadii, FindTokenLayer(theme, "SimpleShapeControl"), "A color change must not regenerate the capped radii");
+		Assert.AreSame(density, FindTokenLayer(theme, "TouchTargetMinSize"), "A color change must not regenerate the density tokens");
+	}
+
+	[TestMethod]
+	[RunsOnUIThread]
+	public void When_ATokenInputChanges_Then_OnlyItsLayerIsRegenerated()
+	{
+		// Arrange
+		var (container, theme) = CreateThemedContainer();
+		var spacing = FindTokenLayer(theme, "Space100");
+		var shape = FindTokenLayer(theme, "Radius100");
+
+		// Act
+		theme.DefaultSpacing = 6;
+
+		// Assert
+		Assert.AreNotSame(spacing, FindTokenLayer(theme, "Space100"), "A new DefaultSpacing must regenerate the spacing scale");
+		Assert.AreEqual(6.0, GetResource<double>(container, "Space100"), 0.001);
+		Assert.AreSame(shape, FindTokenLayer(theme, "Radius100"), "A spacing change must not regenerate the shape scale");
+
+		// Act: density shares the spacing layer; radius drives the shape scale and the capped radii.
+		spacing = FindTokenLayer(theme, "Space100");
+		theme.DefaultDensity = Density.Compact;
+		theme.DefaultCornerRadius = 8;
+
+		// Assert
+		Assert.AreNotSame(spacing, FindTokenLayer(theme, "Space100"), "A new DefaultDensity must regenerate the spacing scale");
+		Assert.AreEqual(4.5, GetResource<double>(container, "Space100"), 0.001);
+		Assert.AreNotSame(shape, FindTokenLayer(theme, "Radius100"), "A new DefaultCornerRadius must regenerate the shape scale");
+		Assert.AreEqual(8.0, GetResource<double>(container, "Radius100"), 0.001);
+		Assert.AreEqual(10.0, GetResource<double>(container, "SimpleShapeControl"), 0.001,
+			"The capped radii must be regenerated with the shape scale (min(8 × 2, 10))");
+	}
+
+	[TestMethod]
+	[RunsOnUIThread]
+	public void When_FontFamilyIsSet_Then_TypefaceLayerIsReusedUntilItChanges()
+	{
+		// Arrange
+		var chosen = new FontFamily("Segoe UI");
+		var theme = new SimpleTheme { DefaultFontFamily = chosen };
+		var typefaces = FindTypefaceLayer(theme, "BodySmallFontFamily", chosen);
+		var aliases = FindTypefaceLayer(theme, "SimpleButtonFontFamily", chosen);
+
+		// Act
+		theme.Colors = new ThemeColors { PrimarySeed = Microsoft.UI.Colors.Purple };
+
+		// Assert
+		Assert.AreSame(typefaces, FindTypefaceLayer(theme, "BodySmallFontFamily", chosen), "A color change must not regenerate the typeface scale");
+		Assert.AreSame(aliases, FindTypefaceLayer(theme, "SimpleButtonFontFamily", chosen), "A color change must not regenerate the typeface aliases");
+
+		// Act
+		var other = new FontFamily("Arial");
+		theme.DefaultFontFamily = other;
+
+		// Assert
+		Assert.AreNotSame(typefaces, FindTypefaceLayer(theme, "BodySmallFontFamily", other), "A new DefaultFontFamily must regenerate the typeface scale");
+		Assert.AreNotSame(aliases, FindTypefaceLayer(theme, "SimpleButtonFontFamily", other), "A new DefaultFontFamily must regenerate the typeface aliases");
+	}
+
+	// The theme's own Fonts.xaml declares the same keys, so the generated layer is told apart by
+	// the family instance it carries.
+	private static ResourceDictionary FindTypefaceLayer(SimpleTheme theme, string key, FontFamily family)
+	{
+		foreach (var merged in theme.MergedDictionaries)
+		{
+			if (merged.ThemeDictionaries.TryGetValue("Default", out var themed)
+				&& themed is ResourceDictionary dictionary
+				&& dictionary.TryGetValue(key, out var value)
+				&& ReferenceEquals(value, family))
+			{
+				return merged;
+			}
+		}
+
+		Assert.Fail($"No generated layer sets '{key}' to the theme's font family");
+		return null!;
 	}
 }

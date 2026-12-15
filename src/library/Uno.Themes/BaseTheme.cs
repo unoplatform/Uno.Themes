@@ -43,13 +43,30 @@ public abstract partial class BaseTheme : ResourceDictionary
 {
 	private bool _isUpdatingColorOverrides;
 	private bool _isFontOverrideMuted;
-	private ResourceDictionary _baseColorOverride;
+	// Below the seed, in increasing precedence: the design system's own palette, then the
+	// constructor override. Kept as separate layers so the override wins over the palette's theme
+	// branches too, for the brushes and for a plain lookup alike.
+	private readonly ResourceDictionary _themePalette;
+	private readonly ResourceDictionary _constructorColorOverride;
 
-	// SharedColors.xaml, created on the first UpdateSource and kept for the theme's lifetime so
+	// The semantic brushes, created on the first UpdateSource and kept for the theme's lifetime so
 	// consumers keep resolving to the same SolidColorBrush instances across rebuilds; only their
 	// Color is rewritten. _previousColorsLayer is the parent it is currently nested under.
 	private ResourceDictionary _semanticBrushes;
 	private ResourceDictionary _previousColorsLayer;
+
+	// The generated token layers and the input each was generated from. A layer is a pure function
+	// of its input, so a pass that did not change it (a seed-color drag, most often) merges the
+	// same instance again instead of regenerating ~130 KB of identical tokens (#1786).
+	private ResourceDictionary _spacingLayer;
+	private double _spacingLayerBase;
+	private ResourceDictionary _shapeLayer;
+	private ResourceDictionary _cappedRadiiLayer;
+	private double _shapeLayerBase;
+	private ResourceDictionary _densityLayer;
+	private ResourceDictionary _typefaceLayer;
+	private ResourceDictionary _typefaceAliasLayer;
+	private FontFamily _typefaceLayerFamily;
 
 	// Tracks the dictionaries this theme appends to its own MergedDictionaries during
 	// UpdateSource() so a subsequent rebuild (theme-property change or hot reload) removes
@@ -58,7 +75,7 @@ public abstract partial class BaseTheme : ResourceDictionary
 	#region FontOverrideSource (DP)
 	/// <summary>
 	/// (Optional) Gets or sets a Uniform Resource Identifier (<see cref="Uri"/>) that provides the source location
-	/// of a <see cref="ResourceDictionary"/> containing overrides for the default Uno.Material <see cref="FontFamily"/> resources
+	/// of a <see cref="ResourceDictionary"/> containing overrides for the active theme's typography resources.
 	/// </summary>
 	public string FontOverrideSource
 	{
@@ -109,9 +126,10 @@ public abstract partial class BaseTheme : ResourceDictionary
 	#region ColorOverrideSource (DP)
 	/// <summary>
 	/// (Optional) Gets or sets a Uniform Resource Identifier (<see cref="Uri"/>) that provides the source location
-	/// of a <see cref="ResourceDictionary"/> containing overrides for the default Uno.Material <see cref="Color"/> resources
+	/// of a <see cref="ResourceDictionary"/> containing overrides for the active theme's color resources.
 	/// </summary>
-	/// <remarks>The overrides set here should be re-defining the <see cref="Color"/> resources used by Uno.Material, not the <see cref="SolidColorBrush"/> resources</remarks>
+	/// <remarks>Color overrides rebuild semantic brushes; a brush override replaces only that resource.
+	/// This legacy property forwards to <see cref="ThemeColors.OverrideSource"/>.</remarks>
 	[Obsolete("Use Colors.OverrideSource on ThemeColors instead. This property will be removed in a future version.")]
 	public string ColorOverrideSource
 	{
@@ -155,7 +173,7 @@ public abstract partial class BaseTheme : ResourceDictionary
 
 	#region FontOverrideDictionary (DP)
 	/// <summary>
-	/// (Optional) Gets or sets a <see cref="ResourceDictionary"/> containing overrides for the default Uno.Material <see cref="FontFamily"/> resources
+	/// (Optional) Gets or sets a <see cref="ResourceDictionary"/> containing overrides for the active theme's typography resources.
 	/// </summary>
 	public ResourceDictionary FontOverrideDictionary
 	{
@@ -181,9 +199,10 @@ public abstract partial class BaseTheme : ResourceDictionary
 
 	#region ColorOverrideDictionary (DP)
 	/// <summary>
-	/// (Optional) Gets or sets a <see cref="ResourceDictionary"/> containing overrides for the default Uno.Material <see cref="Color"/> resources
+	/// (Optional) Gets or sets a <see cref="ResourceDictionary"/> containing overrides for the active theme's color resources.
 	/// </summary>
-	/// <remarks>The overrides set here should be re-defining the <see cref="Color"/> resources used by Uno.Material, not the <see cref="SolidColorBrush"/> resources</remarks>
+	/// <remarks>Color overrides rebuild semantic brushes; a brush override replaces only that resource.
+	/// This legacy property forwards to <see cref="ThemeColors.OverrideDictionary"/>.</remarks>
 	[Obsolete("Use Colors.OverrideDictionary on ThemeColors instead. This property will be removed in a future version.")]
 	public ResourceDictionary ColorOverrideDictionary
 	{
@@ -283,7 +302,7 @@ public abstract partial class BaseTheme : ResourceDictionary
 	/// All shape scale tokens (Radius100, Radius200, …) are computed
 	/// as multiples of this value — e.g. <c>DefaultCornerRadius="6"</c> makes
 	/// Radius100=6, Radius200=12, Radius400=24, etc.
-	/// <c>RadiusFull</c> always remains 9999 (pill shape).
+	/// <c>RadiusFull</c> always remains 9999; it is deprecated, see the remarks.
 	/// Individual tokens can still be overridden via lightweight styling.
 	/// </summary>
 	/// <remarks>
@@ -300,7 +319,14 @@ public abstract partial class BaseTheme : ResourceDictionary
 	/// <c>*CornerRadius</c> key instead.
 	/// </para>
 	/// <para>
-	/// Non-finite or negative values are treated as unset and fall back to the default of 4.
+	/// Non-finite, negative, or scale-overflowing values are treated as unset and fall back to the default
+	/// of 4; zero is valid and generates square corners. The assigned property value is preserved.
+	/// </para>
+	/// <para>
+	/// <c>RadiusFull</c> / <c>RadiusFullCornerRadius</c> (9999) are deprecated and kept only for
+	/// compatibility. A radius larger than the element is fitted to each edge separately, on WinUI as
+	/// on Uno, so 9999 draws a circle on a square but an ellipse on anything wider than it is tall.
+	/// Give a pill a radius of half its height and a circle half its side.
 	/// </para>
 	/// <para>
 	/// This is a <b>runtime</b> setting: assigning it regenerates the <c>Radius*</c> token
@@ -311,6 +337,7 @@ public abstract partial class BaseTheme : ResourceDictionary
 	/// with no live instance to update — until a theme-change pass re-resolves them (toggle the
 	/// root element's <c>RequestedTheme</c> away from its <c>ActualTheme</c> and back) or the
 	/// root content is recreated.
+	/// Stock Fluent templates read the platform's own corner radius; <c>FluentTheme</c> re-points it.
 	/// </para>
 	/// </remarks>
 	public double DefaultCornerRadius
@@ -358,6 +385,7 @@ public abstract partial class BaseTheme : ResourceDictionary
 	/// Controls already rendered keep the <see cref="Thickness"/> values they resolved until a
 	/// theme-change pass re-resolves them or the root content is recreated.
 	/// Non-finite or negative values are treated as unset and fall back to the default of 8.
+	/// Templates that do not consume the spacing tokens, including stock Fluent templates, keep their own spacing.
 	/// </remarks>
 	public double DefaultSpacing
 	{
@@ -396,6 +424,7 @@ public abstract partial class BaseTheme : ResourceDictionary
 	/// Controls already rendered keep the <see cref="Thickness"/> values they resolved until a
 	/// theme-change pass re-resolves them or the root content is recreated.
 	/// Values outside the defined members fall back to the <see cref="Density.Regular"/> factor.
+	/// Templates that do not consume the spacing tokens, including stock Fluent templates, keep their own measurements.
 	/// </remarks>
 	public Density DefaultDensity
 	{
@@ -451,9 +480,10 @@ public abstract partial class BaseTheme : ResourceDictionary
 	/// does not touch.
 	/// </para>
 	/// <para>
-	/// A consumer <see cref="FontOverrideDictionary"/> declaring any of these keys still wins: it is
-	/// merged above the generated tokens, matching how
-	/// <see cref="ThemeColors.OverrideDictionary"/> beats the generated seed palette.
+	/// A consumer <see cref="FontOverrideDictionary"/> wins for each key it declares: it is merged
+	/// above the generated tokens. Overriding only the root <c>DefaultFontFamily</c> resource does
+	/// not replace the concrete slot values generated by this property; override the individual
+	/// slot keys to change them independently.
 	/// </para>
 	/// </remarks>
 	public FontFamily DefaultFontFamily
@@ -504,15 +534,25 @@ public abstract partial class BaseTheme : ResourceDictionary
 	}
 
 	public BaseTheme(ResourceDictionary colorOverride = null, ResourceDictionary fontOverride = null)
+		: this(themePalette: null, colorOverride, fontOverride)
+	{
+	}
+
+	/// <summary>
+	/// For a design system with its own base palette (e.g. Simple's grayscale, Fluent's accent and
+	/// neutrals): the palette sits above the shared palette and below <paramref name="colorOverride"/>.
+	/// </summary>
+	/// <param name="themePalette">The design system's color palette, or <c>null</c> for the shared one alone.</param>
+	/// <param name="colorOverride">The consumer's constructor override, above <paramref name="themePalette"/> and below a seed.</param>
+	/// <param name="fontOverride">The consumer's typography override.</param>
+	private protected BaseTheme(ResourceDictionary themePalette, ResourceDictionary colorOverride, ResourceDictionary fontOverride)
 	{
 		// Opt this instance into hot-reload tracking so BaseTheme.UpdateApplication can
 		// rebuild it when a XAML resource edit is applied (see BaseTheme.HotReload.cs).
 		RegisterInstance(this);
 
-		if (colorOverride is { })
-		{
-			_baseColorOverride = colorOverride;
-		}
+		_themePalette = themePalette;
+		_constructorColorOverride = colorOverride;
 
 		if (fontOverride is { })
 		{
@@ -521,7 +561,7 @@ public abstract partial class BaseTheme : ResourceDictionary
 
 		// Set once: populates this dictionary with the concrete theme's static base layer
 		// (control styles) from the URI it provides. UpdateSource() appends the dynamic
-		// layers (colors/typography/spacing/…) on top and rebuilds them on every pass.
+		// layers (colors/typography/spacing/…) on top and re-merges them on every pass.
 		Source = new Uri(DefaultStylesSource);
 
 		// Merged from code so it carries the SemanticResources type (the XAML generator emits a plain
@@ -570,7 +610,7 @@ public abstract partial class BaseTheme : ResourceDictionary
 		// from property-changed callbacks and the hot-reload handler. Committing only once the new
 		// layers exist means a failure leaves the theme on its last good palette, instead of stripping
 		// every colour, spacing and shape key out of the consuming app permanently.
-		var colors = BuildColorLayer(out var resolvedOverride);
+		var colors = BuildColorLayer(out var resolvedOverride, out var colorLayers);
 
 		// Spacing and density are orthogonal: DefaultSpacing supplies the base unit, the density
 		// mode scales it. Non-finite or negative consumer values degrade to the default base (8)
@@ -587,22 +627,45 @@ public abstract partial class BaseTheme : ResourceDictionary
 			Density.Comfy => 1.25,
 			_ => 1.0, // Regular, and graceful fallback for undefined enum values
 		};
-		var spacing = GenerateSpacingScale(baseSpacing * densityFactor);
+		var spacingBase = baseSpacing * densityFactor;
+		if (_spacingLayer is null || _spacingLayerBase != spacingBase)
+		{
+			_spacingLayer = GenerateSpacingScale(spacingBase);
+			_spacingLayerBase = spacingBase;
+		}
+		var spacing = _spacingLayer;
+
 		var baseRadius = SanitizeCornerRadius(DefaultCornerRadius);
-		var shape = GenerateShapeScale(baseRadius);
-		var cappedRadii = GenerateCappedRadii(baseRadius);
-		var density = GenerateDensityDefaults();
+		if (_shapeLayer is null || _shapeLayerBase != baseRadius)
+		{
+			_shapeLayer = GenerateShapeScale(baseRadius);
+			_cappedRadiiLayer = GenerateCappedRadii(baseRadius);
+			_shapeLayerBase = baseRadius;
+		}
+		var shape = _shapeLayer;
+		var cappedRadii = _cappedRadiiLayer;
+
+		// Fixed values: generated once.
+		var density = _densityLayer ??= GenerateDensityDefaults();
 
 		// Null when no font family is set, which is the common case: the concrete theme's own
 		// Fonts.xaml then stands with no layer over it.
-		var typefaces = GenerateFontFamilyScale(DefaultFontFamily);
-		var typefaceAliases = GenerateFontFamilyAliases(DefaultFontFamily);
+		var fontFamily = DefaultFontFamily;
+		if (!ReferenceEquals(_typefaceLayerFamily, fontFamily))
+		{
+			_typefaceLayer = GenerateFontFamilyScale(fontFamily);
+			_typefaceAliasLayer = GenerateFontFamilyAliases(fontFamily);
+			_typefaceLayerFamily = fontFamily;
+		}
+		var typefaces = _typefaceLayer;
+		var typefaceAliases = _typefaceAliasLayer;
 
 		// Re-resolved from its Source when a hot reload invalidates it: the in-memory entries of the
 		// instance built when the Source was first assigned are a load-time snapshot, so a hot-reload
 		// edit to the override file would otherwise never reach the theme (unoplatform/Uno.Themes#1705).
 		// Unrelated rebuilds (a seed-color change, a spacing tweak) reuse the resolved copy.
 		var fontOverride = ResolveFontOverride();
+		ColorLayers = colorLayers;
 
 		// ── Commit. Nothing below parses XAML or runs consumer-supplied code. ──
 
@@ -660,6 +723,38 @@ public abstract partial class BaseTheme : ResourceDictionary
 		if (fontOverride is { })
 		{
 			AddThemeDictionary(fontOverride);
+		}
+	}
+
+	/// <summary>The design system's own palette layer, or <c>null</c>.</summary>
+	internal ResourceDictionary ThemePalette => _themePalette;
+
+	/// <summary>
+	/// The color layer's dictionaries resolved by the last rebuild pass, in increasing precedence:
+	/// the single definition of the color precedence, for design-system adapters that derive
+	/// resources from it (Fluent's accent) without re-encoding it or re-parsing an override Source.
+	/// Set before <see cref="AddThemeSpecificResources"/> runs.
+	/// </summary>
+	internal IReadOnlyList<ColorLayer> ColorLayers { get; private set; } = Array.Empty<ColorLayer>();
+
+	/// <summary>The primary seed in effect (<see cref="ThemeColors.PrimarySeed"/>, else <see cref="DefaultPrimarySeed"/>) and its generation mode; <c>null</c> without one.</summary>
+	internal (Color Seed, SeedColorMode Mode)? EffectivePrimarySeed
+	{
+		get
+		{
+			if ((Colors?.PrimarySeed ?? DefaultPrimarySeed) is not { } seed)
+			{
+				return null;
+			}
+
+			// An explicit Colors.SeedColorMode wins; otherwise fall back to the obsolete
+			// virtual so a subclass that overrode it before 8.0 keeps its behavior.
+#pragma warning disable CS0618 // Type or member is obsolete
+			var mode = Colors is { HasExplicitSeedColorMode: true } explicitColors
+				? explicitColors.SeedColorMode
+				: UseHighFidelityColors ? SeedColorMode.Fidelity : SeedColorMode.TonalSpot;
+#pragma warning restore CS0618
+			return (seed, mode);
 		}
 	}
 
@@ -743,47 +838,47 @@ public abstract partial class BaseTheme : ResourceDictionary
 	/// The consumer override to merge last, or <c>null</c>. Returned separately because it has to be
 	/// merged after the brush dictionary so a consumer-defined <c>*Brush</c> key still wins.
 	/// </param>
-	private ResourceDictionary BuildColorLayer(out ResourceDictionary resolvedOverride)
+	/// <param name="layers">The value dictionaries, tagged, in increasing precedence (see <see cref="ColorLayers"/>).</param>
+	private ResourceDictionary BuildColorLayer(out ResourceDictionary resolvedOverride, out IReadOnlyList<ColorLayer> layers)
 	{
 		// The value dictionaries — shared palette, the theme's own base palette (e.g. SimpleTheme's
-		// grayscale, supplied via _baseColorOverride), the seed palette and finally the consumer
+		// grayscale), the constructor override, the seed palette and finally the consumer
 		// override — are merged in increasing precedence, and tracked in that same order so the
 		// brushes can be resolved against them below. This layer is intentionally NOT baked into
 		// the Source bundle (BaseDictionaries.xaml) so colour edits never require reloading the
 		// static base.
 		var colors = new ResourceDictionary();
-		var colorLayers = new List<ResourceDictionary>(4);
+		var colorLayers = new List<ResourceDictionary>(5);
+		var taggedLayers = new List<ColorLayer>(5);
 
 		var sharedPalette = new SemanticResources { Source = new Uri(ThemesConstants.SharedColorPaletteResourcePath) };
 		colors.MergedDictionaries.Add(sharedPalette);
-		colorLayers.Add(sharedPalette);
+		Track(sharedPalette, ColorLayerKind.SharedPalette);
 
-		// Theme-specific base colors (e.g. SimpleTheme's grayscale palette) are merged
-		// before the seed so that seed-generated colors take precedence.
-		if (_baseColorOverride is { } baseColorOverride)
+		// Theme-specific base colors (e.g. SimpleTheme's grayscale palette), then the constructor
+		// override, are merged before the seed so that seed-generated colors take precedence.
+		AddLayer(_themePalette, ColorLayerKind.ThemePalette);
+		AddLayer(_constructorColorOverride, ColorLayerKind.ConstructorOverride);
+
+		void AddLayer(ResourceDictionary layer, ColorLayerKind kind)
 		{
-			colors.SafeMerge(baseColorOverride);
-			colorLayers.Add(baseColorOverride);
+			if (layer is { })
+			{
+				colors.SafeMerge(layer);
+				Track(layer, kind);
+			}
 		}
 
-		// Resolve seed colors from Colors property, falling back to theme default
-		var effectivePrimary = Colors?.PrimarySeed ?? DefaultPrimarySeed;
-		var effectiveSecondary = Colors?.SecondarySeed;
-		var effectiveTertiary = Colors?.TertiarySeed;
-
-		if (effectivePrimary is { } seed)
+		void Track(ResourceDictionary layer, ColorLayerKind kind)
 		{
-			// An explicit Colors.SeedColorMode wins; otherwise fall back to the obsolete
-			// virtual so a subclass that overrode it before 8.0 keeps its behavior.
-#pragma warning disable CS0618 // Type or member is obsolete
-			var seedColorMode = Colors is { HasExplicitSeedColorMode: true } explicitColors
-				? explicitColors.SeedColorMode
-				: UseHighFidelityColors ? SeedColorMode.Fidelity : SeedColorMode.TonalSpot;
-#pragma warning restore CS0618
+			colorLayers.Add(layer);
+			taggedLayers.Add(new ColorLayer(layer, kind));
+		}
 
-			var seedPalette = SeedColorPaletteGenerator.Default.Generate(seed, effectiveSecondary, effectiveTertiary, seedColorMode);
-			colors.SafeMerge(seedPalette);
-			colorLayers.Add(seedPalette);
+		if (EffectivePrimarySeed is { } effective)
+		{
+			var seedPalette = SeedColorPaletteGenerator.Default.Generate(effective.Seed, Colors?.SecondarySeed, Colors?.TertiarySeed, effective.Mode);
+			AddLayer(seedPalette, ColorLayerKind.Seed);
 		}
 
 		// Explicit user overrides from Colors.OverrideDictionary take highest precedence.
@@ -816,18 +911,20 @@ public abstract partial class BaseTheme : ResourceDictionary
 				resolvedOverride = userOverride;
 			}
 
-			colorLayers.Add(resolvedOverride);
+			Track(resolvedOverride, ColorLayerKind.ConsumerOverride);
 		}
 
 		// The brush dictionary is created once and reused for the lifetime of the theme; the
 		// colours resolved above are written into its existing SolidColorBrush instances.
-		// Rebuilding it would neither pick up the seed (its {StaticResource *Color} bindings
-		// resolve eagerly at parse time, against the ambient scope) nor reach anything already
-		// rendered (consumers bind {ThemeResource *Brush}, which re-evaluates only on a theme
-		// change). See SemanticBrushUpdater.
-		_semanticBrushes ??= new SemanticResources { Source = new Uri(ThemesConstants.SharedColorsResourcePath) };
+		// Rebuilding it would not reach anything already rendered (consumers bind
+		// {ThemeResource *Brush}, which re-evaluates only on a theme change). It is built in code
+		// rather than loaded from SharedColors.xaml: every value that file declares is overwritten
+		// just below, and materialising its entries costs about a third more time and memory per
+		// theme (#1786). See SemanticBrushUpdater.
+		_semanticBrushes ??= SemanticBrushUpdater.CreateBrushes();
 		SemanticBrushUpdater.Apply(_semanticBrushes, colorLayers);
 
+		layers = taggedLayers;
 		return colors;
 	}
 

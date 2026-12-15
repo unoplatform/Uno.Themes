@@ -9,6 +9,62 @@
 
 	<Grid Background="{ThemeResource ApplicationPageBackgroundThemeBrush}">
 		<sample:SamplePageLayout>
+			<sample:SamplePageLayout.MaterialTemplate>
+				<DataTemplate>
+					<StackPanel Spacing="8">
+
+						<!-- Search bar, contained style -->
+						<TextBlock Text="Search bar (contained)"
+								   Style="{StaticResource MaterialTitleMedium}" />
+
+						<smtx:XamlDisplay UniqueKey="Material_AutoSuggestBox_ContainedSearch_Basic"
+										  Style="{StaticResource XamlDisplayBelowStyle}">
+							<AutoSuggestBox PlaceholderText="Search fruits"
+											QueryIcon="Find"
+											Style="{StaticResource MaterialContainedSearchAutoSuggestBoxStyle}"
+											TextChanged="SuggestBox_TextChanged" />
+						</smtx:XamlDisplay>
+
+						<smtx:XamlDisplay UniqueKey="Material_AutoSuggestBox_ContainedSearch_Header"
+										  Style="{StaticResource XamlDisplayBelowStyle}">
+							<AutoSuggestBox Header="Fruit"
+											PlaceholderText="Search fruits"
+											QueryIcon="Find"
+											Style="{StaticResource MaterialContainedSearchAutoSuggestBoxStyle}"
+											TextChanged="SuggestBox_TextChanged" />
+						</smtx:XamlDisplay>
+
+						<smtx:XamlDisplay UniqueKey="Material_AutoSuggestBox_ContainedSearch_NoIcon"
+										  Style="{StaticResource XamlDisplayBelowStyle}">
+							<AutoSuggestBox PlaceholderText="Without a QueryIcon"
+											Style="{StaticResource MaterialContainedSearchAutoSuggestBoxStyle}"
+											TextChanged="SuggestBox_TextChanged" />
+						</smtx:XamlDisplay>
+
+						<smtx:XamlDisplay UniqueKey="Material_AutoSuggestBox_ContainedSearch_Disabled"
+										  Style="{StaticResource XamlDisplayBelowStyle}">
+							<AutoSuggestBox Text="Cannot edit"
+											PlaceholderText="Search fruits"
+											QueryIcon="Find"
+											IsEnabled="False"
+											Style="{StaticResource MaterialContainedSearchAutoSuggestBoxStyle}" />
+						</smtx:XamlDisplay>
+
+						<smtx:XamlDisplay UniqueKey="Material_AutoSuggestBox_ContainedSearch_Customized"
+										  Style="{StaticResource XamlDisplayBelowStyle}">
+							<AutoSuggestBox PlaceholderText="Customized through properties"
+											QueryIcon="Filter"
+											Background="{ThemeResource PrimaryContainerBrush}"
+											Foreground="{ThemeResource OnPrimaryContainerBrush}"
+											CornerRadius="8"
+											MinHeight="48"
+											FontSize="14"
+											Style="{StaticResource MaterialContainedSearchAutoSuggestBoxStyle}"
+											TextChanged="SuggestBox_TextChanged" />
+						</smtx:XamlDisplay>
+					</StackPanel>
+				</DataTemplate>
+			</sample:SamplePageLayout.MaterialTemplate>
 			<sample:SamplePageLayout.SimpleTemplate>
 				<DataTemplate>
 					<StackPanel>

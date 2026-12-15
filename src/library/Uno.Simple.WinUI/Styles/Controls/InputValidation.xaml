@@ -1,0 +1,68 @@
+﻿<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+					xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+					xmlns:input="using:Uno.UI.Xaml.Controls">
+
+	<!--
+		Simple Design System — Input Validation
+		Error presentation for the controls that take part in Uno's input validation
+		(TextBox, PasswordBox, AutoSuggestBox, ComboBox). Their templates declare the
+		InputValidationEnabledStates / InputValidationErrorStates groups and an ErrorPresenter part;
+		the framework fills that part from the templates below.
+		
+		Both templates must be reachable from Application.Resources: the styles' ErrorTemplate
+		setters name SimpleInputValidationErrorTemplate through {StaticResource}, and the framework
+		looks DefaultCompactErrorIconTemplate up at application level. Merging the theme there
+		satisfies both.
+		
+		On WinAppSDK the Validation properties exist (Uno.UI.Extras) but have no effect: the setters
+		and templates load and are never used.
+	-->
+
+	<!--
+		Lightweight resources shared by the input templates' validation parts, read with {ThemeResource}
+		so an app or page can override them. The error ring takes each control's focused-border key.
+	-->
+	<!-- Most the compact icon column opens to: fits DefaultCompactErrorIconTemplate's 24px icon and 3px left margin. -->
+	<x:Double x:Key="SimpleInputValidationErrorIconColumnWidth">28</x:Double>
+	<!-- Inline: the error row reserved even with no errors, so the form doesn't jump on the first one. -->
+	<x:Double x:Key="SimpleInputValidationInlineErrorsMinHeight">20</x:Double>
+	<!-- ErrorBrush tint behind a field in error. The same 12% as FocusedOpacity, but not a state overlay. -->
+	<x:Double x:Key="SimpleInputValidationErrorBackgroundOpacity">0.12</x:Double>
+
+	<!--
+		The error list: inline under the field, or in the compact icon's tooltip.
+		Its DataContext is the validated control.
+	-->
+	<DataTemplate x:Key="SimpleInputValidationErrorTemplate">
+		<ItemsControl ItemsSource="{Binding (input:Validation.Errors)}">
+			<ItemsControl.ItemTemplate>
+				<DataTemplate>
+					<!-- Foreground is set here: the templates' ErrorPresenter does not pass one on to the loaded content. -->
+					<TextBlock Text="{Binding ErrorMessage}"
+							   Foreground="{ThemeResource ErrorBrush}"
+							   TextWrapping="Wrap" />
+				</DataTemplate>
+			</ItemsControl.ItemTemplate>
+		</ItemsControl>
+	</DataTemplate>
+
+	<!--
+		Replaces the framework's copy, which hardcodes a Fluent brush. InfoSolid at 20/24 rather than
+		the outline glyph, so the icon carries the weight of the 2px error ring beside it; the
+		templates' ErrorIconColumn (SimpleInputValidationErrorIconColumnWidth) is sized to fit it.
+		The framework fills the empty ToolTip.
+	-->
+	<DataTemplate x:Key="DefaultCompactErrorIconTemplate">
+		<FontIcon Foreground="{ThemeResource ErrorBrush}"
+				  Glyph="&#xF167;"
+				  FontSize="20"
+				  Width="24"
+				  Height="24"
+				  Margin="3,0,0,0">
+			<ToolTipService.ToolTip>
+				<ToolTip Placement="Right" />
+			</ToolTipService.ToolTip>
+		</FontIcon>
+	</DataTemplate>
+
+</ResourceDictionary>

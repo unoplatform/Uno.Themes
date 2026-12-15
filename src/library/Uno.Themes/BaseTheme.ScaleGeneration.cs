@@ -130,7 +130,7 @@ public abstract partial class BaseTheme
 
 	/// <summary>
 	/// Multiplier table for shape (corner radius) tokens.
-	/// RadiusFull is always 9999 and is handled separately.
+	/// RadiusFull is always 9999 and is handled separately (deprecated, see GenerateShapeScale).
 	/// The values at the default base of 4 are today's look: do not change the multipliers.
 	/// </summary>
 	private static readonly (string Variant, double Multiplier)[] ShapeScaleMultipliers =
@@ -193,11 +193,12 @@ public abstract partial class BaseTheme
 
 	/// <summary>
 	/// Returns <paramref name="requested"/> when it is a usable base radius, otherwise the default
-	/// of 4. A negative radius throws from the <see cref="CornerRadius"/> constructor and a NaN one
-	/// poisons every Radius* token, and this runs from a property-changed callback.
+	/// of 4. A negative radius throws from the <see cref="CornerRadius"/> constructor and a NaN or
+	/// overflowing one (Radius700 is the largest multiple) poisons the Radius* tokens, and this runs
+	/// from a property-changed callback.
 	/// </summary>
-	private static double SanitizeCornerRadius(double requested)
-		=> double.IsFinite(requested) && requested >= 0 ? requested : DefaultBaseCornerRadius;
+	internal static double SanitizeCornerRadius(double requested)
+		=> double.IsFinite(requested) && requested >= 0 && requested <= double.MaxValue / 7 ? requested : DefaultBaseCornerRadius;
 
 	/// <summary>
 	/// The radii this design system caps by the size of the control they sit on, generated on every
@@ -213,8 +214,15 @@ public abstract partial class BaseTheme
 	/// Generates a ResourceDictionary containing all shape scale tokens
 	/// derived from the given base value. RadiusFull is always 9999.
 	/// </summary>
+	/// <remarks>
+	/// RadiusFull is deprecated and kept only because its keys are public. It is not a pill: WinUI
+	/// (<c>CGeometryBuilder::CalculateRoundedCornersRectangle</c>) and Uno fit an oversized radius to
+	/// each edge apart, so 9999 becomes half the width by half the height, an ellipse on any element
+	/// that is not square (unoplatform/Uno.Themes#1789). No fixed value can mean "half the shorter side".
+	/// </remarks>
 	private static ResourceDictionary GenerateShapeScale(double baseValue)
 	{
+		baseValue = SanitizeCornerRadius(baseValue);
 		var dict = new SemanticResources();
 
 		foreach (var themeKey in ThemeKeys)
@@ -226,7 +234,7 @@ public abstract partial class BaseTheme
 				AddRadius(themed, $"Radius{variant}", baseValue * multiplier);
 			}
 
-			// RadiusFull is always 9999 (pill shape)
+			// Deprecated: a circle only on a square element, an ellipse on anything else (see remarks).
 			themed["RadiusFull"] = 9999.0;
 			themed["RadiusFullCornerRadius"] = new CornerRadius(9999);
 

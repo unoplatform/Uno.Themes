@@ -1,0 +1,89 @@
+<Project Sdk="Uno.Sdk.Private">
+  <!--
+    Expand platform suffix overrides to versioned TFMs for sample app (net10.0).
+    This allows crosstargeting_override.props to use platform suffixes (e.g., 'ios', 'android')
+    that work for both libraries (net9.0-*) and sample apps (net10.0-*).
+  -->
+  <PropertyGroup Condition="'$(TargetFrameworkOverride)'!=''">
+    <TargetFrameworks Condition="$(TargetFrameworkOverride.Contains('ios'))">$(TargetFrameworks);net10.0-ios</TargetFrameworks>
+    <TargetFrameworks Condition="$(TargetFrameworkOverride.Contains('android'))">$(TargetFrameworks);net10.0-android</TargetFrameworks>
+    <TargetFrameworks Condition="$(TargetFrameworkOverride.Contains('browserwasm'))">$(TargetFrameworks);net10.0-browserwasm</TargetFrameworks>
+    <TargetFrameworks Condition="$(TargetFrameworkOverride.Contains('desktop'))">$(TargetFrameworks);net10.0-desktop</TargetFrameworks>
+    <TargetFrameworks Condition="$(TargetFrameworkOverride.Contains('windows'))">$(TargetFrameworks);net10.0-windows10.0.19041</TargetFrameworks>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(TargetFrameworkOverride)'==''">
+    <TargetFrameworks>net10.0-android;net10.0-ios;net10.0-browserwasm;net10.0-desktop</TargetFrameworks>
+    <TargetFrameworks Condition="'$(Build_Windows)'=='true'">$(TargetFrameworks);net10.0-windows10.0.19041</TargetFrameworks>
+  </PropertyGroup>
+  <PropertyGroup>
+
+    <OutputType>Exe</OutputType>
+    <UnoSingleProject>true</UnoSingleProject>
+
+    <!-- Enable ALC-aware code generation so this head can be hosted in-process by ThemesSampleApp -->
+    <UnoEnableAlcAppSupport>true</UnoEnableAlcAppSupport>
+
+    <!-- Display name -->
+    <ApplicationTitle>Uno.Fluent.Samples</ApplicationTitle>
+    <!-- App Identifier -->
+    <ApplicationId>uno.platform.themes.fluent</ApplicationId>
+    <!-- Versions -->
+    <ApplicationDisplayVersion>1.0</ApplicationDisplayVersion>
+    <ApplicationVersion>1</ApplicationVersion>
+    <!-- Package Publisher -->
+    <ApplicationPublisher>Uno Platform</ApplicationPublisher>
+    <!-- Package Description -->
+    <Description>Uno.Fluent Sample Application powered by Uno Platform.</Description>
+
+    <!--
+      UnoFeatures are used to quickly add and manage features enabled for your app.
+      https://aka.platform.uno/singleproject-features
+    -->
+    <UnoFeatures>
+      SkiaRenderer;
+    </UnoFeatures>
+
+    <!-- Ensures the .xr.xml files are generated in a proper layout folder -->
+    <GenerateLibraryLayout>true</GenerateLibraryLayout>
+  </PropertyGroup>
+
+
+  <PropertyGroup Condition="$(TargetFramework.Contains('-windows'))">
+    <!--
+      On WinAppSDK, the Uno.UI.HotDesign package the SDK adds in Debug transitively deploys Uno.Toolkit.WinUI
+      without the Uno.UI.Toolkit assembly its XAML metadata provider needs, so WinUI's first type lookup
+      (XamlControlsResources in App.xaml) fails fast. Its global usings also clash with the samples' helpers.
+    -->
+    <UnoDisableHotDesign>true</UnoDisableHotDesign>
+  </PropertyGroup>
+
+  <Import Project="..\SamplesApp.Shared\SamplesApp.Shared.projitems" Label="Shared" />
+
+  <ItemGroup>
+    <ProjectReference Include="../../library/Uno.Fluent.WinUI/Uno.Fluent.WinUI.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Uno.ShowMeTheXAML" />
+    <PackageReference Include="Uno.ShowMeTheXAML.MSBuild" />
+    <PackageReference Include="Uno.UI.RuntimeTests.Engine" />
+    <PackageReference Include="MSTest.TestFramework" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <UnoIcon Include="../SamplesApp.Shared/Assets/Icons/icon.svg" ForegroundFile="../SamplesApp.Shared/Assets/Icons/icon_foreground.svg" Color="#512BD4" />
+    <UnoSplashScreen Include="../SamplesApp.Shared/Assets/Splash/splash_screen.svg" BackgroundColor="#512BD4" />
+  </ItemGroup>
+
+  <!--
+    On WinAppSDK, Uno.Resizetizer falls back to Link=Identity for an icon outside the project folder, so the
+    generated Package.appxmanifest points at '..\SamplesApp.Shared\...' logos, which MSIX rejects and which
+    are never copied to the output. Give the shared icon a project-relative link instead.
+  -->
+  <Target Name="LinkSharedUnoIcon" AfterTargets="UpdatePathOfUnoIcon" BeforeTargets="UnoResizetizeCollectItems" Condition="'$(TargetPlatformIdentifier)'=='windows'">
+    <ItemGroup>
+      <UnoIcon Update="@(UnoIcon)" Link="Assets\Icons\%(Filename)%(Extension)" />
+    </ItemGroup>
+  </Target>
+
+</Project>

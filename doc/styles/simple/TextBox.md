@@ -4,6 +4,9 @@ uid: Uno.Themes.Simple.Styles.TextBox
 
 # TextBox Control
 
+> [!NOTE]
+> Both filled and outlined styles consume their header and placeholder foreground keys for normal, pointer-over, focused, and disabled states, independently of the input text, background, and border keys.
+
 <!-- BEGIN GENERATED -->
 <!-- This region is generated from the Styles XAML by `dotnet run build/scripts/GenerateStyleDocs.cs`; do not edit it by hand. -->
 

@@ -79,6 +79,8 @@ You can override the default Simple color palette by providing a `ResourceDictio
 </us:SimpleTheme>
 ```
 
+From code, the `colorOverride` argument of the `SimpleTheme` constructor is the theme's base palette instead: it is layered above the Simple palette, so its keys (including themed ones such as `PrimaryColor`) win over the Simple values, and below a seed and the `Colors` override, as in the other themes. In earlier versions, the Simple palette's themed keys won over it.
+
 ### Customize Fonts
 
 Uno Simple ships with the [Inter](https://fonts.google.com/specimen/Inter) font family. Every type scale derives from the single `DefaultFontFamily` root token, so to use a different font for the whole app, set the `DefaultFontFamily` property on the theme:
@@ -125,6 +127,6 @@ See [Design Tokens](design-tokens.md) for the generated scales and how runtime c
 Simple's control styles consume the shared tokens through a layer of `Simple`-prefixed aliases declared in `Styles/Application/Common/Thickness.xaml`. Each alias resolves to the shared token it names, so overriding a shared token or changing a scale property reaches it:
 
 - `SimpleSpace*` for every `Space*` step, and `SimpleSpace*Thickness` for the steps `0` through `900`; `SimpleSpace100HorizontalThickness` and `SimpleSpace200HorizontalThickness`.
-- `SimpleRadius*` and `SimpleRadius*CornerRadius` for the steps `050` through `400`, plus `SimpleRadiusFull` / `SimpleRadiusFullCornerRadius`.
+- `SimpleRadius*` and `SimpleRadius*CornerRadius` for the steps `050` through `400`. The `SimpleRadiusFull` / `SimpleRadiusFullCornerRadius` aliases are deprecated. They still resolve to 9999, but that draws an ellipse on anything that isn't square. See [Pills and circles](design-tokens.md#pills-and-circles).
 - `SimpleIconExtraSmall` / `SimpleIconSmall` / `SimpleIconMedium` (aliases of `IconSizeSmall` / `IconSizeMedium` / `IconSizeLarge`) and a fixed `SimpleIconLarge` (40).
 - `SimpleStrokeBorder` / `SimpleStrokeFocusRing` (and their `*Thickness` companions), which are fixed Simple values.
