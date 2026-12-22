@@ -41,7 +41,7 @@ Initialization of the Uno Material resources is handled by the specialized `Mate
 | `DefaultSpacing`         | `double`             | (Optional) Base spacing unit (default 8) driving the spacing design tokens; scaled by the `DefaultDensity` mode. See [Design Tokens](design-tokens.md).                                      |
 | `DefaultDensity`         | `Density`            | (Optional) Density mode (`Compact` / `Regular` / `Comfy`) scaling the spacing base unit by ×0.75 / ×1 / ×1.25. See [Design Tokens](design-tokens.md).                                        |
 | `DefaultFontFamily`      | `FontFamily`         | (Optional) The font the whole type scale is generated from; left unset, Roboto stands. See [Change Default Font](#change-default-font).                                                      |
-| `ColorOverrideSource`    | `string`             | (Deprecated) Use `OverrideSource` on `Colors` instead — see the [migration notes](xref:Uno.Themes.Material.Migration).                                                                       |
+| `ColorOverrideSource`    | `string`             | (Deprecated) Use `OverrideSource` on `Colors` instead — see the [migration notes](themes-migration.md#coloroverridesource-and-coloroverridedictionary-deprecated).                           |
 
 ### Creating a new project with Uno Material
 
@@ -283,7 +283,7 @@ To change only some appearances or some scales instead, provide a font override 
 A key declared in the override wins over the generated one — see [Typography Font Swap](design-tokens.md#typography-font-swap).
 
 > [!IMPORTANT]
-> Overriding the legacy `MaterialLightFontFamily` / `MaterialMediumFontFamily` / `MaterialRegularFontFamily` keys no longer changes the type scales — see the [migration notes](material-migration.md#single-root-typeface-defaultfontfamily).
+> Overriding the legacy `MaterialLightFontFamily` / `MaterialMediumFontFamily` / `MaterialRegularFontFamily` keys no longer changes the type scales — see the [migration notes](themes-migration.md#single-root-typeface-defaultfontfamily).
 
 ## Using C# Markup
 
