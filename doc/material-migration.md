@@ -7,6 +7,19 @@ uid: Uno.Themes.Material.Migration
 > [!IMPORTANT]
 > UnoFeatures: **Material** — add `<UnoFeatures>Material</UnoFeatures>` to your app's `.csproj` to include Uno Material resources.
 
+## Upgrading to Uno Themes v9.1
+
+Uno Themes v9.1 is built against Uno Platform 7.1.
+
+### Some C# Markup resource helpers changed type
+
+This only affects C# Markup code that declares the type of a `ThemeResourceKey<T>` explicitly. The resource key names are unchanged, and XAML is not affected.
+
+- The typography `FontWeight` helpers now return `ThemeResourceKey<Windows.UI.Text.FontWeight>`. They returned `ThemeResourceKey<Microsoft.UI.Text.FontWeights>`, which is the class of predefined weights and not the type of the resource.
+- The `PipsPager` `PreviousPageButtonData` and `NextPageButtonData` helpers now return `ThemeResourceKey<string>`. They returned `ThemeResourceKey<double>`, although the resources hold path data.
+
+Update the generic argument where your code names it. Code that passes the helpers straight to a C# Markup setter compiles as before.
+
 ## Upgrading to Uno Themes v9
 
 ### Uno Platform 7.0 and .NET 10 are required
