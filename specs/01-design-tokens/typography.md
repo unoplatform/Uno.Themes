@@ -115,8 +115,8 @@ Material uses two font weights of Roboto, defined in [Fonts.xaml](../../src/libr
 
 | Material Resource | Font Weight | File | WinUI/Fluent Equivalent |
 | --- | --- | --- | --- |
-| `MaterialRegularFontFamily` | Normal (400) | Roboto-Regular.ttf | `SegoeUI` |
-| `MaterialMediumFontFamily` | Medium (500) | Roboto-Medium.ttf | `SegoeUI Semibold` |
+| `MaterialRegularFontFamily` | Normal (400) | Roboto.ttf | `SegoeUI` |
+| `MaterialMediumFontFamily` | Medium (500) | Roboto.ttf | `SegoeUI Semibold` |
 
 Fluent uses Segoe UI (Windows) or SF Pro (iOS) as system fonts.
 
