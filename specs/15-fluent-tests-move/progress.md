@@ -60,6 +60,10 @@ TFM, so after the move nothing compiles them for WinUI. The library itself is st
      `UnoDisableHotDesign`, `LinkSharedUnoIcon`) and a `Fluent` row to `stage-build-winappsdk.yml`.
   2. Accept the loss and note it in D14.
 
+Update 2026-12-21: the two per-head workarounds of option 1 now live once, for every sample head with a
+WinAppSDK target: `UnoDisableHotDesign` in `src/samples/Directory.Build.props`, `LinkSharedUnoIcon` in
+`src/samples/Directory.Build.targets` (#1798).
+
 ### N2: name the spike scaffolding after what it guards
 
 - [x] `RuntimeTests/FluentSpike/FluentAliasSpikeDictionary.xaml` →

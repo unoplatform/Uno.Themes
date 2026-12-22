@@ -24,5 +24,17 @@
     <UnoCoreLoggingSingletonVersion>5.0.0</UnoCoreLoggingSingletonVersion>
   </PropertyGroup>
 
+  <!--
+    Every sample head with a WinAppSDK target: the Uno.UI.HotDesign package the SDK adds in Debug transitively
+    deploys Uno.Toolkit.WinUI without the Uno.UI.Toolkit assembly its XAML metadata provider needs, so WinUI's
+    first type lookup (XamlControlsResources in App.xaml) fails fast. Its global usings also clash with the
+    samples' helpers. Set here rather than in Directory.Build.targets: a property group in the SDK's
+    Uno.Common.targets reads it, and the SDK imports that file before Directory.Build.targets.
+    TargetPlatformIdentifier is not inferred yet at this point, so the TFM is parsed the same way here.
+  -->
+  <PropertyGroup Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'windows'">
+    <UnoDisableHotDesign>true</UnoDisableHotDesign>
+  </PropertyGroup>
+
   <Import Project="..\..\Directory.Build.props" />
 </Project>

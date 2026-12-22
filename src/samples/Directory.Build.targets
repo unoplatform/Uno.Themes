@@ -1,2 +1,21 @@
 ﻿<Project>
+
+  <!--
+    The repo root Directory.Build.targets is deliberately not imported: it holds the libraries' NuGet metadata
+    (release notes, authors, license) and, through Directory.UnoMetadata.targets, downloads a package icon over
+    HTTP after every build.
+  -->
+
+  <!--
+    Every sample head with a WinAppSDK target declares its UnoIcon from SamplesApp.Shared. For an icon outside the
+    project folder, Uno.Resizetizer falls back to Link=Identity, so the generated Package.appxmanifest points at
+    '..\SamplesApp.Shared\...' logos, which MSIX rejects and which are never copied to the output. Give such an
+    icon a project-relative link instead; an icon inside the project folder keeps the link Resizetizer gave it.
+  -->
+  <Target Name="LinkSharedUnoIcon" AfterTargets="UpdatePathOfUnoIcon" BeforeTargets="UnoResizetizeCollectItems" Condition="'$(TargetPlatformIdentifier)'=='windows'">
+    <ItemGroup>
+      <UnoIcon Update="@(UnoIcon)" Link="Assets\Icons\%(Filename)%(Extension)" Condition="$([System.String]::Copy('%(UnoIcon.Link)').StartsWith('..'))" />
+    </ItemGroup>
+  </Target>
+
 </Project>
