@@ -4,7 +4,7 @@ uid: Uno.Themes.DesignTokens
 
 # Design Tokens & Override Surface
 
-Uno.Themes exposes **shared design tokens** — semantic XAML resources for typography, spacing, shape (corner radius), and density (control height / icon size). An override affects the templates that consume that token. Material and Simple consume many tokens directly or through control-specific resources. Fluent exposes the tokens for app content, but its built-in templates use native Fluent keys; only selected theme properties are translated to those keys. See [Semantic Styles](semantic-styles.md#override-compatibility) for override scope and compatibility.
+Uno.Themes exposes **shared design tokens** — semantic XAML resources for typography, spacing, shape (corner radius), and density (control height / icon size). An override affects the templates that consume that token. Material and Simple consume many tokens directly or through control-specific resources. See [Semantic Styles](semantic-styles.md#override-compatibility) for override scope and compatibility.
 
 ## Token Categories
 
@@ -14,7 +14,7 @@ A single theme property, `DefaultFontFamily`, generates all type-scale family ke
 
 | Key | Default | Role |
 | --------------------- | --------------------------------------------------------------- | ------------------ |
-| `DefaultFontFamily` | Segoe UI (Material: Roboto, Simple: Inter, Cupertino: SF Pro, Fluent: the platform default via `ContentControlThemeFontFamily`) | Every type scale |
+| `DefaultFontFamily` | Segoe UI (Material: Roboto, Simple: Inter, Cupertino: SF Pro) | Every type scale |
 
 Per-scale variation is expressed through the `*FontWeight` tokens, not through separate font
 families: the root points at a single family whose weights resolve from one reference (a variable
@@ -173,9 +173,9 @@ Set `DefaultCornerRadius` (shape) or `DefaultSpacing` (spacing) on the theme to 
 <MaterialTheme DefaultCornerRadius="4" DefaultSpacing="6" />
 ```
 
-This generates all `Radius*` / `Space*` tokens as multiples of the base value. The same properties are available on `SimpleTheme` and `FluentTheme`. Fluent's native templates do not consume `Space*`, so changing `DefaultSpacing` or `DefaultDensity` changes semantic resources and app content that uses them, but does not resize stock Fluent control padding.
+This generates all `Radius*` / `Space*` tokens as multiples of the base value. The same properties are available on `SimpleTheme`.
 
-Use finite, non-negative values. A negative, NaN, or infinite `DefaultCornerRadius` falls back to its default base of 4, as does a radius that would overflow the largest scale token. An invalid `DefaultSpacing` falls back to its default base of 8 (see below). The semantic shape scale and Fluent's native-radius mapping use the same normalized radius. Zero is valid: it produces square corners for scaled radius tokens; `RadiusFull` remains 9999.
+Use finite, non-negative values. A negative, NaN, or infinite `DefaultCornerRadius` falls back to its default base of 4, as does a radius that would overflow the largest scale token. An invalid `DefaultSpacing` falls back to its default base of 8 (see below). Zero is valid: it produces square corners for scaled radius tokens; `RadiusFull` remains 9999.
 
 For spacing, the [density mode](#density-modes) (`DefaultDensity`) composes with the base unit rather than replacing it: the effective spacing base is `DefaultSpacing × density factor` (`Compact` ×0.75, `Regular` ×1, `Comfy` ×1.25). With the default base of 8, the modes yield 6 / 8 / 10. A non-finite (`NaN`, infinity) or negative `DefaultSpacing` is treated as unset and falls back to the default base of 8.
 
@@ -217,12 +217,12 @@ To override individual tokens without changing the whole scale, use standard XAM
 
 | Property              | Type         | Description                                                                                                                                 |
 |-----------------------|--------------|---------------------------------------------------------------------------------------------------------------------------------------------|
-| `DefaultCornerRadius` | `double`     | Base corner radius unit (default 4); generates the full `Radius*` scale. Invalid values fall back to 4. Runtime-settable. Under `FluentTheme` it also re-points the platform `ControlCornerRadius` / `OverlayCornerRadius` tokens the built-in templates read.                   |
+| `DefaultCornerRadius` | `double`     | Base corner radius unit (default 4); generates the full `Radius*` scale. Invalid values fall back to 4. Runtime-settable.                   |
 | `DefaultSpacing`      | `double`     | Base spacing unit (default 8); generates the full `Space*` scale, scaled by the `DefaultDensity` mode. Runtime-settable.                    |
 | `DefaultDensity`      | `Density`    | Density mode that scales the spacing base unit (`Compact` ×0.75, `Regular` ×1, `Comfy` ×1.25). Runtime-settable.                            |
 | `DefaultFontFamily`   | `FontFamily` | The font the type scale is generated from: the `DefaultFontFamily` token and every `*FontFamily` key derived from it. Runtime-settable.     |
 
-These properties are defined on `BaseTheme` and inherited by `MaterialTheme`, `SimpleTheme`, `FluentTheme`, and the Material/Simple toolkit wrappers (`MaterialToolkitTheme`, `SimpleToolkitTheme`). All four properties regenerate their tokens when assigned at runtime; content reading those tokens through `{ThemeResource}` re-resolves on a theme-change pass — see the note above and [Typography Font Swap](#typography-font-swap). Fluent maps an explicitly set `DefaultCornerRadius` to `ControlCornerRadius` and twice that value to `OverlayCornerRadius`, and maps `DefaultFontFamily` to `ContentControlThemeFontFamily`. Other platform-specific measurements remain native Fluent resources. The color configuration on the separate `Colors` property (`ThemeColors`) changes live - see [Seed Color Palette](seed-colors.md).
+These properties are defined on `BaseTheme` and inherited by `MaterialTheme`, `SimpleTheme`, and the Material/Simple toolkit wrappers (`MaterialToolkitTheme`, `SimpleToolkitTheme`). All four properties regenerate their tokens when assigned at runtime; content reading those tokens through `{ThemeResource}` re-resolves on a theme-change pass — see the note above and [Typography Font Swap](#typography-font-swap). The color configuration on the separate `Colors` property (`ThemeColors`) changes live - see [Seed Color Palette](seed-colors.md).
 
 ### Density Modes
 
@@ -291,7 +291,5 @@ Reference the file as the theme's `FontOverrideSource` (`<MaterialTheme FontOver
 - **The theme is merged at the application level** (`App.xaml`). The type-scale keys reference the root through aliases that resolve against the application's resources, so a root override on a theme merged into a page or a control's `Resources` does not reach them.
 
 Otherwise, redefine the individual `*FontFamily` keys (`DisplayLargeFontFamily`, `BodyMediumFontFamily`, …) in the override file.
-
-Fluent does not support the root-resource override: its slots alias `ContentControlThemeFontFamily` directly, so a dictionary redefining only `DefaultFontFamily` does not change them. Use the `DefaultFontFamily` property for a whole-theme swap, or explicit slot keys such as `BodyMediumFontFamily` in `FontOverrideDictionary` or `FontOverrideSource`. Native Fluent controls use `ContentControlThemeFontFamily`, rather than all of the semantic type slots.
 
 A font override wins **for each key it declares**: a key present in both the override and the generated layer takes the override value. Once the `DefaultFontFamily` property generates concrete slot values, overriding only the root key does not replace those slot values; override the individual slot keys as well or keep the property unset. A source-backed font dictionary is cached across unrelated rebuilds and re-read when reassigned or invalidated by hot reload.

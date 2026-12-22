@@ -9,7 +9,7 @@ uid: Uno.Themes.Material.Colors
 
 ## Colors
 
-The values below are the **Material defaults**. The 33 color keys and 280 brush keys are shared with Simple and Fluent, which supply their own palettes. Use these role names with [semantic styles](semantic-styles.md) for portable XAML.
+The values below are the **Material defaults**. The 33 color keys and 280 brush keys are shared with Simple, which supplies its own palette. Use these role names with [semantic styles](semantic-styles.md) for portable XAML.
 
 Setting a seed color generates the primary, secondary, tertiary, surface, background, and outline roles — see [Seed Color Palette Generation](xref:Uno.Themes.SeedColors). The four `Error*` keys retain the base palette, and `ShadowColor` is fixed by the generator. All color roles can be changed individually through `ThemeColors.OverrideDictionary` or `OverrideSource`.
 
