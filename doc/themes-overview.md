@@ -20,7 +20,7 @@ uid: Uno.Themes.Overview
 
 Cross-cutting guides shared by the theme libraries:
 
-- [Upgrading Themes](themes-migration.md) — check package requirements and migration steps for each release
+- [Upgrading Themes](xref:Uno.Themes.Migration) — check package requirements and migration steps for each release
 - [Seed Color Palette](seed-colors.md) — generate the full Light and Dark color theme from a single seed color (Material, Simple, and Fluent)
 - [Semantic Styles](semantic-styles.md) — design-system-agnostic style names, so you can switch themes without changing your XAML (Material v2, Simple, and Fluent); semantic resources are marked by the `SemanticResources` dictionary type, so tooling can tell them from theme-prefixed keys
 - [Design Tokens](design-tokens.md) — spacing, shape, and density values you can adjust globally

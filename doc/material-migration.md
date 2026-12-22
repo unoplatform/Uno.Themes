@@ -7,23 +7,23 @@ uid: Uno.Themes.Material.Migration
 > [!IMPORTANT]
 > UnoFeatures: **Material** — add `<UnoFeatures>Material</UnoFeatures>` to your app's `.csproj` to include Uno Material resources.
 
-For shared package requirements and migration steps, see [Upgrading Themes](themes-migration.md). This page covers changes specific to Uno Material.
+For shared package requirements and migration steps, see [Upgrading Themes](xref:Uno.Themes.Migration). This page covers changes specific to Uno Material.
 
 ## Upgrading to Uno Themes v9
 
-See the [platform requirements and spacing changes in v9](themes-migration.md#upgrading-to-uno-themes-v9).
+See the [platform requirements and spacing changes in v9](xref:Uno.Themes.Migration#upgrading-to-uno-themes-v9).
 
 ## Upgrading to Uno Themes v8
 
-See the [v8 upgrade notes](themes-migration.md#upgrading-to-uno-themes-v8) for changes to seed colors, density, and typography.
+See the [v8 upgrade notes](xref:Uno.Themes.Migration#upgrading-to-uno-themes-v8) for changes to seed colors, density, and typography.
 
 ### Single root typeface: `DefaultFontFamily`
 
-If you override the Roboto font keys in Material v2, [switch to the shared typography tokens](themes-migration.md#single-root-typeface-defaultfontfamily). Material v1 styles are unchanged.
+If you override the Roboto font keys in Material v2, [switch to the shared typography tokens](xref:Uno.Themes.Migration#single-root-typeface-defaultfontfamily). Material v1 styles are unchanged.
 
 ## Upgrading to Uno Themes v7
 
-Review the [shared v7 upgrade steps](themes-migration.md#upgrading-to-uno-themes-v7) alongside the Material changes below.
+Review the [shared v7 upgrade steps](xref:Uno.Themes.Migration#upgrading-to-uno-themes-v7) alongside the Material changes below.
 
 ### Material style changes
 

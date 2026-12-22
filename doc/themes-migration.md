@@ -2,9 +2,9 @@
 uid: Uno.Themes.Migration
 ---
 
-# Upgrading Themes
+# Upgrading Uno Themes
 
-This guide covers changes shared across Uno Themes packages. If you skip versions, start with the first release after your current version and work forward. For changes to Material controls and styles, see [Upgrading Uno Material](material-migration.md).
+This guide covers changes shared across Uno Themes packages. If you skip versions, start with the first release after your current version and work forward. For changes to Material controls and styles, see [Upgrading Uno Material](xref:Uno.Themes.Material.Migration).
 
 ## Upgrading to Uno Themes v9.1
 
@@ -33,7 +33,7 @@ Uno Platform 7.0 builds applications with the `Uno.Sdk` single project only. An 
 
 To match Material 3, `Space100` is now 8 (it was 4) and every `Space*` key doubled in value. The steps changed too: `Space025`, `Space075`, `Space125`, `Space250`, `Space700`, `Space900` and `Space2000` are new, and `Space1600`, `Space2400` and `Space4000` are removed. The control styles were remapped, so built-in controls render the same spacing as before, and the density modes still yield the same rendered spacing.
 
-An app that uses `Space*` keys directly, or sets `DefaultSpacing="4"` to get the default spacing, needs updating: see [Migrating from the 4-based scale](design-tokens.md#migrating-from-the-4-based-scale).
+An app that uses `Space*` keys directly, or sets `DefaultSpacing="4"` to get the default spacing, needs updating: see [Migrating from the 4-based scale](xref:Uno.Themes.DesignTokens#migrating-from-the-4-based-scale).
 
 ## Upgrading to Uno Themes v8
 
@@ -56,7 +56,7 @@ Two changes affect every app that sets `PrimarySeed`:
 </MaterialTheme>
 ```
 
-See [Two generation modes](seed-colors.md#two-generation-modes) for the full description of both modes and guidance on which to choose.
+See [Two generation modes](xref:Uno.Themes.SeedColors#two-generation-modes) for the full description of both modes and guidance on which to choose.
 
 ### `UseHighFidelityColors` is now obsolete
 
@@ -64,23 +64,23 @@ This only affects code that subclasses `BaseTheme`. The protected `UseHighFideli
 
 ### Runtime seed changes repaint immediately
 
-Changing a seed color at runtime now recolors everything already on screen — including the HighContrast theme — with no page re-navigation or theme toggle needed. If your app worked around the 7.x behavior by recreating its root content after a seed change, that workaround can be removed. See [Runtime Seed Color Changes](seed-colors.md#runtime-seed-color-changes).
+Changing a seed color at runtime now recolors everything already on screen — including the HighContrast theme — with no page re-navigation or theme toggle needed. If your app worked around the 7.x behavior by recreating its root content after a seed change, that workaround can be removed. See [Runtime Seed Color Changes](xref:Uno.Themes.SeedColors#runtime-seed-color-changes).
 
 To make this possible, the semantic `*Brush` resources are now shared, long-lived instances whose `Color` and `Opacity` are rewritten in place when a seed or override changes. If your code caches a `brush.Color` snapshot or expects a fresh brush instance per theme rebuild, hold on to the resource key instead.
 
 ### `BaseTheme.SemanticStylesSource`
 
-This only affects code that subclasses `BaseTheme`. A design system that declares semantic style aliases (`FilledButtonStyle` aliasing its own prefixed style, and so on) returns their URI from the new protected virtual `SemanticStylesSource` property; the base constructor merges that file as a `SemanticResources` dictionary right after `DefaultStylesSource`. Keep the file out of the XamlMerge bundle, since entries flattened into `DefaultStylesSource` lose the marker type. The default is `null` (no semantic aliases), so existing subclasses are unaffected. See [Runtime discovery](semantic-styles.md#runtime-discovery-for-tooling).
+This only affects code that subclasses `BaseTheme`. A design system that declares semantic style aliases (`FilledButtonStyle` aliasing its own prefixed style, and so on) returns their URI from the new protected virtual `SemanticStylesSource` property; the base constructor merges that file as a `SemanticResources` dictionary right after `DefaultStylesSource`. Keep the file out of the XamlMerge bundle, since entries flattened into `DefaultStylesSource` lose the marker type. The default is `null` (no semantic aliases), so existing subclasses are unaffected. See [Runtime discovery](xref:Uno.Themes.SemanticStyles#runtime-discovery-for-tooling).
 
 ### Spacing base unit and runtime scale measures
 
-- **New `DefaultSpacing` property.** The spacing scale now has its own base unit (default 4), so `Space*` tokens can be rebranded without changing the density mode. See [Design Tokens](design-tokens.md#via-scalar-properties).
+- **New `DefaultSpacing` property.** The spacing scale now has its own base unit (default 4), so `Space*` tokens can be rebranded without changing the density mode. See [Design Tokens](xref:Uno.Themes.DesignTokens#via-scalar-properties).
 - **`Density` is now a pure mode, and its underlying values changed.** `DefaultDensity` scales the `DefaultSpacing` base unit (`Compact` ×0.75, `Regular` ×1, `Comfy` ×1.25) instead of defining it, and the `Density` enum members are now `Compact = 0`, `Regular = 1`, `Comfy = 2` (they were `3` / `4` / `5`, the base unit in pixels). Apps that set `DefaultDensity` by name are unaffected and render the same spacing as before. This only affects code that casts `Density` to or from an integer, or persists it as a number: a stale `3` / `4` / `5` is not a defined member any more and is treated as `Regular`, without an exception.
-- **Scale measures are runtime-settable.** `DefaultSpacing`, `DefaultDensity`, and `DefaultCornerRadius` can now be changed after startup: the control styles read the generated `Space*` / `Radius*` tokens through `{ThemeResource}`, so controls created afterwards pick the new scale up, and controls already on screen follow on a theme-change pass. See the note in [Via Scalar Properties](design-tokens.md#via-scalar-properties).
+- **Scale measures are runtime-settable.** `DefaultSpacing`, `DefaultDensity`, and `DefaultCornerRadius` can now be changed after startup: the control styles read the generated `Space*` / `Radius*` tokens through `{ThemeResource}`, so controls created afterwards pick the new scale up, and controls already on screen follow on a theme-change pass. See the note in [Via Scalar Properties](xref:Uno.Themes.DesignTokens#via-scalar-properties).
 
 ### Single root typeface: `DefaultFontFamily`
 
-The semantic type scales now derive from one root token, `DefaultFontFamily`, and per-scale weight nuance is carried by the `*FontWeight` tokens, resolved from that single family (a variable font, or a font shipping a font manifest) — see [Typography](semantic-styles.md#typography). The font override surface changes accordingly:
+The semantic type scales now derive from one root token, `DefaultFontFamily`, and per-scale weight nuance is carried by the `*FontWeight` tokens, resolved from that single family (a variable font, or a font shipping a font manifest) — see [Typography](xref:Uno.Themes.SemanticStyles#typography). The font override surface changes accordingly:
 
 - The `TypefacePlain` / `TypefaceBrand` token pair introduced in 7.1.1 is removed. An override file that still defines them is silently ignored; redefine `DefaultFontFamily` instead.
 - Simple's `SimpleFontFamily` and per-weight `SimpleRegularFontFamily` / `SimpleMediumFontFamily` / `SimpleSemiBoldFontFamily` / `SimpleBoldFontFamily` keys are removed; a slot that needs a different weight overrides its `*FontWeight` token.
@@ -94,7 +94,7 @@ The semantic type scales now derive from one root token, `DefaultFontFamily`, an
 | `SimpleRegular` / `Medium` / `SemiBold` / `BoldFontFamily` | `DefaultFontFamily` + `*FontWeight` | Every type scale    |
 | `MaterialRegularFontFamily`, `MaterialMediumFontFamily`    | `DefaultFontFamily`                 | Every v2 type scale |
 
-The override goes in the file referenced as the theme's `FontOverrideSource` — see [Typography Font Swap](design-tokens.md#typography-font-swap).
+The override goes in the file referenced as the theme's `FontOverrideSource` — see [Typography Font Swap](xref:Uno.Themes.DesignTokens#typography-font-swap).
 
 The root is also settable as the new `DefaultFontFamily` theme property (`<MaterialTheme DefaultFontFamily="…" />`), which generates every type-scale `*FontFamily` key from one value and can be changed at runtime.
 
@@ -104,14 +104,14 @@ Uno Themes 7.0 introduces the Simple design system, the theme-agnostic Semantic 
 
 ### What's new in v7
 
-- **Simple theme**: new `Uno.Simple.WinUI` and `Uno.Simple.WinUI.Markup` packages providing a minimal, density-driven design system. See [Simple - Getting Started](simple-getting-started.md).
-- **Semantic Design Language**: design-system-agnostic style aliases (`FilledButtonStyle`, `OutlinedTextBoxStyle`, …) shared by Material and Simple, so apps can switch design systems without changing style keys. See [Semantic Design Language](semantic-styles.md).
-- **Design tokens**: spacing (`Space*`), shape (`Radius*`), and density (`ControlHeight*`, `IconSize*`) tokens, driven globally by the new `DefaultDensity` and `DefaultCornerRadius` theme properties. See [Design Tokens](design-tokens.md).
-- **Seed color generation** (opt-in): generate a full palette from one or more seed colors via the new `Colors` property (`ThemeColors`) and `SemanticThemeHelper`. See [Seed Color Palette](seed-colors.md).
-- **Control extensions**: new `ControlExtensions.LeadingIcon` and `ControlExtensions.TrailingIcon` attached properties; `ControlExtensions.Icon` keeps working and now forwards its value to `LeadingIcon`. See [Control Extensions](themes-control-extensions.md).
+- **Simple theme**: new `Uno.Simple.WinUI` and `Uno.Simple.WinUI.Markup` packages providing a minimal, density-driven design system. See [Simple - Getting Started](xref:Uno.Themes.Simple.GetStarted).
+- **Semantic Design Language**: design-system-agnostic style aliases (`FilledButtonStyle`, `OutlinedTextBoxStyle`, …) shared by Material and Simple, so apps can switch design systems without changing style keys. See [Semantic Design Language](xref:Uno.Themes.SemanticStyles).
+- **Design tokens**: spacing (`Space*`), shape (`Radius*`), and density (`ControlHeight*`, `IconSize*`) tokens, driven globally by the new `DefaultDensity` and `DefaultCornerRadius` theme properties. See [Design Tokens](xref:Uno.Themes.DesignTokens).
+- **Seed color generation** (opt-in): generate a full palette from one or more seed colors via the new `Colors` property (`ThemeColors`) and `SemanticThemeHelper`. See [Seed Color Palette](xref:Uno.Themes.SeedColors).
+- **Control extensions**: new `ControlExtensions.LeadingIcon` and `ControlExtensions.TrailingIcon` attached properties; `ControlExtensions.Icon` keeps working and now forwards its value to `LeadingIcon`. See [Control Extensions](xref:Uno.Themes.Control.Extensions).
 - **XAML Hot Reload**: theme resources now participate in Hot Reload.
 
-Cupertino styles are unchanged in v7. If you use Material, also review the [Material style changes](material-migration.md#material-style-changes).
+Cupertino styles are unchanged in v7. If you use Material, also review the [Material style changes](xref:Uno.Themes.Material.Migration#material-style-changes).
 
 ### Packages and dependencies
 
@@ -153,7 +153,7 @@ After:
 `FontOverrideSource` and `FontOverrideDictionary` are not deprecated and keep working unchanged.
 
 > [!IMPORTANT]
-> Seed generation is opt-in and no theme sets a default seed, so an upgraded app renders with exactly the same colors as 6.1, and explicit color overrides keep winning over everything else — including seed-generated palettes. For the full precedence order, see [Color Precedence](seed-colors.md#color-precedence).
+> Seed generation is opt-in and no theme sets a default seed, so an upgraded app renders with exactly the same colors as 6.1, and explicit color overrides keep winning over everything else — including seed-generated palettes. For the full precedence order, see [Color Precedence](xref:Uno.Themes.SeedColors#color-precedence).
 
 ### `StringFormatConverter` is now culture-aware
 
