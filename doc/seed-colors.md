@@ -6,10 +6,10 @@ uid: Uno.Themes.SeedColors
 
 Pick one color — typically your brand color — and Uno Themes builds the entire color theme from it: buttons, text, surfaces, outlines, hover and pressed states, for both Light and Dark mode. Instead of hand-defining 30+ color resources, you set a single **seed color** and the library derives the full semantic palette automatically, using the Material Design 3 [HCT](https://material.io/blog/science-of-color-design) color model.
 
-Seed color generation is **opt-in**: by default, `MaterialTheme`, `SimpleTheme`, and `FluentTheme` use their built-in palettes (for Fluent, the platform accent and neutrals). The generator only runs when you explicitly set `PrimarySeed` on a `ThemeColors` object.
+Seed color generation is **opt-in**: by default, `MaterialTheme` and `SimpleTheme` use their built-in palettes. The generator only runs when you explicitly set `PrimarySeed` on a `ThemeColors` object.
 
 > [!TIP]
-> Set up [Material](xref:Uno.Themes.Material.GetStarted), [Simple](xref:Uno.Themes.Simple.GetStarted), or [Fluent](xref:Uno.Themes.Fluent.GetStarted) first. This page assumes the corresponding theme is already in your `App.xaml`. Fluent translates the primary palette into native accent resources, with the differences described in [Fluent's seed cascade](#fluenttheme-seed--accent-cascade).
+> Set up [Material](xref:Uno.Themes.Material.GetStarted) or [Simple](xref:Uno.Themes.Simple.GetStarted) first. This page assumes the corresponding theme is already in your `App.xaml`.
 
 ## How it works, in plain terms
 
@@ -34,7 +34,7 @@ The `SeedColorMode` property on `ThemeColors` picks the recipe. There are two mo
 
 Since version 8.0, the default mode keeps the generated theme true to the color you picked:
 
-- In Light mode, `PrimaryColor` is your seed color **verbatim**. Material/Simple filled buttons use this color; Fluent's native accent fill uses a derived shade, as described below. The alpha channel is ignored: seeds are treated as fully opaque.
+- In Light mode, `PrimaryColor` is your seed color **verbatim**. Filled buttons use this color. The alpha channel is ignored: seeds are treated as fully opaque.
 - The color used on top of it (`OnPrimaryColor`, for button text and icons) is chosen automatically so it always stays readable: a pale seed gets dark text, a dark seed gets light text. The pairing always meets the WCAG AA contrast standard (4.5:1).
 - The same holds for an explicit [`SecondarySeed` or `TertiarySeed`](#optional-secondary-and-tertiary-seeds): in Light mode, `SecondaryColor` / `TertiaryColor` is that seed verbatim, with `OnSecondaryColor` / `OnTertiaryColor` chosen for contrast.
 - Every supporting palette follows the character of your seed: a muted seed gives a muted theme, and a gray seed gives a fully neutral theme.
@@ -87,17 +87,6 @@ In your `App.xaml`, set the `PrimarySeed` property on a `ThemeColors` object via
 </us:SimpleTheme>
 ```
 
-#### [**Fluent**](#tab/fluent)
-
-```xml
-<uf:FluentTheme xmlns:uf="using:Uno.Fluent">
-    <uf:FluentTheme.Colors>
-        <ut:ThemeColors xmlns:ut="using:Uno.Themes"
-                        PrimarySeed="#6750A4" />
-    </uf:FluentTheme.Colors>
-</uf:FluentTheme>
-```
-
 ---
 
 ### Optional Secondary and Tertiary Seeds
@@ -142,8 +131,6 @@ Seed colors can be changed at runtime — for example from a settings page or a 
 
 This works because the semantic brushes are updated in place rather than replaced, and it covers the state variants too (`PrimaryHoverBrush`, `PrimaryDisabledBrush`, …) along with their opacities — so overriding a token such as `HoverOpacity` in your override dictionary reaches those brushes as well.
 
-Fluent also keeps solid brushes for its generated native accent resources and updates them in place, so existing native controls follow a seed or `PrimaryColor` change, including the first one set on a theme that had none, and return to the platform accent when it clears; see [Fluent behavior notes](fluent-getting-started.md#behavior-notes).
-
 > [!NOTE]
 > Roles that are not generated from the seed — the four `Error*` keys — keep their base-palette values, and a `*Brush` key you define yourself in an override dictionary still wins over the generated one.
 
@@ -170,7 +157,7 @@ SemanticThemeHelper.PrimarySeed = null;
 ```
 
 > [!NOTE]
-> The helper works on the theme merged into `Application.Current.Resources`. Its properties throw an `InvalidOperationException` if no `MaterialTheme`/`SimpleTheme`/`FluentTheme` is merged yet — set up the theme in `App.xaml` first. `GetTheme()` is the non-throwing alternative: it returns `null` when no theme is found.
+> The helper works on the theme merged into `Application.Current.Resources`. Its properties throw an `InvalidOperationException` if no `MaterialTheme`/`SimpleTheme` is merged yet — set up the theme in `App.xaml` first. `GetTheme()` is the non-throwing alternative: it returns `null` when no theme is found.
 
 ### Direct Access via `ThemeColors`
 
@@ -203,7 +190,7 @@ if (theme?.Colors is { } colors)
 `SemanticThemeHelper.GetTheme()` is equivalent to `Application.Current.GetTheme()`.
 
 > [!TIP]
-> The Material, Simple, and Fluent sample apps in this repository include a **Seed Color** page (under *Styles*) with a live color picker — drag it and watch the entire app re-theme in real time, and switch between the two generation modes to compare them.
+> The Material and Simple sample apps in this repository include a **Seed Color** page (under *Styles*) with a live color picker — drag it and watch the entire app re-theme in real time, and switch between the two generation modes to compare them.
 
 ## Upgrading from 7.x
 
@@ -218,7 +205,7 @@ Version 8.0 changes what the generator produces. **If you never set `PrimarySeed
 
 ### `ThemeColors`
 
-Used as the value for `BaseTheme.Colors` (`MaterialTheme.Colors`, `SimpleTheme.Colors`, or `FluentTheme.Colors`).
+Used as the value for `BaseTheme.Colors` (`MaterialTheme.Colors` or `SimpleTheme.Colors`).
 
 | Property             | Type                 | Description                                                                                                                                                         |
 |----------------------|----------------------|---------------------------------------------------------------------------------------------------------------------------------------------------------------------|
@@ -242,7 +229,7 @@ Static convenience class for runtime theme configuration.
 | `SeedColorMode`     | Property | Gets or sets the generation mode on the active theme: `Fidelity` (default) or `TonalSpot`.                                                                                             |
 | `DefaultFontFamily` | Property | Gets or sets the font the active theme's whole type scale is generated from. `null` keeps the theme's own typeface. See [Typography Font Swap](design-tokens.md#typography-font-swap). |
 
-The properties require an active application theme and throw `InvalidOperationException` if none is found. Setting a secondary or tertiary seed alone does not start generation: an effective primary seed is required. Clearing `PrimarySeed` restores the built-in palette for Material, Simple, and Fluent; explicit override resources remain in effect. Perform theme resource changes on the UI thread.
+The properties require an active application theme and throw `InvalidOperationException` if none is found. Setting a secondary or tertiary seed alone does not start generation: an effective primary seed is required. Clearing `PrimarySeed` restores the built-in palette for Material and Simple; explicit override resources remain in effect. Perform theme resource changes on the UI thread.
 
 The helper does not search nested dictionaries or page resources and does not select the last theme by resource precedence. Keep one application theme directly merged, or retain and configure an explicit theme instance for scoped use.
 
@@ -253,42 +240,6 @@ Extension methods on `Application` for theme access.
 | Member                       | Type             | Description                                                                                          |
 |------------------------------|------------------|------------------------------------------------------------------------------------------------------|
 | `GetTheme(this Application)` | Extension method | Returns the `BaseTheme` instance from the given application's resources, or `null` if none is found. |
-
-## FluentTheme: Seed → Accent Cascade
-
-Under [`FluentTheme`](fluent-getting-started.md), a seed color does more than generate the semantic palette — it also recolors the **built-in Fluent controls** (accent buttons, checked checkboxes, toggle switches, slider fills, …), so stock and semantic-styled UI stay visually coherent:
-
-- The `SystemAccentColor` shade set (`SystemAccentColor`, `Light1`–`Light3`, `Dark1`–`Dark3`) is overridden from the seed's tonal palette: the base accent is the generated light `PrimaryColor` — the seed itself under the default `Fidelity` mode, tone 40 of the chroma-boosted palette under `TonalSpot`. The shades are derived **relative to the accent's own tone**, so a very dark brand color gets darker shades still (its light-theme fill stays navy, not a lighter blue): the dark shades sit at 3/4, 1/2 and 1/4 of the accent's tone, and `Light2` — Fluent's dark-theme accent fill — is anchored at the dark-theme `PrimaryColor` tone (80), with `Light1` midway to it and `Light3` midway from it to white.
-- The accent-derived design tokens (`AccentFillColor*`, `AccentTextFillColor*` colors and brushes) are overridden per Light/Dark theme following Fluent's own structure — for example, the light-theme accent fill is the `Dark1` shade and the dark-theme fill is `Light2`, exactly as with the platform accent.
-- The cascade honors [`SeedColorMode`](#two-generation-modes) like the semantic palette does, so the built-in accent and the semantic `PrimaryColor` agree at `SystemAccentColor` in Light and `SystemAccentColorLight2` in Dark. The Light native fill still uses the `Dark1` shade. Under the default `Fidelity` mode a muted corporate accent keeps its character in both; `TonalSpot` re-saturates both.
-- Text on the accent (`TextOnAccentFillColorPrimary` / `Secondary` and their brushes) is picked for **contrast against the derived fill** — Fluent's white (light theme) and black (dark theme) families assume a mid-tone platform accent, so a pale brand color gets black text on its accent buttons, checked check boxes and toggle switches instead of unreadable white.
-
-### PrimaryColor overrides drive the accent too
-
-The cascade is not limited to seeds. An explicit **`PrimaryColor` override** — through `Colors.OverrideDictionary`, `Colors.OverrideSource`, the theme constructor's `colorOverride` argument, or the legacy `ColorOverrideDictionary` / `ColorOverrideSource` properties — also recolors the built-in Fluent controls:
-
-- Unlike a seed (a *generator input*, mapped through tonal-palette tones), an override is the highest-precedence statement of what Primary **is** — it becomes the accent fill **verbatim** for its theme branch, with the surrounding `SystemAccentColor*` shades and accent-text tones derived relative to it, and the on-accent text family picked by contrast against it.
-- A flat value drives both appearances. `Light` and `Dark` values select their respective appearances; `Default` supplies a fallback when the corresponding appearance dictionary is absent. A Dark-only override leaves Light on the platform accent when no seed is active. Nested merged dictionaries are supported with normal resource-dictionary precedence.
-- When both a seed and a `PrimaryColor` override are set, the **override wins** — the same precedence as in the semantic palette.
-- A `PrimaryColor` in the `FluentTheme` constructor's `colorOverride` is the theme's base palette, as in the other themes: it drives the accent only while no seed is set.
-- An `OnPrimaryColor` (or solid `OnPrimaryBrush`) override becomes the text on the accent (`TextOnAccentFillColor*`), instead of the contrast pick.
-- Any accent-family key you override **explicitly** (`SystemAccentColor*`, `AccentFillColor*`, `AccentTextFillColor*`, `TextOnAccentFillColor*`), in `Colors` or in the constructor's `colorOverride`, always wins over the derived values, a seed's included.
-
-```xml
-<uf:FluentTheme xmlns:uf="using:Uno.Fluent"
-                ColorOverrideSource="ms-appx:///ColorPaletteOverride.xaml" />
-```
-
-With `ColorPaletteOverride.xaml` defining `PrimaryColor` per theme branch, both semantic-keyed XAML **and** the stock Fluent controls follow it.
-
-Every color-override channel feeds the cascade (the constructor's `colorOverride`, `Colors.OverrideDictionary` / `OverrideSource`, the obsolete properties), including entries in nested `MergedDictionaries`; an `OnPrimaryColor` or solid `OnPrimaryBrush` override sets the text on the accent. See [override compatibility](semantic-styles.md#override-compatibility).
-
-Without a seed or a corresponding explicit override, controls keep the platform accent (on Windows, the user's chosen accent color). The theme refreshes its semantic palette on rebuilds and observes `UISettings.ColorValuesChanged` where the platform supplies that notification.
-
-> [!NOTE]
-> Clearing the seed at runtime (`PrimarySeed = null`) immediately restores the default semantic palette and platform accent, including the accent brushes held by controls already on screen. Explicit color and brush overrides continue to take precedence after the seed is cleared.
->
-> On the WinAppSDK (`net*-windows`) target the built-in controls keep the system accent: WinUI binds their accent resources inside `XamlControlsResources`. The semantic palette and the accent resources your own XAML reads still follow the seed or override. See [FluentTheme behavior notes](fluent-getting-started.md#behavior-notes).
 
 ## Color Precedence
 

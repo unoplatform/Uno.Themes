@@ -7,7 +7,7 @@ uid: Uno.Themes.Material.Styles
 > [!IMPORTANT]
 > UnoFeatures: **Material** — add `<UnoFeatures>Material</UnoFeatures>` to your app's `.csproj` to include Uno Material resources.
 
-These are the style keys exposed by `MaterialTheme` (Material v2). Use the unprefixed [semantic style keys](semantic-styles.md) when sharing XAML with Simple or Fluent; that page records the mappings and differences between themes. Resource overrides are described in [Lightweight Styling](lightweight-styling.md).
+These are the style keys exposed by `MaterialTheme` (Material v2). Use the unprefixed [semantic style keys](semantic-styles.md) when sharing XAML with Simple; that page records the mappings and differences between themes. Resource overrides are described in [Lightweight Styling](lightweight-styling.md).
 
 | Control                   | Style Key                       | IsDefaultStyle\* |
 |---------------------------|---------------------------------|------------------|
